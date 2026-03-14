@@ -1,0 +1,101 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+venv_clean/
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+*.cover
+htmlcov/
+.tox/
+.cache
+nosetests.xml
+coverage.xml
+*.log
+
+# Python virtual environments
+backend/venv/
+backend/venv_clean/
+
+# Node / Frontend
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tsbuildinfo
+.npm
+.eslintcache
+.stylelintcache
+.yarn-integrity
+.pnp.*
+
+# Frontend build outputs
+frontend/dist/
+frontend/build/
+frontend/.next/
+frontend/.nuxt/
+frontend/.vuepress/dist/
+frontend/.docusaurus/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-*
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Model files (if large)
+*.pkl
+*.h5
+*.joblib
+*.onnx
+
+# AI Models directory (contains large model files)
+/Users/chenli/Desktop/AI 编程/AITools/models/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb

@@ -1,0 +1,540 @@
+/**
+ * 周期选择器样式
+ * ==============
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v3.0
+ * 创建时间: 2025-01-14
+ */
+
+.period-selector {
+  position: relative;
+  background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.period-selector:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.period-selector.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 触发器 */
+.period-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.period-trigger:hover:not(.disabled) {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.current-period {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.current-period-icon {
+  font-size: 20px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.current-period-info {
+  flex: 1;
+}
+
+.current-period-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.current-period-desc {
+  display: block;
+  font-size: 12px;
+  color: #B0BEC5;
+  line-height: 1.3;
+}
+
+.expand-icon {
+  color: #B0BEC5;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+/* 选项列表 */
+.period-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg, #1a2332 0%, #0a1628 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.period-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.period-option:last-child {
+  border-bottom: none;
+}
+
+.period-option:hover:not(.disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.period-option.selected {
+  background: rgba(0, 200, 83, 0.15);
+  border-left: 3px solid #00C853;
+}
+
+.period-option.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.period-icon {
+  font-size: 18px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.period-content {
+  flex: 1;
+}
+
+.period-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.period-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.period-shortcut {
+  font-size: 11px;
+  color: #B0BEC5;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.period-description {
+  font-size: 12px;
+  color: #B0BEC5;
+  line-height: 1.3;
+}
+
+.period-check {
+  color: #00C853;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* 快捷键提示 */
+.shortcut-hint {
+  padding: 8px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.hint-text {
+  font-size: 11px;
+  color: #78909C;
+  text-align: center;
+  display: block;
+}
+
+/* 紧凑模式 */
+.period-selector.compact {
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.period-selector.compact .period-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.period-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #B0BEC5;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 60px;
+}
+
+.period-button:hover:not(.disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.period-button.active {
+  background: rgba(0, 200, 83, 0.15);
+  border-color: rgba(0, 200, 83, 0.3);
+  color: #00C853;
+}
+
+.period-button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.period-icon-small {
+  font-size: 16px;
+}
+
+.period-label-small {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* 最小模式 */
+.period-selector.minimal {
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.period-select {
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+}
+
+.period-select:focus {
+  outline: none;
+  border-color: #00C853;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.period-select option {
+  background: #1a2332;
+  color: #ffffff;
+}
+
+.period-select option:disabled {
+  color: #78909C;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .period-trigger {
+    padding: 10px 12px;
+  }
+  
+  .current-period {
+    gap: 8px;
+  }
+  
+  .current-period-icon {
+    font-size: 18px;
+    width: 20px;
+    height: 20px;
+  }
+  
+  .current-period-label {
+    font-size: 13px;
+  }
+  
+  .current-period-desc {
+    font-size: 11px;
+  }
+  
+  .period-option {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  
+  .period-icon {
+    font-size: 16px;
+    width: 18px;
+    height: 18px;
+  }
+  
+  .period-name {
+    font-size: 13px;
+  }
+  
+  .period-description {
+    font-size: 11px;
+  }
+  
+  .period-shortcut {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  
+  .shortcut-hint {
+    padding: 6px 12px;
+  }
+  
+  .hint-text {
+    font-size: 10px;
+  }
+  
+  .period-selector.compact .period-buttons {
+    gap: 2px;
+  }
+  
+  .period-button {
+    padding: 6px 8px;
+    min-width: 50px;
+  }
+  
+  .period-icon-small {
+    font-size: 14px;
+  }
+  
+  .period-label-small {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 480px) {
+  .period-trigger {
+    padding: 8px 10px;
+  }
+  
+  .current-period {
+    gap: 6px;
+  }
+  
+  .current-period-icon {
+    font-size: 16px;
+    width: 18px;
+    height: 18px;
+  }
+  
+  .current-period-label {
+    font-size: 12px;
+  }
+  
+  .current-period-desc {
+    font-size: 10px;
+  }
+  
+  .period-option {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  
+  .period-icon {
+    font-size: 14px;
+    width: 16px;
+    height: 16px;
+  }
+  
+  .period-name {
+    font-size: 12px;
+  }
+  
+  .period-description {
+    font-size: 10px;
+  }
+  
+  .period-shortcut {
+    font-size: 9px;
+    padding: 1px 3px;
+  }
+  
+  .shortcut-hint {
+    padding: 4px 10px;
+  }
+  
+  .hint-text {
+    font-size: 9px;
+  }
+  
+  .period-selector.compact .period-buttons {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  
+  .period-button {
+    padding: 4px 6px;
+    min-width: 40px;
+  }
+  
+  .period-icon-small {
+    font-size: 12px;
+  }
+  
+  .period-label-small {
+    font-size: 8px;
+  }
+  
+  .period-select {
+    padding: 6px 8px;
+    font-size: 12px;
+    min-width: 100px;
+  }
+}
+
+/* 深色主题优化 */
+@media (prefers-color-scheme: dark) {
+  .period-selector {
+    background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+  }
+  
+  .period-options {
+    background: linear-gradient(135deg, #1a2332 0%, #0a1628 100%);
+  }
+  
+  .period-trigger {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .period-option {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  
+  .shortcut-hint {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+  
+  .period-button {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .period-select {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .period-selector {
+    border: 2px solid #ffffff;
+  }
+  
+  .period-trigger {
+    border: 2px solid #ffffff;
+  }
+  
+  .period-options {
+    border: 2px solid #ffffff;
+  }
+  
+  .period-option {
+    border-bottom: 2px solid #ffffff;
+  }
+  
+  .period-button {
+    border: 2px solid #ffffff;
+  }
+  
+  .period-select {
+    border: 2px solid #ffffff;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .period-selector {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+    border: 1px solid #000000;
+  }
+  
+  .period-trigger {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+  }
+  
+  .current-period-label {
+    color: #000000;
+  }
+  
+  .current-period-desc {
+    color: #333333;
+  }
+  
+  .period-options {
+    background: #ffffff;
+    border: 1px solid #000000;
+  }
+  
+  .period-option {
+    border-bottom: 1px solid #000000;
+  }
+  
+  .period-name {
+    color: #000000;
+  }
+  
+  .period-description {
+    color: #333333;
+  }
+  
+  .period-button {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+  
+  .period-select {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+}

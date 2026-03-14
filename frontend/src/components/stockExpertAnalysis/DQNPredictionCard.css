@@ -1,0 +1,327 @@
+/* DQN方向预测卡片样式 */
+.dqn-prediction-card-container {
+  margin-bottom: 2rem;
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border, rgba(24, 144, 255, 0.2));
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 
+    0 8px 32px rgba(10, 22, 40, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* 标题栏 */
+.dqn-prediction-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+.dqn-prediction-card-container .dqn-prediction-header .header-left {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: visible;
+  justify-content: flex-start !important;
+}
+
+.dqn-prediction-card-container .dqn-prediction-header .section-title {
+  font-size: 1.2rem !important;
+  font-weight: bold !important;
+  color: var(--color-text-primary, #F0F9FF) !important;
+  margin: 0 !important;
+  margin-bottom: 0 !important;
+  white-space: nowrap !important;
+  display: inline !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  text-align: left !important;
+  vertical-align: middle !important;
+}
+
+.dqn-prediction-card-container .dqn-prediction-header .stock-code-display {
+  font-size: 0.9rem !important;
+  color: var(--color-text-secondary, #BFDBFE) !important;
+  white-space: nowrap !important;
+  display: inline !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
+}
+
+.direction-predict-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-primary, #1890FF);
+  color: var(--text-color-light, #ffffff);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  flex-shrink: 0;
+}
+
+.direction-predict-button:hover:not(:disabled) {
+  background: var(--secondary-color-hover, #1976D2);
+  transform: translateY(-1px);
+}
+
+.direction-predict-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.direction-predict-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.direction-predict-button .loading-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 错误信息 */
+.dqn-prediction-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: rgba(198, 40, 40, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ff6b6b;
+  border: 1px solid rgba(198, 40, 40, 0.3);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.dqn-prediction-error .error-icon {
+  font-size: 1.2rem;
+}
+
+.dqn-prediction-error .error-message {
+  flex: 1;
+}
+
+/* 训练进度 */
+.dqn-training-progress {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: rgba(24, 144, 255, 0.1);
+  border-radius: 8px;
+}
+
+.dqn-training-progress .progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.dqn-training-progress .progress-label {
+  font-size: 0.9rem;
+  color: var(--color-text-primary, #F0F9FF);
+  font-weight: 500;
+}
+
+.dqn-training-progress .progress-text {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #BFDBFE);
+  font-weight: 600;
+}
+
+.dqn-training-progress .progress-bar {
+  height: 8px;
+  background: rgba(24, 144, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.dqn-training-progress .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1890FF, #40A9FF);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.dqn-training-progress .training-status {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #BFDBFE);
+  font-style: italic;
+}
+
+/* 预测结果 */
+.dqn-prediction-result {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(79, 195, 247, 0.3);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+/* 动作显示 */
+.dqn-prediction-result .action-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dqn-prediction-result .action-icon {
+  font-size: 48px;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(79, 195, 247, 0.1);
+}
+
+.dqn-prediction-result .action-icon.sell {
+  background: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+}
+
+.dqn-prediction-result .action-icon.hold {
+  background: rgba(255, 193, 7, 0.1);
+  color: #ffc107;
+}
+
+.dqn-prediction-result .action-icon.buy {
+  background: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+}
+
+.dqn-prediction-result .action-info h3 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: var(--color-text-primary, #F0F9FF);
+}
+
+.dqn-prediction-result .action-info p {
+  color: var(--color-text-secondary, #BFDBFE);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Q值分析 */
+.dqn-prediction-result .q-values-section {
+  margin-top: 20px;
+}
+
+.dqn-prediction-result .q-values-title {
+  font-size: 14px;
+  color: var(--color-text-secondary, #BFDBFE);
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.dqn-prediction-result .q-values-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dqn-prediction-result .q-value-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dqn-prediction-result .q-value-label {
+  width: 60px;
+  font-size: 14px;
+  color: var(--color-text-secondary, #BFDBFE);
+}
+
+.dqn-prediction-result .q-value-bar {
+  flex: 1;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.dqn-prediction-result .q-value-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.dqn-prediction-result .q-value-value {
+  width: 80px;
+  text-align: right;
+  font-size: 14px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* 置信度 */
+.dqn-prediction-result .confidence-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dqn-prediction-result .confidence-label {
+  font-size: 14px;
+  color: var(--color-text-secondary, #BFDBFE);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.dqn-prediction-result .confidence-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dqn-prediction-result .confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #52c41a 0%, #73d13d 100%);
+  transition: width 0.3s ease;
+}
+
+.dqn-prediction-result .confidence-value {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #52c41a;
+}
+
+/* 空状态 */
+.dqn-prediction-empty {
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--color-text-secondary, #BFDBFE);
+}
+
+.dqn-prediction-empty p {
+  margin: 0;
+  font-size: 0.95rem;
+}

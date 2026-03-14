@@ -1,0 +1,212 @@
+/**
+ * 每周交易日涨跌概率统计页面样式
+ * ================
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-28
+ */
+
+.weekly-trading-day-probability-page {
+  width: 100%;
+  height: auto;
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  color: #ffffff;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.page-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-direction: row !important;
+  margin-bottom: 24px;
+  padding: 16px 24px !important;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: auto !important;
+}
+
+.page-title {
+  font-size: 19px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0 !important;
+  line-height: 1 !important;
+  flex: 0 0 auto;
+}
+
+.header-actions {
+  display: flex !important;
+  gap: 12px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.btn-primary {
+  padding: 6px 16px !important;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error-message {
+  background: rgba(244, 67, 54, 0.2);
+  border: 1px solid rgba(244, 67, 54, 0.5);
+  color: #f44336;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.statistics-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.statistics-card h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+  color: #64b5f6;
+}
+
+.statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #64b5f6;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+  color: #64b5f6;
+}
+
+.chart-container {
+  height: auto;
+  min-height: 500px;
+  padding: 20px;
+}
+
+.chart-canvas {
+  height: 500px !important;
+  min-height: 500px !important;
+  position: relative;
+  width: 100%;
+}
+
+.data-table-container {
+  margin-top: 24px;
+  overflow-x: auto;
+}
+
+.data-table-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table-container table thead {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.data-table-container table th,
+.data-table-container table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+}
+
+.data-table-container table th {
+  font-weight: 600;
+  color: #64b5f6;
+}
+
+.data-table-container table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #b0bec5;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #b0bec5;
+  font-style: italic;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .weekly-trading-day-probability-page {
+    padding: 16px;
+    height: auto !important;
+  }
+  
+  .page-title {
+    font-size: 16px;
+  }
+  
+  .card {
+    padding: 16px;
+  }
+  
+  .statistics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

@@ -1,0 +1,593 @@
+/**
+ * 技术指标选择器样式
+ * ==================
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v3.0
+ * 创建时间: 2025-01-14
+ */
+
+.indicator-selector {
+  width: 100%;
+  background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.indicator-selector.compact {
+  padding: 12px;
+}
+
+/* 头部区域 */
+.selector-header {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.search-section {
+  flex: 1;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #00C853;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 2px rgba(0, 200, 83, 0.2);
+}
+
+.search-input::placeholder {
+  color: #B0BEC5;
+}
+
+.category-filter {
+  min-width: 120px;
+}
+
+.category-select {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.category-select:focus {
+  outline: none;
+  border-color: #00C853;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.category-select option {
+  background: #1a2332;
+  color: #ffffff;
+}
+
+/* 指标列表 */
+.indicators-list {
+  max-height: 400px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+
+.indicators-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.indicators-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.indicators-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.indicators-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 分类组 */
+.category-group {
+  margin-bottom: 12px;
+}
+
+.category-header {
+  margin-bottom: 8px;
+}
+
+.category-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.category-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.category-name {
+  flex: 1;
+  text-align: left;
+}
+
+.category-count {
+  color: #B0BEC5;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* 指标项 */
+.indicator-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.indicator-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.indicator-item.selected {
+  background: rgba(0, 200, 83, 0.1);
+  border-color: rgba(0, 200, 83, 0.3);
+}
+
+.indicator-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.indicator-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.indicator-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.indicator-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #00C853;
+  cursor: pointer;
+}
+
+.indicator-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.indicator-details {
+  flex: 1;
+}
+
+.indicator-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 4px 0;
+}
+
+.indicator-description {
+  font-size: 12px;
+  color: #B0BEC5;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.expand-button {
+  background: none;
+  border: none;
+  color: #B0BEC5;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.expand-button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 参数区域 */
+.indicator-parameters {
+  overflow: hidden;
+}
+
+.parameters-content {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.parameter-item {
+  margin-bottom: 12px;
+}
+
+.parameter-item:last-child {
+  margin-bottom: 0;
+}
+
+.parameter-label {
+  display: block;
+  font-size: 12px;
+  color: #B0BEC5;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.parameter-description {
+  color: #78909C;
+  font-weight: 400;
+}
+
+.parameter-input,
+.parameter-select {
+  width: 100%;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.parameter-input:focus,
+.parameter-select:focus {
+  outline: none;
+  border-color: #00C853;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.parameter-input::placeholder {
+  color: #78909C;
+}
+
+.parameter-select option {
+  background: #1a2332;
+  color: #ffffff;
+}
+
+.parameter-color {
+  width: 100%;
+  height: 32px;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.parameter-color:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* 底部统计 */
+.selector-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stats-info {
+  text-align: center;
+}
+
+.stats-text {
+  font-size: 12px;
+  color: #B0BEC5;
+}
+
+/* 紧凑模式 */
+.indicator-selector.compact .selector-header {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+}
+
+.indicator-selector.compact .indicators-list {
+  max-height: 300px;
+}
+
+.indicator-selector.compact .indicator-header {
+  padding: 8px;
+}
+
+.indicator-selector.compact .indicator-name {
+  font-size: 13px;
+}
+
+.indicator-selector.compact .indicator-description {
+  font-size: 11px;
+}
+
+.indicator-selector.compact .parameters-content {
+  padding: 8px;
+}
+
+.indicator-selector.compact .parameter-item {
+  margin-bottom: 8px;
+}
+
+.indicator-selector.compact .parameter-label {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.indicator-selector.compact .parameter-input,
+.indicator-selector.compact .parameter-select {
+  padding: 4px 6px;
+  font-size: 11px;
+}
+
+.indicator-selector.compact .parameter-color {
+  height: 24px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .indicator-selector {
+    padding: 12px;
+  }
+  
+  .selector-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .category-filter {
+    min-width: auto;
+  }
+  
+  .indicator-header {
+    padding: 10px;
+  }
+  
+  .indicator-info {
+    gap: 8px;
+  }
+  
+  .indicator-name {
+    font-size: 13px;
+  }
+  
+  .indicator-description {
+    font-size: 11px;
+  }
+  
+  .parameters-content {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .indicator-selector {
+    padding: 8px;
+  }
+  
+  .selector-header {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+  
+  .search-input,
+  .category-select {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  
+  .indicator-header {
+    padding: 8px;
+  }
+  
+  .indicator-toggle {
+    gap: 6px;
+  }
+  
+  .indicator-checkbox {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .indicator-color {
+    width: 10px;
+    height: 10px;
+  }
+  
+  .indicator-name {
+    font-size: 12px;
+  }
+  
+  .indicator-description {
+    font-size: 10px;
+  }
+  
+  .parameters-content {
+    padding: 8px;
+  }
+  
+  .parameter-item {
+    margin-bottom: 6px;
+  }
+  
+  .parameter-label {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+  
+  .parameter-input,
+  .parameter-select {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+  
+  .parameter-color {
+    height: 20px;
+  }
+}
+
+/* 深色主题优化 */
+@media (prefers-color-scheme: dark) {
+  .indicator-selector {
+    background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+  }
+  
+  .selector-header {
+    border-bottom-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .search-input,
+  .category-select {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .category-toggle {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .indicator-item {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  
+  .indicator-item.selected {
+    background: rgba(0, 200, 83, 0.15);
+    border-color: rgba(0, 200, 83, 0.4);
+  }
+  
+  .parameters-content {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+  
+  .parameter-input,
+  .parameter-select {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .selector-footer {
+    border-top-color: rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .indicator-selector {
+    border: 2px solid #ffffff;
+  }
+  
+  .search-input,
+  .category-select {
+    border: 2px solid #ffffff;
+  }
+  
+  .category-toggle {
+    border: 2px solid #ffffff;
+  }
+  
+  .indicator-item {
+    border: 2px solid #ffffff;
+  }
+  
+  .indicator-item.selected {
+    border: 2px solid #00C853;
+  }
+  
+  .parameter-input,
+  .parameter-select {
+    border: 2px solid #ffffff;
+  }
+  
+  .parameter-color {
+    border: 2px solid #ffffff;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .indicator-selector {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+    border: 1px solid #000000;
+  }
+  
+  .search-input,
+  .category-select {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+  
+  .category-toggle {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+  
+  .indicator-item {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+  }
+  
+  .indicator-name {
+    color: #000000;
+  }
+  
+  .indicator-description {
+    color: #333333;
+  }
+  
+  .parameter-input,
+  .parameter-select {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+}

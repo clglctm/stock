@@ -1,0 +1,10 @@
+.data-flow-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.data-flow-line svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

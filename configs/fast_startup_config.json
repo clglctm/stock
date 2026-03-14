@@ -1,0 +1,58 @@
+{
+  "system_info": {
+    "name": "股票分析大师系统 - 极简启动",
+    "version": "4.0.0-fast",
+    "description": "快速启动版本，专注于核心服务"
+  },
+  "services": {
+    "backend": {
+      "name": "后端API服务",
+      "port": 8000,
+      "host": "0.0.0.0",
+      "startup_timeout": 30,
+      "health_check_url": "/health",
+      "log_file": "logs/backend.log",
+      "pid_file": "logs/backend.pid",
+      "start_command": "python3 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+      "working_directory": "backend",
+      "environment_vars": {
+        "DATABASE_URL": "postgresql://chenli:011235@127.0.0.1:5432/stock_analysis",
+        "ENVIRONMENT": "development",
+        "LOG_LEVEL": "INFO",
+        "SKIP_STARTUP_TASKS": "true"
+      }
+    },
+    "frontend": {
+      "name": "前端应用服务",
+      "port": 3000,
+      "host": "localhost",
+      "startup_timeout": 30,
+      "health_check_url": "/",
+      "log_file": "logs/frontend.log",
+      "pid_file": "logs/frontend.pid",
+      "start_command": "npm start",
+      "working_directory": "frontend",
+      "environment_vars": {
+        "REACT_APP_API_URL": "http://127.0.0.1:8000",
+        "NODE_ENV": "development"
+      }
+    }
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 5432,
+    "user": "chenli",
+    "password": "011235",
+    "database": "stock_analysis",
+    "connection_timeout": 10
+  },
+  "browser": {
+    "auto_open": true,
+    "url": "http://127.0.0.1:3000",
+    "delay": 3
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "logs/fast_startup.log"
+  }
+}

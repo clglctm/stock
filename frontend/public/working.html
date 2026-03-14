@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>股票分析大师 - 工作测试</title>
+  </head>
+  <body>
+    <div id="root">
+      <div style="padding: 20px; background-color: #1a1a2e; color: white; min-height: 100vh; font-family: Arial, sans-serif;">
+        <h1>股票分析大师系统</h1>
+        <p>系统状态检查</p>
+        <ul>
+          <li>✅ 后端服务: <span id="backend-status">检查中...</span></li>
+          <li>✅ 前端服务: <span id="frontend-status">运行中</span></li>
+          <li>✅ 数据库服务: <span id="database-status">检查中...</span></li>
+        </ul>
+        <p>当前时间: <span id="current-time"></span></p>
+        <p>如果你看到这个页面，说明系统基本功能正常</p>
+      </div>
+    </div>
+    
+    <script>
+      // 更新时间
+      function updateTime() {
+        document.getElementById('current-time').textContent = new Date().toLocaleString();
+      }
+      updateTime();
+      setInterval(updateTime, 1000);
+      
+      // 检查后端服务
+      fetch('http://localhost:8000/health')
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById('backend-status').textContent = '正常运行';
+          document.getElementById('backend-status').style.color = 'green';
+        })
+        .catch(error => {
+          document.getElementById('backend-status').textContent = '连接失败';
+          document.getElementById('backend-status').style.color = 'red';
+        });
+      
+      // 检查数据库服务（通过后端API）
+      fetch('http://localhost:8000/api/v1/health')
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById('database-status').textContent = '正常运行';
+          document.getElementById('database-status').style.color = 'green';
+        })
+        .catch(error => {
+          document.getElementById('database-status').textContent = '连接失败';
+          document.getElementById('database-status').style.color = 'red';
+        });
+    </script>
+  </body>
+</html>

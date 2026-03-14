@@ -1,0 +1,89 @@
+/**
+ * KNN预测相关类型定义
+ * ====================
+ * 
+ * 定义批量预测和Magic_sort股票相关的TypeScript类型
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-10-09
+ */
+
+import { PredictionResult } from '../services/knnPredictionService';
+
+/**
+ * Magic_sort表中的股票信息
+ */
+export interface MagicSortStock {
+  stock_code: string;
+  stock_name: string;
+  magic_score: number;
+  roc_rank: number;
+  roe_rank: number;
+  sequence_number: number;
+  updated_at: string;
+}
+
+/**
+ * 批量预测结果
+ */
+export interface BatchPredictionResult {
+  stock_code: string;
+  stock_name: string;
+  current_price: number;
+  current_trade_date?: string;  // 当前价格所在的交易日期（YYYY-MM-DD格式）
+  
+  // 三个时间维度的预测
+  prediction_1day: number;
+  prediction_2day: number;
+  prediction_3day: number;
+  
+  // 三个时间维度的涨跌幅
+  change_percent_1day: number;
+  change_percent_2day: number;
+  change_percent_3day: number;
+  
+  // 3天预测的置信度（作为主要参考）
+  confidence_3day: number;
+  
+  // 操作建议
+  recommendation: string;
+  recommendation_color: string;
+  
+  // 状态
+  status: 'success' | 'failed' | 'pending';
+  error_message?: string;
+  
+  // 预测ID（用于查看详情）
+  prediction_ids?: {
+    day1?: string;
+    day2?: string;
+    day3?: string;
+  };
+}
+
+/**
+ * 多天数预测响应
+ */
+export interface MultiplePredictionResult {
+  stock_code: string;
+  stock_name: string;
+  predictions: PredictionResult[];
+  current_price: number;
+}
+
+/**
+ * 批量预测进度
+ */
+export interface BatchPredictionProgress {
+  current: number;
+  total: number;
+  currentStock?: string;
+  estimatedTimeRemaining?: number;
+}
+
+/**
+ * 预测状态
+ */
+export type PredictionStatus = 'idle' | 'loading' | 'predicting' | 'completed' | 'error';
+

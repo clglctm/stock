@@ -1,0 +1,152 @@
+/**
+ * KNN预测统计面板样式
+ * 统一科技感深色风格
+ */
+
+.knn-statistics-panel {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.08) 0%, rgba(114, 46, 209, 0.08) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 8px 32px rgba(10, 22, 40, 0.6),
+              0 0 20px rgba(24, 144, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.knn-statistics-panel:hover {
+  border-color: rgba(24, 144, 255, 0.3);
+  box-shadow: 0 12px 40px rgba(10, 22, 40, 0.8),
+              0 0 30px rgba(24, 144, 255, 0.2);
+}
+
+/* 统计标题区 */
+.statistics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(24, 144, 255, 0.2);
+}
+
+.statistics-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statistics-date {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 统计内容区 */
+.statistics-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 统计区块 */
+.statistics-section {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.statistics-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 12px;
+}
+
+/* 统计行 */
+.statistics-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* 统计项 */
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.stat-item.stat-success {
+  border-left: 3px solid #52c41a;
+}
+
+.stat-item.stat-failed {
+  border-left: 3px solid #ff4d4f;
+}
+
+.stat-item.stat-accuracy {
+  border-left: 3px solid #1890ff;
+}
+
+.stat-item.stat-period-rate {
+  border-left: 3px solid #722ed1;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* 统计元信息 */
+.statistics-meta {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.statistics-meta span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .statistics-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .statistics-row {
+    flex-direction: column;
+  }
+
+  .stat-item {
+    min-width: auto;
+  }
+
+  .statistics-meta {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

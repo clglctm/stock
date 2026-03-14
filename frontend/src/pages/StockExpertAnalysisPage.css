@@ -1,0 +1,142 @@
+.stock-expert-analysis-page {
+  padding: 2rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  background: transparent;
+  min-height: 100vh;
+  color: var(--color-text, #F0F9FF);
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border, rgba(24, 144, 255, 0.2));
+  border-radius: 16px;
+  box-shadow: 
+    0 8px 32px rgba(10, 22, 40, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: visible;
+  z-index: 10;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.page-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--color-text-primary, #F0F9FF);
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stock-code-input-wrapper {
+  min-width: 300px;
+  position: relative;
+  z-index: 10001;
+}
+
+.settings-button {
+  padding: 0.5rem 1rem;
+  background: var(--color-primary, #1890FF);
+  color: var(--text-color-light, #ffffff);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.settings-button:hover {
+  background: var(--secondary-color-hover, #1976D2);
+  transform: translateY(-1px);
+}
+
+.settings-button:active {
+  transform: translateY(0);
+}
+
+.error-message {
+  padding: 1rem;
+  background: rgba(198, 40, 40, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ff6b6b;
+  border: 1px solid rgba(198, 40, 40, 0.3);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.cache-message {
+  padding: 0.75rem;
+  background: rgba(24, 144, 255, 0.15);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #4FC3F7;
+  border: 1px solid rgba(24, 144, 255, 0.3);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  padding: 4rem;
+  text-align: center;
+  color: var(--color-text-secondary, #BFDBFE);
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border, rgba(24, 144, 255, 0.2));
+  border-radius: 16px;
+  box-shadow: 
+    0 8px 32px rgba(10, 22, 40, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  margin-top: 2rem;
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  margin: 0;
+  color: var(--color-text-secondary, #BFDBFE);
+}
+
+/* 内容区域样式 - 单列布局 */
+.content-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.content-left,
+.content-right {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}

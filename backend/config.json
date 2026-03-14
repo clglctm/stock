@@ -1,0 +1,65 @@
+{
+  "DEEPSEEK_API_KEY": "sk-82a91e5e3fda4dff95e51a64ff995f1d",
+  "DEEPSEEK_API_URL": "https://api.deepseek.com/v1",
+  "DEEPSEEK_MODEL": "deepseek-chat",
+  "QWEN_API_KEY": "empty",
+  "QWEN_API_URL": "http://188.188.110.4:6002/v1",
+  "QWEN_MODEL": "qwen3",
+  "SELECTED_MODEL": "deepseek",
+  "DATABASE_URL": "postgresql://chenli:011235@127.0.0.1:5432/stock_analysis",
+  "ENVIRONMENT": "development",
+  "DEBUG": false,
+  "LOG_LEVEL": "INFO",
+  "API_REQUEST_TIMEOUT": 30,
+  "model_field_mapping": {
+    "qwen": {
+      "content_field": "reasoning_content",
+      "finish_field": "finish_reason",
+      "parser_class": "QwenParser",
+      "description": "QWEN模型使用reasoning_content字段"
+    },
+    "qwen3": {
+      "content_field": "reasoning_content",
+      "finish_field": "finish_reason",
+      "parser_class": "QwenParser",
+      "description": "QWEN3模型使用reasoning_content字段"
+    },
+    "deepseek": {
+      "content_field": "content",
+      "finish_field": "finish_reason",
+      "parser_class": "DeepSeekParser",
+      "description": "DeepSeek模型使用标准content字段"
+    },
+    "deepseek-chat": {
+      "content_field": "content",
+      "finish_field": "finish_reason",
+      "parser_class": "DeepSeekParser",
+      "description": "DeepSeek Chat模型使用标准content字段"
+    }
+  },
+  "data_sources": {
+    "akshare": {
+      "enabled": true,
+      "timeout": 35,
+      "retry_count": 3,
+      "daily_limit": 1000,
+      "is_default": true,
+      "enable_realtime_data": true
+    }
+  },
+  "akshare_anti_ban": {
+    "cache_enabled": true,
+    "cache_ttl_daily": 3600,
+    "cache_ttl_minute": 300,
+    "cache_ttl_financial": 86400,
+    "adaptive_rate_limit": true,
+    "min_requests_per_window": 2,
+    "max_requests_per_window": 5,
+    "proxy_enabled": false,
+    "proxy_config_file": "config/proxy_config.json",
+    "ban_detection_enabled": true,
+    "auto_fallback_enabled": true
+  },
+  "CACHE_TTL": 3600,
+  "TUSHARE_TOKEN": "1f0368e861c168154525d646e55b137633a505f5815913a5ee1c5d69"
+}

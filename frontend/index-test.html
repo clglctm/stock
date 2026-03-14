@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>股票分析大师 - 测试页面</title>
+  </head>
+  <body>
+    <div id="root">
+      <div style="padding: 20px; background-color: #1a1a2e; color: white; min-height: 100vh; font-family: Arial, sans-serif;">
+        <h1>股票分析大师系统</h1>
+        <p>静态测试页面 - 如果你看到这个，说明HTML渲染正常</p>
+        <p>当前时间: <span id="time"></span></p>
+        <div id="status">等待JavaScript加载...</div>
+      </div>
+    </div>
+    
+    <script>
+      // 更新时间
+      document.getElementById('time').textContent = new Date().toLocaleString();
+      
+      // 检查React是否加载
+      setTimeout(() => {
+        const root = document.getElementById('root');
+        if (root.children.length === 1) {
+          document.getElementById('status').textContent = 'React应用未加载 - 可能是JavaScript错误';
+          document.getElementById('status').style.color = 'red';
+        } else {
+          document.getElementById('status').textContent = 'React应用已加载';
+          document.getElementById('status').style.color = 'green';
+        }
+      }, 3000);
+    </script>
+  </body>
+</html>

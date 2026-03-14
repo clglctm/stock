@@ -1,0 +1,273 @@
+/* KNN预测页面样式 */
+
+/* 标签页内容 */
+.v4-tab-content {
+  display: none !important;
+}
+
+.v4-tab-content.active {
+  display: block !important;
+}
+
+@keyframes v4-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.v4-scroll-fade-in {
+  animation: v4-fade-in 0.3s ease-out;
+}
+
+/* 统计网格 */
+.v4-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* 页面控制栏 */
+.v4-page-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(24, 144, 255, 0.05);
+  border: 1px solid rgba(24, 144, 255, 0.15);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* 标签页导航 */
+.v4-tab-navigation {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.v4-tab-button {
+  padding: 0.625rem 1.25rem;
+  background: transparent;
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  border-radius: 20px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.v4-tab-button:hover {
+  background: rgba(24, 144, 255, 0.1);
+  border-color: rgba(24, 144, 255, 0.4);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.v4-tab-button.active {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.2), rgba(114, 46, 209, 0.2));
+  border-color: rgba(24, 144, 255, 0.5);
+  color: #40A9FF;
+  font-weight: 600;
+}
+
+/* 筛选组 */
+.v4-filter-group {
+  position: relative;
+  flex: 1;
+  max-width: 300px;
+}
+
+.v4-filter-input {
+  width: 100%;
+  padding: 0.625rem 2.5rem 0.625rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  color: white;
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+}
+
+.v4-filter-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.v4-filter-input:focus {
+  outline: none;
+  border-color: rgba(24, 144, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.1);
+}
+
+.v4-filter-clear {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0.25rem;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.v4-filter-clear:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+/* 操作按钮组 */
+.v4-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.v4-k-value-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.v4-k-value-group label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+
+.v4-k-value-input {
+  width: 80px;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: white;
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+}
+
+.v4-k-value-input:focus {
+  outline: none;
+  border-color: rgba(24, 144, 255, 0.5);
+}
+
+/* 按钮样式 */
+.v4-predict-btn,
+.v4-export-btn {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 20px;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.v4-predict-btn {
+  background: linear-gradient(135deg, #52C41A, #389E0D);
+}
+
+.v4-predict-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(82, 196, 26, 0.4);
+}
+
+.v4-predict-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.v4-export-btn {
+  background: linear-gradient(135deg, #1890FF, #096DD9);
+}
+
+.v4-export-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+}
+
+.v4-export-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 横幅提示 */
+.v4-loading-banner,
+.v4-error-banner,
+.v4-ai-generating-banner,
+.v4-ai-completed-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.v4-loading-icon,
+.v4-error-icon,
+.v4-ai-icon {
+  font-size: 1.125rem;
+}
+
+/* 响应式设计 */
+@media (max-width: 1024px) {
+  .v4-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .v4-page-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .v4-tab-navigation {
+    justify-content: center;
+  }
+
+  .v4-filter-group {
+    max-width: 100%;
+  }
+
+  .v4-action-buttons {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .v4-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .v4-page-controls {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .v4-tab-button {
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .v4-action-buttons {
+    flex-direction: column;
+  }
+
+  .v4-predict-btn,
+  .v4-export-btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,460 @@
+/* ===== v4.0 欢迎页面样式 ===== */
+
+.welcome-page-v4 {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0A1628 0%, #0F1B2E 50%, #1A2332 100%);
+}
+
+.welcome-page-v4-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.welcome-page-scrollable {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px;
+}
+
+.welcome-page-v4::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(114, 46, 209, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.welcome-page-v4-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ===== 英雄区 ===== */
+.welcome-hero-section {
+  position: relative;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px 20px;
+}
+
+.welcome-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+}
+
+.welcome-version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.2), rgba(114, 46, 209, 0.2));
+  border: 1px solid rgba(24, 144, 255, 0.3);
+  border-radius: 30px;
+  font-size: 0.875rem;
+  color: var(--tech-glow-blue, #1890FF);
+  margin-bottom: 24px;
+  animation: welcome-badge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes welcome-badge-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(24, 144, 255, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(24, 144, 255, 0);
+  }
+}
+
+.welcome-hero-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #1890FF 0%, #722ED1 50%, #13C2C2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: welcome-title-shimmer 3s ease-in-out infinite;
+  background-size: 200% 200%;
+}
+
+@keyframes welcome-title-shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.welcome-hero-subtitle {
+  font-size: 1.25rem;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.8));
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.welcome-hero-description {
+  font-size: 1rem;
+  color: var(--text-tertiary, rgba(255, 255, 255, 0.6));
+  max-width: 700px;
+  margin: 0 auto 24px;
+  line-height: 1.8;
+}
+
+.welcome-hero-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ===== AI 智能引擎区 ===== */
+.welcome-ai-engine-section {
+  padding: 40px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.welcome-section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #1890FF, #722ED1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.welcome-section-subtitle {
+  text-align: center;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.7));
+  margin-bottom: 32px;
+  font-size: 1rem;
+}
+
+.welcome-ai-engine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  position: relative;
+}
+
+.welcome-ai-engine-flow-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.welcome-engine-connection-line-1 {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+/* ===== 功能导航区 ===== */
+.welcome-features-nav-section {
+  padding: 40px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.welcome-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.welcome-feature-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.05), rgba(114, 46, 209, 0.05));
+  border: 1px solid rgba(24, 144, 255, 0.15);
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.welcome-feature-nav-item:hover {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(114, 46, 209, 0.1));
+  border-color: rgba(24, 144, 255, 0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(24, 144, 255, 0.2);
+}
+
+.welcome-feature-nav-icon {
+  font-size: 2rem;
+  color: var(--tech-glow-blue, #1890FF);
+}
+
+.welcome-feature-nav-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary, #fff);
+}
+
+/* ===== 智能决策流程 ===== */
+.welcome-decision-flow-section {
+  padding: 40px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.welcome-flow-steps {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.welcome-flow-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 150px;
+  text-align: center;
+  position: relative;
+}
+
+.welcome-flow-step-number {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.2), rgba(114, 46, 209, 0.2));
+  border: 2px solid var(--tech-glow-blue, #1890FF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--tech-glow-blue, #1890FF);
+  position: relative;
+  z-index: 2;
+}
+
+.welcome-flow-step-icon {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+.welcome-flow-step-title {
+  font-weight: 600;
+  color: var(--text-primary, #fff);
+  margin-bottom: 4px;
+}
+
+.welcome-flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  right: -30px;
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(24, 144, 255, 0.5), rgba(114, 46, 209, 0.5));
+}
+
+.welcome-flow-step-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.8));
+}
+
+/* Holographic card additional styles */
+.holographic-card-description-detail {
+  font-size: 0.875rem;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.7));
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.holographic-card-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: white;
+}
+
+.holographic-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.holographic-metric-item {
+  text-align: center;
+}
+
+.holographic-metric-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.holographic-metric-unit {
+  font-size: 0.875rem;
+  margin-left: 2px;
+}
+
+.holographic-metric-label {
+  font-size: 0.75rem;
+  color: var(--text-tertiary, rgba(255, 255, 255, 0.6));
+  margin-top: 4px;
+}
+
+/* ===== 性能看板 ===== */
+.welcome-performance-section {
+  padding: 40px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.welcome-performance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.welcome-performance-item {
+  text-align: center;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.05), rgba(114, 46, 209, 0.05));
+  border: 1px solid rgba(24, 144, 255, 0.15);
+  border-radius: 12px;
+}
+
+.welcome-performance-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #1890FF, #722ED1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.welcome-performance-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.7));
+}
+
+/* ===== 技术栈展示 ===== */
+.welcome-tech-stack-section {
+  padding: 40px 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.welcome-tech-stack-list {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.welcome-tech-badge {
+  padding: 8px 20px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(114, 46, 209, 0.1));
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  border-radius: 20px;
+  font-size: 0.875rem;
+  color: var(--text-secondary, rgba(255, 255, 255, 0.8));
+  transition: all 0.3s ease;
+}
+
+.welcome-tech-badge:hover {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.2), rgba(114, 46, 209, 0.2));
+  border-color: rgba(24, 144, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.2);
+}
+
+/* ===== 滚动动画 ===== */
+.welcome-scroll-fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease-out;
+}
+
+.welcome-scroll-fade-in.welcome-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.welcome-stagger-1 { transition-delay: 0.1s; }
+.welcome-stagger-2 { transition-delay: 0.2s; }
+.welcome-stagger-3 { transition-delay: 0.3s; }
+.welcome-stagger-4 { transition-delay: 0.4s; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .welcome-hero-title {
+    font-size: 2rem;
+  }
+
+  .welcome-hero-subtitle {
+    font-size: 1.125rem;
+  }
+
+  .welcome-features-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .welcome-flow-step:not(:last-child)::after {
+    display: none;
+  }
+
+  .welcome-flow-steps {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* ===== 粒子背景区域 ===== */
+.welcome-particles-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}

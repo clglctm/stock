@@ -1,0 +1,774 @@
+/**
+ * AI增强MACD图表样式
+ * ===================
+ */
+
+.ai-macd-chart {
+  width: 100%;
+  height: 1000px;
+  background: linear-gradient(135deg, rgba(10, 22, 40, 0.95) 0%, rgba(20, 35, 60, 0.9) 100%);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 图表标题区域 */
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #64B5F6, #42A5F5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.period-badge {
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #4CAF50, #45A049);
+  color: white;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+.refresh-button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+  color: white;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+.refresh-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(33, 150, 243, 0.4);
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* MACD参数显示 */
+.macd-params {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #B0BEC5;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+/* 图表容器 */
+.chart-container {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 400px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.macd-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  display: hidden;
+}
+
+/* 图例 */
+.chart-legend {
+  display: flex;
+  gap: 100px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  margin-bottom: 0;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  z-index: 10;
+  backdrop-filter: blur(5px);
+  flex-shrink: 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 加载状态 */
+.ai-macd-chart.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.loading-spinner {
+  text-align: center;
+  color: #FFFFFF;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top: 3px solid #2196F3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-spinner p {
+  margin: 0;
+  font-size: 14px;
+  color: #B0BEC5;
+}
+
+/* 错误状态 */
+.ai-macd-chart.error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.error-message {
+  text-align: center;
+  color: #FFFFFF;
+  max-width: 300px;
+}
+
+.error-message h4 {
+  color: #F44336;
+  margin: 0 0 12px 0;
+  font-size: 18px;
+}
+
+.error-message p {
+  margin: 0 0 20px 0;
+  font-size: 14px;
+  color: #B0BEC5;
+  line-height: 1.5;
+}
+
+.retry-button {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #F44336, #D32F2F);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+}
+
+.retry-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(244, 67, 54, 0.4);
+}
+
+/* 无数据状态 */
+.ai-macd-chart.no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.no-data-message {
+  text-align: center;
+  color: #FFFFFF;
+}
+
+.no-data-message h4 {
+  color: #FF9800;
+  margin: 0 0 12px 0;
+  font-size: 18px;
+}
+
+.no-data-message p {
+  margin: 0;
+  font-size: 14px;
+  color: #B0BEC5;
+}
+
+/* 悬停提示 */
+.hover-tooltip {
+  background: linear-gradient(135deg, rgba(30, 45, 70, 0.95) 0%, rgba(20, 35, 60, 0.95) 100%);
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  min-width: 200px;
+  max-width: 250px;
+  z-index: 1000;
+}
+
+.tooltip-content {
+  padding: 12px;
+}
+
+.tooltip-date {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 6px;
+}
+
+.tooltip-values {
+  font-size: 12px;
+  color: #E3F2FD;
+  line-height: 1.4;
+}
+
+.tooltip-values div {
+  margin-bottom: 3px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tooltip-values div:last-child {
+  margin-bottom: 0;
+}
+
+.tooltip-values div span:first-child {
+  color: #B0BEC5;
+  margin-right: 8px;
+}
+
+.tooltip-values div span:last-child {
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+/* 信号详情弹窗 */
+.signal-popup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, rgba(30, 45, 70, 0.95) 0%, rgba(20, 35, 60, 0.95) 100%);
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(20px);
+  min-width: 300px;
+  max-width: 400px;
+  z-index: 1000;
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, rgba(33, 150, 243, 0.2) 0%, rgba(25, 118, 210, 0.2) 100%);
+  border-radius: 12px 12px 0 0;
+}
+
+.popup-header h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.close-button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  transition: all 0.3s ease;
+}
+
+.close-button:hover {
+  background: rgba(244, 67, 54, 0.8);
+  transform: scale(1.1);
+}
+
+.popup-content {
+  padding: 20px;
+}
+
+.popup-content p {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #E3F2FD;
+  line-height: 1.5;
+}
+
+.popup-content p:last-child {
+  margin-bottom: 0;
+}
+
+.popup-content strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* 信息面板 - 合并显示范围和操作说明 */
+.info-panel {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+/* 时间范围显示 */
+.time-range-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(76, 175, 80, 0.2);
+  font-size: 13px;
+  color: #E8F5E8;
+  flex: 1;
+  min-width: 200px;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+.range-label {
+  font-weight: 600;
+  color: #4CAF50;
+}
+
+.range-dates {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  color: #FFFFFF;
+}
+
+.range-count {
+  color: #B0BEC5;
+  font-size: 11px;
+}
+
+/* 交互提示 */
+.interaction-hints {
+  display: flex;
+  gap: 12px;
+  padding: 8px 12px;
+  background: rgba(33, 150, 243, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(33, 150, 243, 0.2);
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 200px;
+  min-height: 40px;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+.hint-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #B0BEC5;
+}
+
+.hint-icon {
+  font-size: 14px;
+}
+
+.hint-text {
+  font-weight: 500;
+}
+
+/* 交互状态指示器 */
+.interaction-indicator {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.9) 0%, rgba(255, 193, 7, 0.9) 100%);
+  color: #FFFFFF;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(255, 152, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 100;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.interaction-indicator.dragging {
+  background: linear-gradient(135deg, rgba(33, 150, 243, 0.9) 0%, rgba(25, 118, 210, 0.9) 100%);
+  box-shadow: 0 4px 16px rgba(33, 150, 243, 0.3);
+}
+
+.interaction-indicator.keyboard {
+  background: linear-gradient(135deg, rgba(156, 39, 176, 0.9) 0%, rgba(142, 36, 170, 0.9) 100%);
+  box-shadow: 0 4px 16px rgba(156, 39, 176, 0.3);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+/* 首次使用提示 */
+.first-time-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, rgba(30, 45, 70, 0.98) 0%, rgba(20, 35, 60, 0.98) 100%);
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+  border: 2px solid rgba(33, 150, 243, 0.3);
+  backdrop-filter: blur(20px);
+  min-width: 400px;
+  max-width: 500px;
+  z-index: 1000;
+}
+
+.hint-content {
+  padding: 0;
+}
+
+.hint-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, rgba(33, 150, 243, 0.2) 0%, rgba(25, 118, 210, 0.2) 100%);
+  border-radius: 16px 16px 0 0;
+}
+
+.hint-header h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint-icon {
+  font-size: 20px;
+}
+
+.hint-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  transition: all 0.3s ease;
+}
+
+.hint-close:hover {
+  background: rgba(244, 67, 54, 0.8);
+  transform: scale(1.1);
+}
+
+.hint-body {
+  padding: 24px;
+}
+
+.hint-body p {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  color: #E3F2FD;
+  line-height: 1.6;
+}
+
+.hint-body p:last-child {
+  margin-bottom: 0;
+}
+
+.hint-body strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.hint-body ul {
+  margin: 8px 0 0 20px;
+  padding: 0;
+}
+
+.hint-body li {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #B0BEC5;
+  line-height: 1.4;
+}
+
+.hint-footer {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  justify-content: flex-end;
+}
+
+.hint-dismiss {
+  padding: 8px 20px;
+  background: linear-gradient(135deg, #4CAF50, #45A049);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+.hint-dismiss:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(76, 175, 80, 0.4);
+}
+
+.hint-reset {
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.hint-reset:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+/* Canvas交互状态 */
+.macd-canvas {
+  cursor: crosshair;
+  transition: cursor 0.2s ease;
+}
+
+.macd-canvas:focus {
+  outline: 2px solid rgba(33, 150, 243, 0.5);
+  outline-offset: 2px;
+}
+
+/* 拖动状态 */
+.ai-macd-chart.dragging .macd-canvas {
+  cursor: grabbing;
+}
+
+.ai-macd-chart.dragging .chart-container {
+  filter: brightness(1.1);
+}
+
+/* 键盘模式 */
+.ai-macd-chart.keyboard-mode .macd-canvas {
+  cursor: default;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  .info-panel {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .interaction-hints {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .time-range-display {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .first-time-hint {
+    min-width: 320px;
+    margin: 20px;
+  }
+  
+  .hint-header {
+    padding: 16px 20px;
+  }
+  
+  .hint-body {
+    padding: 20px;
+  }
+  
+  .hint-footer {
+    padding: 16px 20px;
+    flex-direction: column;
+  }
+  
+  .interaction-indicator {
+    top: 10px;
+    right: 10px;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .info-panel {
+    gap: 6px;
+  }
+  
+  .interaction-hints {
+    padding: 6px 8px;
+  }
+  
+  .hint-item {
+    font-size: 11px;
+  }
+  
+  .time-range-display {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  
+  .first-time-hint {
+    min-width: 280px;
+  }
+  
+  .hint-header h4 {
+    font-size: 16px;
+  }
+  
+  .hint-body {
+    padding: 16px;
+  }
+  
+  .hint-body p {
+    font-size: 13px;
+  }
+}
+
+/* 动画效果 */
+.ai-macd-chart {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 高亮效果 */
+.chart-container:hover .macd-canvas {
+  filter: brightness(1.05);
+}
+
+/* 滚动条样式 */
+.ai-macd-chart::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ai-macd-chart::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.ai-macd-chart::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+  border-radius: 3px;
+}
+
+.ai-macd-chart::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #42A5F5, #2196F3);
+}

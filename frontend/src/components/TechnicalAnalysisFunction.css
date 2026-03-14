@@ -1,0 +1,596 @@
+/**
+ * 技术分析功能组件样式
+ * ====================
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+/* 技术分析页面功能组件 - 恢复完整高度 */
+.technical-analysis-page .technical-analysis-function {
+  width: 100%;
+  min-height: 100vh; /* 恢复最小高度 */
+  height: 100vh !important; /* 恢复完整高度 */
+  display: flex;
+  flex-direction: column;
+  background: transparent; /* 改为透明背景，避免与报告区域冲突 */
+  position: relative;
+  overflow: visible;
+  padding: 8px 0 !important; /* 页面级别覆盖 */
+  margin: 0 !important; /* 页面级别覆盖 */
+  gap: 0;
+}
+
+
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .technical-analysis-function {
+    padding: 6px 0;
+  }
+}
+
+
+/* 技术分析页面功能头部 - 页面级别覆盖 */
+.technical-analysis-page .function-header {
+  padding: var(--spacing-lg) 0 !important; /* 页面级别覆盖 */
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 10;
+}
+
+/* 技术分析页面功能信息区域 - 页面级别覆盖 */
+.technical-analysis-page .function-info {
+  margin-bottom: var(--spacing-md);
+  padding: 0 !important; /* 页面级别覆盖 */
+}
+
+.function-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--color-text);
+  margin: 0 0 var(--spacing-sm) 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.function-description {
+  font-size: 1.125rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+/* 技术分析页面功能元数据区域 - 页面级别覆盖 */
+.technical-analysis-page .function-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  flex-wrap: wrap;
+  padding: 0 !important; /* 页面级别覆盖 */
+}
+
+.function-category {
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: linear-gradient(135deg, #1890ff 0%, #13c2c2 100%);
+  color: white;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+}
+
+.function-stock {
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-text);
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 技术分析页面功能内容区域 - 恢复高度 */
+.technical-analysis-page .function-content {
+  flex: 1; /* 获得剩余空间 */
+  padding: 4px 0 !important; /* 页面级别覆盖 */
+  overflow: visible;
+  position: relative;
+  min-height: 0; /* 允许收缩 */
+  height: calc(100vh - 100px) !important; /* 恢复高度，减去头部空间 */
+  display: flex;
+  flex-direction: column;
+  margin: 0 !important; /* 页面级别覆盖 */
+  gap: 0;
+}
+
+/* 技术分析页面图表容器 - 恢复高度 */
+.technical-analysis-page .chart-container {
+  width: 100%;
+  min-height: 400px; /* 保持最小高度 */
+  height: calc(100vh - 150px) !important; /* 恢复高度 */
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: visible;
+  position: relative;
+  display: block;
+  padding: 0 !important; /* 页面级别覆盖 */
+  margin: 0 !important; /* 页面级别覆盖 */
+  order: 1;
+  flex: 1; /* 获得剩余空间 */
+}
+
+/* 移除 ::before 伪元素，不再需要卡片背景效果 */
+
+/* 空状态 */
+.empty-state {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.empty-content {
+  text-align: center;
+  max-width: 400px;
+  padding: var(--spacing-xl);
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: var(--spacing-lg);
+  opacity: 0.8;
+}
+
+.empty-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 var(--spacing-md) 0;
+}
+
+.empty-description {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+  opacity: 0.8;
+}
+
+/* 加载状态 */
+.loading-overlay {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.loading-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top: 3px solid var(--color-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 1rem;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* 错误状态 */
+.error-message {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.error-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+}
+
+.error-icon {
+  font-size: 3rem;
+  opacity: 0.8;
+}
+
+.error-text {
+  font-size: 1rem;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* 响应式设计 - 自适应高度布局 */
+@media (max-width: 768px) {
+  .technical-analysis-page .technical-analysis-function {
+    padding: 6px 0 !important; /* 页面级别覆盖 */
+    order: 1;
+    min-height: 100vh; /* 保持最小高度 */
+    height: auto; /* 自适应高度 */
+  }
+  
+  .technical-analysis-page .function-header {
+    padding: var(--spacing-md) 0 !important; /* 页面级别覆盖 */
+  }
+  
+  .technical-analysis-page .function-info,
+  .technical-analysis-page .function-meta {
+    padding: 0 !important; /* 页面级别覆盖 */
+  }
+  
+  .technical-analysis-page .chart-container {
+    padding: 0 !important; /* 页面级别覆盖 */
+    order: 1;
+    flex: 1; /* 获得剩余空间 */
+    min-height: 300px; /* 减少最小高度 */
+  }
+}
+
+@media (max-width: 480px) {
+  .technical-analysis-page .technical-analysis-function {
+    padding: 4px 0 !important; /* 页面级别覆盖 */
+    order: 1;
+    min-height: 100vh; /* 保持最小高度 */
+    height: auto; /* 自适应高度 */
+  }
+  
+  .technical-analysis-page .function-header {
+    padding: var(--spacing-sm) 0 !important; /* 页面级别覆盖 */
+  }
+  
+  .technical-analysis-page .function-info,
+  .technical-analysis-page .function-meta {
+    padding: 0 !important; /* 页面级别覆盖 */
+  }
+  
+  .technical-analysis-page .chart-container {
+    padding: 0 !important; /* 页面级别覆盖 */
+    order: 1;
+    flex: 1; /* 获得剩余空间 */
+    min-height: 250px; /* 进一步减少最小高度 */
+  }
+  
+  .empty-content {
+    padding: var(--spacing-lg);
+  }
+  
+  .empty-icon {
+    font-size: 3rem;
+  }
+  
+  .empty-title {
+    font-size: 1.25rem;
+  }
+  
+  .empty-description {
+    font-size: 0.875rem;
+  }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+  .technical-analysis-function {
+    border: 2px solid var(--color-text);
+  }
+  
+  .function-header {
+    border-bottom: 2px solid var(--color-text);
+  }
+  
+  .chart-container,
+  .empty-state,
+  .loading-overlay,
+  .error-message {
+    border: none;
+  }
+}
+
+/* KNN预测结果展示区域样式 */
+.knn-prediction-result {
+  margin: 16px 0;
+  padding: 20px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* 预测结果头部样式 */
+.prediction-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(24, 144, 255, 0.1);
+}
+
+.prediction-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prediction-title::before {
+  content: '🎯';
+  font-size: 18px;
+}
+
+/* 更新预测按钮样式 */
+.update-prediction-button {
+  padding: 6px 16px;
+  background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(82, 196, 26, 0.3);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+
+.update-prediction-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #73d13d 0%, #95de64 100%);
+  box-shadow: 0 4px 12px rgba(82, 196, 26, 0.4);
+  transform: translateY(-2px);
+}
+
+.update-prediction-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(82, 196, 26, 0.3);
+}
+
+.update-prediction-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: linear-gradient(135deg, #95de64 0%, #b7eb8f 100%);
+}
+
+.button-icon {
+  font-size: 14px;
+  display: inline-block;
+}
+
+.button-spinner {
+  font-size: 14px;
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* KNN预测错误提示样式 */
+.knn-prediction-error {
+  margin: 16px 0;
+  padding: 16px;
+  background: rgba(255, 77, 79, 0.1);
+  border: 1px solid rgba(255, 77, 79, 0.3);
+  border-radius: 8px;
+  color: #ff4d4f;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .prediction-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .auto-trigger-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+  }
+}
+
+/* 减少动画模式支持 */
+@media (prefers-reduced-motion: reduce) {
+  .auto-trigger-badge {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
+  
+  .chart-container {
+    transition: none;
+  }
+}
+
+/* 股票输入界面样式 */
+.stock-input-section {
+  margin-top: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.stock-code-input {
+  width: 200px;
+  padding: var(--spacing-md);
+  border: 2px solid var(--glass-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--color-text);
+  font-size: 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.stock-code-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-2px);
+}
+
+.stock-code-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+}
+
+.load-data-button {
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--gradient-primary);
+  border: none;
+  border-radius: var(--border-radius-lg);
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.load-data-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+
+.load-data-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* MACD指南卡片区域 */
+.macd-guide-section {
+  margin-top: 16px;
+  padding: 0 0 16px 0;
+}
+
+/* KNN预测结果区域样式 */
+.knn-prediction-result {
+  margin: 20px 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.knn-prediction-error {
+  margin: 20px 0;
+  padding: 12px 16px;
+  background: rgba(255, 77, 79, 0.1);
+  border: 1px solid rgba(255, 77, 79, 0.3);
+  border-radius: 8px;
+  color: #FF4D4F;
+  font-size: 14px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* AI报告展示区域样式 */
+.ai-report-section {
+  margin-top: 20px;
+  padding: 0;
+  background: transparent;
+  width: 100%;
+}
+
+.ai-report-container {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* 确保AI报告区域不会影响图表显示 */
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .ai-report-section {
+    margin-top: 15px;
+  }
+  
+  .chart-container {
+    gap: 15px;
+  }
+}
+
+/* 确保AI报告区域在技术分析页面中的正确显示 */
+.technical-analysis-page .ai-report-section {
+  margin-top: 20px;
+  padding: 0 16px;
+}
+
+@media (max-width: 768px) {
+  .technical-analysis-page .ai-report-section {
+    margin-top: 15px;
+    padding: 0 12px;
+  }
+}

@@ -1,0 +1,416 @@
+/**
+ * 技术分析进度管理组件样式
+ * ========================
+ * 
+ * 功能特性：
+ * - 步骤指示器样式
+ * - 进度条动画
+ * - 状态颜色系统
+ * - 响应式布局
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+.technical-analysis-progress {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.technical-analysis-progress.compact {
+  padding: 12px;
+  margin: 8px 0;
+}
+
+/* 进度头部 */
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.progress-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-icon {
+  font-size: 20px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.progress-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.progress-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-percentage {
+  font-size: 18px;
+  font-weight: 700;
+  color: #4CAF50;
+  background: rgba(76, 175, 80, 0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.time-estimate {
+  font-size: 14px;
+  color: #B0BEC5;
+  background: rgba(176, 190, 197, 0.1);
+  padding: 4px 8px;
+  border-radius: 12px;
+}
+
+/* 总体进度条 */
+.overall-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4CAF50, #8BC34A);
+  border-radius: 4px;
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+/* 步骤容器 */
+.steps-container {
+  position: relative;
+}
+
+.expand-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #B0BEC5;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 8px 0;
+  transition: color 0.3s ease;
+}
+
+.expand-toggle:hover {
+  color: #ffffff;
+}
+
+.toggle-icon {
+  font-size: 12px;
+  transition: transform 0.3s ease;
+}
+
+.expand-toggle:hover .toggle-icon {
+  transform: scale(1.2);
+}
+
+/* 步骤列表 */
+.steps-list {
+  margin-top: 16px;
+  position: relative;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.step-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.step-item.current {
+  background: rgba(33, 150, 243, 0.1);
+  border-radius: 8px;
+  padding-left: 16px;
+  padding-right: 16px;
+  border-left: 3px solid #2196F3;
+}
+
+.step-item.completed {
+  opacity: 0.8;
+}
+
+.step-item.failed {
+  background: rgba(244, 67, 54, 0.1);
+  border-radius: 8px;
+  padding-left: 16px;
+  padding-right: 16px;
+  border-left: 3px solid #F44336;
+}
+
+/* 步骤连接线 */
+.step-connector {
+  position: absolute;
+  left: 20px;
+  top: 40px;
+  width: 2px;
+  height: calc(100% - 20px);
+  background: rgba(255, 255, 255, 0.2);
+  z-index: 1;
+}
+
+.step-item:last-child .step-connector {
+  display: none;
+}
+
+/* 步骤图标 */
+.step-icon {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.step-icon .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.step-item.current .step-icon .icon {
+  background: rgba(33, 150, 243, 0.2);
+  border: 2px solid #2196F3;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.step-item.completed .step-icon .icon {
+  background: rgba(76, 175, 80, 0.2);
+  border: 2px solid #4CAF50;
+}
+
+.step-item.failed .step-icon .icon {
+  background: rgba(244, 67, 54, 0.2);
+  border: 2px solid #F44336;
+}
+
+/* 步骤内容 */
+.step-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.step-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.step-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.step-status {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.step-description {
+  font-size: 14px;
+  color: #B0BEC5;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+/* 步骤进度条 */
+.step-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.step-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2196F3, #64B5F6);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* 步骤时间信息 */
+.step-time-info {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.actual-time {
+  color: #4CAF50;
+  background: rgba(76, 175, 80, 0.1);
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.estimated-time {
+  color: #B0BEC5;
+  background: rgba(176, 190, 197, 0.1);
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+/* 完成状态 */
+.completion-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.completion-icon {
+  font-size: 24px;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+.completion-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4CAF50;
+}
+
+/* 动画效果 */
+@keyframes pulse {
+  0%, 100% { 
+    opacity: 1; 
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 0.7; 
+    transform: scale(1.05);
+  }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+  60% { transform: translateY(-5px); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .technical-analysis-progress {
+    padding: 16px;
+    margin: 12px 0;
+  }
+  
+  .progress-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .progress-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .step-item {
+    gap: 12px;
+  }
+  
+  .step-icon .icon {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  
+  .step-name {
+    font-size: 14px;
+  }
+  
+  .step-description {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .technical-analysis-progress {
+    padding: 12px;
+    margin: 8px 0;
+  }
+  
+  .progress-text {
+    font-size: 14px;
+  }
+  
+  .progress-percentage {
+    font-size: 16px;
+  }
+  
+  .time-estimate {
+    font-size: 12px;
+  }
+  
+  .step-item {
+    padding: 12px 0;
+  }
+  
+  .step-header {
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+  }
+}

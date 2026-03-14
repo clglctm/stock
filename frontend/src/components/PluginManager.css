@@ -1,0 +1,750 @@
+/**
+ * 插件管理器样式
+ * ==================
+ * 
+ * 功能特性：
+ * - 插件卡片样式
+ * - 标签页导航
+ * - 搜索和过滤
+ * - 响应式设计
+ * - 暗色主题支持
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+.plugin-manager-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.plugin-manager {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  width: 90%;
+  max-width: 1200px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 头部样式 */
+.plugin-manager-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #f8f9fa;
+}
+
+.plugin-manager-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+.close-button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  color: #666;
+  transition: all 0.2s ease;
+}
+
+.close-button:hover {
+  background: #e9ecef;
+  color: #333;
+}
+
+/* 标签页样式 */
+.plugin-manager-tabs {
+  display: flex;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 0 24px;
+}
+
+.tab-button {
+  background: none;
+  border: none;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab-button:hover {
+  color: #333;
+  background: #e9ecef;
+}
+
+.tab-button.active {
+  color: #007bff;
+  border-bottom-color: #007bff;
+  background: #ffffff;
+}
+
+/* 搜索样式 */
+.plugin-manager-search {
+  padding: 16px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+/* 内容区域 */
+.plugin-manager-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  background: #ffffff;
+}
+
+/* 加载指示器 */
+.loading-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: #666;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 12px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 插件网格 */
+.plugin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* 插件卡片 */
+.plugin-card {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.plugin-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.plugin-card.enabled {
+  border-left: 4px solid #28a745;
+}
+
+.plugin-card.disabled {
+  border-left: 4px solid #6c757d;
+  opacity: 0.7;
+}
+
+.plugin-card.available {
+  border-left: 4px solid #007bff;
+}
+
+.plugin-card.error {
+  border-left: 4px solid #dc3545;
+}
+
+/* 插件头部 */
+.plugin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.plugin-info {
+  flex: 1;
+}
+
+.plugin-name {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.plugin-version {
+  margin: 0 0 2px 0;
+  font-size: 12px;
+  color: #666;
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+.plugin-author {
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+}
+
+.plugin-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-indicator {
+  font-size: 16px;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.status-indicator.loaded {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-indicator.loading {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-indicator.error {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-indicator.disabled {
+  background: #e2e3e5;
+  color: #383d41;
+}
+
+/* 插件描述 */
+.plugin-description {
+  margin-bottom: 16px;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 插件链接 */
+.plugin-links {
+  margin-bottom: 16px;
+}
+
+.plugin-link {
+  color: #007bff;
+  text-decoration: none;
+  font-size: 12px;
+  margin-right: 12px;
+  transition: color 0.2s ease;
+}
+
+.plugin-link:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+/* 插件错误 */
+.plugin-error {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+
+/* 插件操作按钮 */
+.plugin-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.plugin-button {
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #333;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.plugin-button:hover:not(:disabled) {
+  background: #f8f9fa;
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.plugin-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.install-button {
+  background: #007bff;
+  color: #ffffff;
+  border-color: #007bff;
+}
+
+.install-button:hover:not(:disabled) {
+  background: #0056b3;
+  border-color: #0056b3;
+  color: #ffffff;
+}
+
+.configure-button {
+  background: #6c757d;
+  color: #ffffff;
+  border-color: #6c757d;
+}
+
+.configure-button:hover:not(:disabled) {
+  background: #545b62;
+  border-color: #545b62;
+  color: #ffffff;
+}
+
+.toggle-button {
+  background: #28a745;
+  color: #ffffff;
+  border-color: #28a745;
+}
+
+.toggle-button:hover:not(:disabled) {
+  background: #1e7e34;
+  border-color: #1e7e34;
+  color: #ffffff;
+}
+
+.uninstall-button {
+  background: #dc3545;
+  color: #ffffff;
+  border-color: #dc3545;
+}
+
+.uninstall-button:hover:not(:disabled) {
+  background: #c82333;
+  border-color: #c82333;
+  color: #ffffff;
+}
+
+/* 插件统计 */
+.plugin-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #888;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 8px;
+}
+
+.load-time {
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  color: #666;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  color: #333;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* 底部样式 */
+.plugin-manager-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+}
+
+.refresh-button,
+.settings-button {
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.refresh-button:hover:not(:disabled),
+.settings-button:hover {
+  background: #f8f9fa;
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.refresh-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .plugin-manager {
+    width: 95%;
+    max-height: 95vh;
+  }
+  
+  .plugin-manager-header {
+    padding: 16px 20px;
+  }
+  
+  .plugin-manager-header h2 {
+    font-size: 20px;
+  }
+  
+  .plugin-manager-tabs {
+    padding: 0 20px;
+    overflow-x: auto;
+  }
+  
+  .tab-button {
+    padding: 10px 16px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  
+  .plugin-manager-search {
+    padding: 12px 20px;
+  }
+  
+  .plugin-manager-content {
+    padding: 20px;
+  }
+  
+  .plugin-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .plugin-card {
+    padding: 16px;
+  }
+  
+  .plugin-actions {
+    flex-direction: column;
+  }
+  
+  .plugin-button {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .plugin-manager-footer {
+    padding: 12px 20px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .refresh-button,
+  .settings-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .plugin-manager {
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  
+  .plugin-manager-header {
+    padding: 12px 16px;
+  }
+  
+  .plugin-manager-tabs {
+    padding: 0 16px;
+  }
+  
+  .plugin-manager-search {
+    padding: 8px 16px;
+  }
+  
+  .plugin-manager-content {
+    padding: 16px;
+  }
+  
+  .plugin-card {
+    padding: 12px;
+  }
+  
+  .plugin-name {
+    font-size: 15px;
+  }
+  
+  .plugin-button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .plugin-manager-overlay {
+    background: rgba(0, 0, 0, 0.8);
+  }
+  
+  .plugin-manager {
+    background: #1a1a1a;
+    color: #ffffff;
+  }
+  
+  .plugin-manager-header,
+  .plugin-manager-tabs,
+  .plugin-manager-footer {
+    background: #2d2d2d;
+    border-color: #333;
+  }
+  
+  .plugin-manager-header h2,
+  .close-button {
+    color: #ffffff;
+  }
+  
+  .close-button:hover {
+    background: #444;
+  }
+  
+  .tab-button {
+    color: #cccccc;
+  }
+  
+  .tab-button:hover {
+    color: #ffffff;
+    background: #444;
+  }
+  
+  .tab-button.active {
+    color: #4dabf7;
+    border-bottom-color: #4dabf7;
+    background: #1a1a1a;
+  }
+  
+  .search-input {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #ffffff;
+  }
+  
+  .search-input:focus {
+    border-color: #4dabf7;
+    box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.1);
+  }
+  
+  .plugin-manager-content {
+    background: #1a1a1a;
+  }
+  
+  .plugin-card {
+    background: #2d2d2d;
+    border-color: #444;
+  }
+  
+  .plugin-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  
+  .plugin-name {
+    color: #ffffff;
+  }
+  
+  .plugin-version,
+  .plugin-author,
+  .plugin-description {
+    color: #cccccc;
+  }
+  
+  .plugin-link {
+    color: #4dabf7;
+  }
+  
+  .plugin-link:hover {
+    color: #74c0fc;
+  }
+  
+  .plugin-button {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #ffffff;
+  }
+  
+  .plugin-button:hover:not(:disabled) {
+    background: #444;
+    border-color: #4dabf7;
+    color: #4dabf7;
+  }
+  
+  .empty-state {
+    color: #cccccc;
+  }
+  
+  .empty-state h3 {
+    color: #ffffff;
+  }
+  
+  .refresh-button,
+  .settings-button {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #ffffff;
+  }
+  
+  .refresh-button:hover:not(:disabled),
+  .settings-button:hover {
+    background: #444;
+    border-color: #4dabf7;
+    color: #4dabf7;
+  }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+  .plugin-manager {
+    border: 2px solid #000000;
+  }
+  
+  .plugin-card {
+    border-width: 2px;
+  }
+  
+  .plugin-button {
+    border-width: 2px;
+    font-weight: 600;
+  }
+  
+  .tab-button {
+    border-bottom-width: 3px;
+  }
+  
+  .search-input {
+    border-width: 2px;
+  }
+}
+
+/* 减少动画模式支持 */
+@media (prefers-reduced-motion: reduce) {
+  .plugin-manager-overlay,
+  .plugin-manager {
+    animation: none;
+  }
+  
+  .plugin-card,
+  .plugin-button,
+  .tab-button,
+  .close-button {
+    transition: none;
+  }
+  
+  .spinner {
+    animation: none;
+  }
+}

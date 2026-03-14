@@ -1,0 +1,126 @@
+/**
+ * 股票搜索选择组件样式
+ * ====================
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-10-27
+ */
+
+.stock-search-select {
+  position: relative;
+  width: 100%;
+  z-index: 10001;
+}
+
+.select-label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #b0bec5;
+}
+
+.select-container {
+  position: relative;
+  z-index: 10001;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 35px 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.search-input:focus {
+  border-color: #64b5f6;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.clear-button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #b0bec5;
+  cursor: pointer;
+  font-size: 18px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.clear-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: rgba(26, 35, 50, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 10000;
+  margin-top: 4px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.dropdown-item {
+  padding: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background 0.2s;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dropdown-item:hover {
+  background: rgba(100, 181, 246, 0.1);
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.stock-code {
+  font-weight: 600;
+  color: #64b5f6;
+  min-width: 80px;
+}
+
+.stock-name {
+  flex: 1;
+  color: #ffffff;
+}
+
+.stock-market {
+  font-size: 12px;
+  color: #b0bec5;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+

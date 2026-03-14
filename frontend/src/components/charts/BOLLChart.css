@@ -1,0 +1,54 @@
+/**
+ * BOLL图样式 - 独立的BOLL指标图表样式
+ * =================================
+ * 
+ * 样式特性：
+ * - BOLL图专用样式
+ * - 响应式设计
+ * - 深色主题
+ * - 优雅的交互效果
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-25
+ */
+
+.boll-chart {
+  width: 100%;
+  height: 100%;
+  background: #2e2e1a;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.boll-chart canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+/* 悬停效果 */
+.boll-chart:hover canvas {
+  cursor: crosshair;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .boll-chart {
+    border-radius: 4px;
+  }
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .boll-chart {
+    border: 2px solid #fff;
+  }
+}
+
+/* 深色模式优化 */
+@media (prefers-color-scheme: dark) {
+  .boll-chart {
+    background: #1a1a0a;
+  }
+}

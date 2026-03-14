@@ -1,0 +1,734 @@
+/**
+ * AI增强MACD图表样式
+ * ==================
+ * 
+ * 功能特性：
+ * - 现代化UI设计
+ * - 响应式布局
+ * - 动画效果
+ * - 主题适配
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+.ai-enhanced-macd-chart {
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 图表头部 */
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #333;
+}
+
+.stock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stock-name {
+  font-size: 24px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0;
+}
+
+.stock-code {
+  font-size: 14px;
+  color: #888;
+  font-weight: 400;
+}
+
+/* 时间框架选择器 */
+.timeframe-selector {
+  display: flex;
+  gap: 8px;
+}
+
+.timeframe-btn {
+  padding: 8px 16px;
+  border: 1px solid #444;
+  background: #2a2a2a;
+  color: #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.timeframe-btn:hover {
+  background: #3a3a3a;
+  border-color: #555;
+  color: #fff;
+}
+
+.timeframe-btn.active {
+  background: #2196F3;
+  border-color: #2196F3;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+/* AI摘要 */
+.ai-summary {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.recommendation,
+.confidence {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.recommendation .label,
+.confidence .label {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.recommendation .value,
+.confidence .value {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #333;
+  color: #fff;
+}
+
+.recommendation .value.bullish {
+  background: #4CAF50;
+  color: #fff;
+}
+
+.recommendation .value.bearish {
+  background: #F44336;
+  color: #fff;
+}
+
+.recommendation .value.neutral {
+  background: #FF9800;
+  color: #fff;
+}
+
+/* 图表容器 */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 120px);
+  background: #0f0f0f;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* 信号提示框 */
+.signal-tooltip {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 12px;
+  color: #fff;
+  font-size: 12px;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  min-width: 200px;
+}
+
+.tooltip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #444;
+}
+
+.signal-type {
+  font-weight: 600;
+  color: #2196F3;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.signal-position {
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.signal-position.bullish {
+  background: #4CAF50;
+  color: #fff;
+}
+
+.signal-position.bearish {
+  background: #F44336;
+  color: #fff;
+}
+
+.signal-position.neutral {
+  background: #FF9800;
+  color: #fff;
+}
+
+.tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tooltip-content > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 信号详情面板 */
+.signal-details-panel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 350px;
+  max-height: 80%;
+  background: rgba(0, 0, 0, 0.95);
+  border: 1px solid #444;
+  border-radius: 12px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #444;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.panel-header h4 {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: #444;
+  color: #fff;
+}
+
+.panel-content {
+  padding: 20px;
+  max-height: calc(80vh - 80px);
+  overflow-y: auto;
+}
+
+.signal-info {
+  margin-bottom: 24px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #333;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-row .label {
+  color: #888;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.info-row .value {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.info-row .value.bullish {
+  color: #4CAF50;
+}
+
+.info-row .value.bearish {
+  color: #F44336;
+}
+
+.info-row .value.risk-low {
+  color: #4CAF50;
+}
+
+.info-row .value.risk-medium {
+  color: #FF9800;
+}
+
+.info-row .value.risk-high {
+  color: #F44336;
+}
+
+.info-row .value.risk-critical {
+  color: #E91E63;
+}
+
+/* 技术因子 */
+.technical-factors {
+  margin-bottom: 24px;
+}
+
+.technical-factors h5 {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+}
+
+.factor-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.factor-name {
+  color: #ccc;
+  font-size: 13px;
+  min-width: 120px;
+  text-transform: capitalize;
+}
+
+.factor-bar {
+  flex: 1;
+  height: 8px;
+  background: #333;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.factor-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2196F3, #4CAF50);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.factor-value {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* AI建议 */
+.ai-advice h5 {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.ai-advice p {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  padding: 12px;
+  background: rgba(33, 150, 243, 0.1);
+  border-left: 3px solid #2196F3;
+  border-radius: 4px;
+}
+
+/* AI洞察面板 */
+.ai-insights-panel {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid #444;
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.ai-insights-panel h4 {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-insights-panel h4::before {
+  content: "🤖";
+  font-size: 20px;
+}
+
+.insights-content {
+  margin-bottom: 20px;
+}
+
+.insights-content p {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.insights-metrics {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 100px;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #333;
+  color: #fff;
+}
+
+.metric-value.bullish {
+  background: #4CAF50;
+}
+
+.metric-value.bearish {
+  background: #F44336;
+}
+
+.metric-value.neutral {
+  background: #FF9800;
+}
+
+.metric-value.risk-low {
+  background: #4CAF50;
+}
+
+.metric-value.risk-medium {
+  background: #FF9800;
+}
+
+.metric-value.risk-high {
+  background: #F44336;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .ai-enhanced-macd-chart {
+    padding: 15px;
+  }
+  
+  .chart-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  
+  .timeframe-selector {
+    flex-wrap: wrap;
+  }
+  
+  .ai-summary {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  
+  .signal-details-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 400px;
+    max-height: 80vh;
+  }
+  
+  .ai-insights-panel {
+    position: relative;
+    margin-top: 20px;
+  }
+  
+  .insights-metrics {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stock-name {
+    font-size: 20px;
+  }
+  
+  .timeframe-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  
+  .signal-tooltip {
+    min-width: 150px;
+    font-size: 11px;
+  }
+  
+  .panel-content {
+    padding: 15px;
+  }
+  
+  .ai-insights-panel {
+    padding: 15px;
+  }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.signal-tooltip {
+  animation: fadeIn 0.3s ease;
+}
+
+.signal-details-panel {
+  animation: slideIn 0.3s ease;
+}
+
+.ai-insights-panel {
+  animation: fadeIn 0.5s ease;
+}
+
+/* 滚动条样式 */
+.panel-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-content::-webkit-scrollbar-track {
+  background: #333;
+  border-radius: 3px;
+}
+
+.panel-content::-webkit-scrollbar-thumb {
+  background: #666;
+  border-radius: 3px;
+}
+
+.panel-content::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+
+/* 主题适配 */
+@media (prefers-color-scheme: light) {
+  .ai-enhanced-macd-chart {
+    background: #ffffff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  
+  .chart-header {
+    border-bottom-color: #e0e0e0;
+  }
+  
+  .stock-name {
+    color: #333;
+  }
+  
+  .stock-code {
+    color: #666;
+  }
+  
+  .timeframe-btn {
+    background: #f5f5f5;
+    border-color: #ddd;
+    color: #666;
+  }
+  
+  .timeframe-btn:hover {
+    background: #e0e0e0;
+    border-color: #ccc;
+    color: #333;
+  }
+  
+  .chart-container {
+    background: #fafafa;
+  }
+  
+  .signal-tooltip {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+    color: #333;
+  }
+  
+  .signal-details-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+  }
+  
+  .panel-header {
+    background: rgba(0, 0, 0, 0.05);
+    border-bottom-color: #e0e0e0;
+  }
+  
+  .panel-header h4 {
+    color: #333;
+  }
+  
+  .close-btn {
+    color: #666;
+  }
+  
+  .close-btn:hover {
+    background: #e0e0e0;
+    color: #333;
+  }
+  
+  .info-row {
+    border-bottom-color: #e0e0e0;
+  }
+  
+  .info-row .label {
+    color: #666;
+  }
+  
+  .info-row .value {
+    color: #333;
+  }
+  
+  .technical-factors h5 {
+    color: #333;
+  }
+  
+  .factor-name {
+    color: #666;
+  }
+  
+  .factor-bar {
+    background: #e0e0e0;
+  }
+  
+  .factor-value {
+    color: #333;
+  }
+  
+  .ai-advice h5 {
+    color: #333;
+  }
+  
+  .ai-advice p {
+    color: #666;
+    background: rgba(33, 150, 243, 0.05);
+  }
+  
+  .ai-insights-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+  }
+  
+  .ai-insights-panel h4 {
+    color: #333;
+  }
+  
+  .insights-content p {
+    color: #666;
+  }
+  
+  .metric-label {
+    color: #666;
+  }
+  
+  .metric-value {
+    background: #f5f5f5;
+    color: #333;
+  }
+}

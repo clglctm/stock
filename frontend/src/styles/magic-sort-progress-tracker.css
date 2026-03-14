@@ -1,0 +1,416 @@
+/**
+ * 神奇排序进度跟踪器样式
+ * =====================
+ * 
+ * 专门用于神奇排序批量更新进度跟踪的样式定义
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v4.0
+ * 创建时间: 2025-01-25
+ */
+
+.magic-sort-progress-tracker {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e9ecef;
+  margin-bottom: 16px;
+}
+
+/* 进度头部 */
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.progress-header h4 {
+  color: #2c3e50;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.overall-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f9fa;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid #dee2e6;
+}
+
+.progress-label {
+  font-size: 0.9rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.progress-percentage {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #007bff;
+}
+
+/* 总体进度条 */
+.overall-progress-bar-container {
+  margin-bottom: 24px;
+}
+
+.overall-progress-bar {
+  width: 100%;
+  height: 12px;
+  background: #e9ecef;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.overall-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+  border-radius: 6px;
+  transition: width 0.5s ease-out;
+  box-shadow: 0 1px 3px rgba(0, 123, 255, 0.3);
+}
+
+.overall-progress-text {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* 阶段卡片容器 */
+.stage-cards-container {
+  margin-bottom: 20px;
+}
+
+/* 活跃阶段信息 */
+.active-stage-info {
+  background: rgba(0, 123, 255, 0.05);
+  border: 2px solid #007bff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  animation: pulse 2s infinite;
+}
+
+.active-stage-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.active-stage-icon {
+  font-size: 1.5rem;
+}
+
+.active-stage-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #007bff;
+}
+
+.active-stage-status {
+  background: #007bff;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-left: auto;
+}
+
+.active-stage-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stage-progress-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stage-progress-info span {
+  font-size: 0.9rem;
+  color: #495057;
+  display: flex;
+  justify-content: space-between;
+}
+
+.estimated-time {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6c757d;
+  font-style: italic;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #dee2e6;
+}
+
+/* 处理统计信息 */
+.processing-stats {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid #e9ecef;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+/* 总体统计 */
+.overall-stats {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #dee2e6;
+}
+
+.stats-summary {
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.summary-item.success {
+  border-left: 4px solid #28a745;
+}
+
+.summary-item.error {
+  border-left: 4px solid #dc3545;
+}
+
+.summary-icon {
+  font-size: 1.2rem;
+}
+
+.summary-label {
+  font-size: 0.9rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.summary-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2d3748;
+}
+
+.summary-percentage {
+  font-size: 0.8rem;
+  color: #6c757d;
+  margin-left: 4px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .magic-sort-progress-tracker {
+    padding: 16px;
+  }
+  
+  .progress-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .active-stage-header {
+    flex-wrap: wrap;
+  }
+  
+  .active-stage-status {
+    margin-left: 0;
+  }
+  
+  .active-stage-details {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-summary {
+    flex-direction: column;
+  }
+  
+  .summary-item {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .magic-sort-progress-tracker {
+    padding: 12px;
+  }
+  
+  .progress-header h4 {
+    font-size: 1.1rem;
+  }
+  
+  .overall-progress {
+    padding: 6px 12px;
+  }
+  
+  .active-stage-info {
+    padding: 12px;
+  }
+  
+  .processing-stats {
+    padding: 12px;
+  }
+  
+  .overall-stats {
+    padding: 12px;
+  }
+}
+
+/* 动画效果 */
+.magic-sort-progress-tracker {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(0, 123, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
+  }
+}
+
+/* 状态颜色 */
+.status-pending {
+  color: #6c757d;
+}
+
+.status-active {
+  color: #007bff;
+}
+
+.status-completed {
+  color: #28a745;
+}
+
+.status-error {
+  color: #dc3545;
+}
+
+/* 进度条动画 */
+.overall-progress-fill {
+  position: relative;
+  overflow: hidden;
+}
+
+.overall-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* 加载状态 */
+.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid #007bff;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

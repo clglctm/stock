@@ -1,0 +1,745 @@
+/**
+ * 信号提醒系统样式
+ * ================
+ * 
+ * 功能特性：
+ * - 现代化提醒界面
+ * - 响应式设计
+ * - 动画效果
+ * - 主题适配
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+.signal-alert-system {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  max-width: 400px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 提醒状态指示器 */
+.alert-indicator {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.alert-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid #444;
+  border-radius: 25px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.alert-toggle:hover {
+  background: rgba(0, 0, 0, 0.95);
+  border-color: #555;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.alert-toggle.enabled {
+  background: rgba(33, 150, 243, 0.9);
+  border-color: #2196F3;
+}
+
+.alert-toggle.enabled:hover {
+  background: rgba(33, 150, 243, 1);
+}
+
+.toggle-icon {
+  font-size: 18px;
+  animation: pulse 2s infinite;
+}
+
+.toggle-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.unread-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #F44336;
+  color: #fff;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  animation: bounce 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* 提醒列表 */
+.alert-list {
+  background: rgba(0, 0, 0, 0.95);
+  border: 1px solid #444;
+  border-radius: 12px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.alert-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid #333;
+}
+
+.alert-list-header h4 {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.alert-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.alert-actions button {
+  padding: 6px 12px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 6px;
+  color: #ccc;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.alert-actions button:hover {
+  background: #444;
+  border-color: #666;
+  color: #fff;
+}
+
+.alert-items {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.alert-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 20px;
+  border-bottom: 1px solid #333;
+  transition: all 0.3s ease;
+}
+
+.alert-item:last-child {
+  border-bottom: none;
+}
+
+.alert-item.pending {
+  background: rgba(33, 150, 243, 0.1);
+  border-left: 3px solid #2196F3;
+}
+
+.alert-item.sent {
+  background: rgba(76, 175, 80, 0.1);
+  border-left: 3px solid #4CAF50;
+}
+
+.alert-item.failed {
+  background: rgba(244, 67, 54, 0.1);
+  border-left: 3px solid #F44336;
+}
+
+.alert-item.read {
+  opacity: 0.6;
+}
+
+.alert-content {
+  flex: 1;
+  margin-right: 12px;
+}
+
+.alert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.alert-stock {
+  font-weight: 600;
+  color: #fff;
+  font-size: 14px;
+}
+
+.alert-time {
+  font-size: 12px;
+  color: #888;
+}
+
+.alert-message {
+  color: #ccc;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.alert-metrics {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.metric {
+  font-size: 11px;
+  color: #888;
+}
+
+.metric strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.metric.risk-low strong {
+  color: #4CAF50;
+}
+
+.metric.risk-medium strong {
+  color: #FF9800;
+}
+
+.metric.risk-high strong {
+  color: #FF5722;
+}
+
+.metric.risk-critical strong {
+  color: #F44336;
+}
+
+.alert-item .alert-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.alert-item .alert-actions button {
+  padding: 4px 8px;
+  font-size: 11px;
+  min-width: 50px;
+}
+
+.alert-item .alert-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 设置面板 */
+.settings-panel,
+.rules-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  background: rgba(0, 0, 0, 0.95);
+  border: 1px solid #444;
+  border-radius: 12px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  z-index: 1001;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid #333;
+}
+
+.panel-header h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.panel-header button {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.panel-header button:hover {
+  background: #444;
+  color: #fff;
+}
+
+.panel-content {
+  padding: 20px;
+  max-height: calc(80vh - 80px);
+  overflow-y: auto;
+}
+
+.setting-group {
+  margin-bottom: 20px;
+}
+
+.setting-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ccc;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.setting-group input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #2196F3;
+}
+
+.setting-group input[type="number"] {
+  width: 80px;
+  padding: 4px 8px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.setting-group input[type="time"] {
+  padding: 6px 8px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.quiet-hours {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  margin-left: 24px;
+}
+
+.quiet-hours span {
+  color: #888;
+  font-size: 12px;
+}
+
+/* 规则管理 */
+.rules-list {
+  margin-bottom: 20px;
+}
+
+.rule-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #333;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.rule-info {
+  flex: 1;
+}
+
+.rule-info h4 {
+  margin: 0 0 8px 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rule-info p {
+  margin: 4px 0;
+  color: #888;
+  font-size: 12px;
+}
+
+.rule-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.rule-actions label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.rule-actions button {
+  padding: 4px 8px;
+  background: #F44336;
+  border: 1px solid #F44336;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.rule-actions button:hover {
+  background: #D32F2F;
+  border-color: #D32F2F;
+}
+
+.add-rule-btn {
+  width: 100%;
+  padding: 12px;
+  background: #2196F3;
+  border: 1px solid #2196F3;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.add-rule-btn:hover {
+  background: #1976D2;
+  border-color: #1976D2;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .signal-alert-system {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    max-width: none;
+  }
+  
+  .alert-toggle {
+    padding: 10px 14px;
+  }
+  
+  .toggle-text {
+    font-size: 13px;
+  }
+  
+  .alert-list-header {
+    padding: 12px 16px;
+  }
+  
+  .alert-list-header h4 {
+    font-size: 14px;
+  }
+  
+  .alert-item {
+    padding: 12px 16px;
+  }
+  
+  .alert-metrics {
+    gap: 8px;
+  }
+  
+  .metric {
+    font-size: 10px;
+  }
+  
+  .settings-panel,
+  .rules-panel {
+    width: 95%;
+    max-height: 90vh;
+  }
+  
+  .panel-header {
+    padding: 16px;
+  }
+  
+  .panel-content {
+    padding: 16px;
+  }
+  
+  .rule-item {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .rule-actions {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .signal-alert-system {
+    top: 5px;
+    right: 5px;
+    left: 5px;
+  }
+  
+  .alert-toggle {
+    padding: 8px 12px;
+  }
+  
+  .toggle-icon {
+    font-size: 16px;
+  }
+  
+  .toggle-text {
+    font-size: 12px;
+  }
+  
+  .alert-list-header {
+    padding: 10px 12px;
+  }
+  
+  .alert-item {
+    padding: 10px 12px;
+  }
+  
+  .alert-stock {
+    font-size: 13px;
+  }
+  
+  .alert-message {
+    font-size: 12px;
+  }
+  
+  .settings-panel,
+  .rules-panel {
+    width: 98%;
+    max-height: 95vh;
+  }
+  
+  .panel-header {
+    padding: 12px;
+  }
+  
+  .panel-content {
+    padding: 12px;
+  }
+}
+
+/* 滚动条样式 */
+.alert-items::-webkit-scrollbar,
+.panel-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.alert-items::-webkit-scrollbar-track,
+.panel-content::-webkit-scrollbar-track {
+  background: #333;
+  border-radius: 3px;
+}
+
+.alert-items::-webkit-scrollbar-thumb,
+.panel-content::-webkit-scrollbar-thumb {
+  background: #666;
+  border-radius: 3px;
+}
+
+.alert-items::-webkit-scrollbar-thumb:hover,
+.panel-content::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+
+/* 主题适配 */
+@media (prefers-color-scheme: light) {
+  .signal-alert-system {
+    color: #333;
+  }
+  
+  .alert-toggle {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+    color: #333;
+  }
+  
+  .alert-toggle:hover {
+    background: rgba(255, 255, 255, 1);
+    border-color: #ccc;
+  }
+  
+  .alert-toggle.enabled {
+    background: rgba(33, 150, 243, 0.9);
+    border-color: #2196F3;
+    color: #fff;
+  }
+  
+  .alert-list {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+  }
+  
+  .alert-list-header {
+    background: rgba(0, 0, 0, 0.05);
+    border-bottom-color: #e0e0e0;
+  }
+  
+  .alert-list-header h4 {
+    color: #333;
+  }
+  
+  .alert-actions button {
+    background: #f5f5f5;
+    border-color: #ddd;
+    color: #666;
+  }
+  
+  .alert-actions button:hover {
+    background: #e0e0e0;
+    border-color: #ccc;
+    color: #333;
+  }
+  
+  .alert-item {
+    border-bottom-color: #e0e0e0;
+  }
+  
+  .alert-item.pending {
+    background: rgba(33, 150, 243, 0.05);
+    border-left-color: #2196F3;
+  }
+  
+  .alert-item.sent {
+    background: rgba(76, 175, 80, 0.05);
+    border-left-color: #4CAF50;
+  }
+  
+  .alert-item.failed {
+    background: rgba(244, 67, 54, 0.05);
+    border-left-color: #F44336;
+  }
+  
+  .alert-stock {
+    color: #333;
+  }
+  
+  .alert-time {
+    color: #666;
+  }
+  
+  .alert-message {
+    color: #666;
+  }
+  
+  .metric {
+    color: #666;
+  }
+  
+  .metric strong {
+    color: #333;
+  }
+  
+  .settings-panel,
+  .rules-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+  }
+  
+  .panel-header {
+    background: rgba(0, 0, 0, 0.05);
+    border-bottom-color: #e0e0e0;
+  }
+  
+  .panel-header h3 {
+    color: #333;
+  }
+  
+  .panel-header button {
+    color: #666;
+  }
+  
+  .panel-header button:hover {
+    background: #e0e0e0;
+    color: #333;
+  }
+  
+  .setting-group label {
+    color: #666;
+  }
+  
+  .setting-group input[type="number"],
+  .setting-group input[type="time"] {
+    background: #f5f5f5;
+    border-color: #ddd;
+    color: #333;
+  }
+  
+  .quiet-hours span {
+    color: #666;
+  }
+  
+  .rule-item {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: #e0e0e0;
+  }
+  
+  .rule-info h4 {
+    color: #333;
+  }
+  
+  .rule-info p {
+    color: #666;
+  }
+  
+  .rule-actions label {
+    color: #666;
+  }
+  
+  .add-rule-btn {
+    background: #2196F3;
+    border-color: #2196F3;
+  }
+}

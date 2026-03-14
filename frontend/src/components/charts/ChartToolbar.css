@@ -1,0 +1,506 @@
+/**
+ * 图表工具栏样式
+ * ==============
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v3.0
+ * 创建时间: 2025-01-14
+ */
+
+.chart-toolbar {
+  position: relative;
+  background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  z-index: 100;
+}
+
+.chart-toolbar.top {
+  margin-bottom: 16px;
+}
+
+.chart-toolbar.bottom {
+  margin-top: 16px;
+}
+
+.chart-toolbar.left {
+  margin-right: 16px;
+}
+
+.chart-toolbar.right {
+  margin-left: 16px;
+}
+
+.toolbar-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.button-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.button-group:last-child {
+  border-right: none;
+}
+
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.toolbar-button:hover:not(.disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.toolbar-button.active {
+  background: rgba(0, 200, 83, 0.2);
+  border-color: rgba(0, 200, 83, 0.4);
+  color: #00C853;
+}
+
+.toolbar-button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toolbar-button.disabled:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.button-icon {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.button-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 紧凑模式 */
+.chart-toolbar.compact {
+  padding: 8px;
+}
+
+.chart-toolbar.compact .toolbar-content {
+  gap: 8px;
+}
+
+.chart-toolbar.compact .button-group {
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.chart-toolbar.compact .toolbar-button {
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+.chart-toolbar.compact .button-icon {
+  font-size: 14px;
+}
+
+.chart-toolbar.compact .button-label {
+  font-size: 10px;
+}
+
+/* 浮动模式 */
+.chart-toolbar.floating {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.chart-toolbar.floating .toolbar-content {
+  gap: 4px;
+}
+
+.chart-toolbar.floating .button-group {
+  gap: 2px;
+  padding: 0;
+  border-right: none;
+}
+
+.chart-toolbar.floating .toolbar-button {
+  padding: 6px;
+  gap: 0;
+  border-radius: 4px;
+}
+
+.chart-toolbar.floating .button-icon {
+  font-size: 14px;
+}
+
+.chart-toolbar.floating .button-label {
+  display: none;
+}
+
+/* 导出菜单 */
+.export-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: linear-gradient(135deg, #1a2332 0%, #0a1628 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+}
+
+.export-options {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 4px;
+}
+
+.export-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.export-option:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.export-icon {
+  font-size: 16px;
+}
+
+.export-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 设置面板 */
+.settings-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: linear-gradient(135deg, #1a2332 0%, #0a1628 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  min-width: 200px;
+}
+
+.settings-content {
+  padding: 16px;
+}
+
+.settings-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 12px 0;
+}
+
+.settings-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.setting-label {
+  font-size: 12px;
+  color: #B0BEC5;
+  font-weight: 500;
+}
+
+.setting-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #00C853;
+  cursor: pointer;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .chart-toolbar {
+    padding: 8px;
+  }
+  
+  .toolbar-content {
+    gap: 8px;
+  }
+  
+  .button-group {
+    gap: 4px;
+    padding: 0 4px;
+  }
+  
+  .toolbar-button {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  
+  .button-icon {
+    font-size: 14px;
+  }
+  
+  .button-label {
+    font-size: 10px;
+  }
+  
+  .chart-toolbar.floating {
+    top: 10px;
+    right: 10px;
+    padding: 6px;
+  }
+  
+  .chart-toolbar.floating .toolbar-button {
+    padding: 4px 6px;
+  }
+  
+  .chart-toolbar.floating .button-icon {
+    font-size: 12px;
+  }
+  
+  .export-menu {
+    right: -50px;
+  }
+  
+  .settings-panel {
+    right: -50px;
+    min-width: 160px;
+  }
+  
+  .settings-content {
+    padding: 12px;
+  }
+  
+  .settings-title {
+    font-size: 13px;
+  }
+  
+  .setting-label {
+    font-size: 11px;
+  }
+  
+  .setting-checkbox {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-toolbar {
+    padding: 6px;
+  }
+  
+  .toolbar-content {
+    gap: 4px;
+  }
+  
+  .button-group {
+    gap: 2px;
+    padding: 0 2px;
+  }
+  
+  .toolbar-button {
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  
+  .button-icon {
+    font-size: 12px;
+  }
+  
+  .button-label {
+    font-size: 9px;
+  }
+  
+  .chart-toolbar.floating {
+    top: 5px;
+    right: 5px;
+    padding: 4px;
+  }
+  
+  .chart-toolbar.floating .toolbar-button {
+    padding: 3px 4px;
+  }
+  
+  .chart-toolbar.floating .button-icon {
+    font-size: 10px;
+  }
+  
+  .export-menu {
+    right: -80px;
+  }
+  
+  .settings-panel {
+    right: -80px;
+    min-width: 140px;
+  }
+  
+  .settings-content {
+    padding: 8px;
+  }
+  
+  .settings-title {
+    font-size: 12px;
+  }
+  
+  .setting-label {
+    font-size: 10px;
+  }
+  
+  .setting-checkbox {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* 深色主题优化 */
+@media (prefers-color-scheme: dark) {
+  .chart-toolbar {
+    background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+  }
+  
+  .button-group {
+    border-right-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .toolbar-button {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .export-menu {
+    background: linear-gradient(135deg, #1a2332 0%, #0a1628 100%);
+  }
+  
+  .export-option {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .settings-panel {
+    background: linear-gradient(135deg, #1a2332 0%, #0a1628 100%);
+  }
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .chart-toolbar {
+    border: 2px solid #ffffff;
+  }
+  
+  .button-group {
+    border-right: 2px solid #ffffff;
+  }
+  
+  .toolbar-button {
+    border: 2px solid #ffffff;
+  }
+  
+  .export-menu {
+    border: 2px solid #ffffff;
+  }
+  
+  .export-option {
+    border: 2px solid #ffffff;
+  }
+  
+  .settings-panel {
+    border: 2px solid #ffffff;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .chart-toolbar {
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+    border: 1px solid #000000;
+  }
+  
+  .button-group {
+    border-right: 1px solid #000000;
+  }
+  
+  .toolbar-button {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+  
+  .toolbar-button.active {
+    background: #000000;
+    color: #ffffff;
+  }
+  
+  .export-menu {
+    background: #ffffff;
+    border: 1px solid #000000;
+  }
+  
+  .export-option {
+    background: #f5f5f5;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+  
+  .settings-panel {
+    background: #ffffff;
+    border: 1px solid #000000;
+  }
+  
+  .settings-title {
+    color: #000000;
+  }
+  
+  .setting-label {
+    color: #333333;
+  }
+}

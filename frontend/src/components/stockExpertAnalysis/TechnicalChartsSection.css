@@ -1,0 +1,17 @@
+.technical-charts-section {
+  margin-bottom: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.technical-charts-section .section-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: var(--color-text-primary, #F0F9FF);
+}
+
+.technical-charts-section > div:last-child {
+  width: 100%;
+}

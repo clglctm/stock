@@ -1,0 +1,896 @@
+.main-content.multi-dimensional-price-analysis-layout {
+  margin-left: 0;
+  padding: 0 16px 48px;
+  background: transparent;
+  color: var(--color-text, #F0F9FF);
+  min-height: 100vh;
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.main-content.multi-dimensional-price-analysis-layout::-webkit-scrollbar {
+  width: 10px;
+}
+
+.main-content.multi-dimensional-price-analysis-layout::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.main-content.multi-dimensional-price-analysis-layout::-webkit-scrollbar-thumb {
+  background: rgba(77, 159, 255, 0.8);
+  border-radius: 6px;
+}
+
+.main-content.multi-dimensional-price-analysis-layout {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(77, 159, 255, 0.8) rgba(15, 23, 42, 0.6);
+}
+/**
+ * MainLayout 组件样式
+ * ==================
+ * 
+ * 功能：
+ * - 主布局样式
+ * - 页头区域样式
+ * - 按钮样式
+ * - KNN预测页面特殊布局（v2.1修复版）
+ * 
+ * 修复说明：
+ * - 添加KNN预测页面特殊布局样式
+ * - 确保页面正确填充主内容区域
+ * - 消除与左侧抽屉之间的空白区域
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v2.1 (布局修复版)
+ * 创建时间: 2025-10-15
+ * 修复时间: 2025-01-14
+ */
+
+.main-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden; /* 关闭页面级别滚动 */
+  position: relative; /* 为绝对定位的子元素提供定位上下文 */
+}
+
+.main-layout.multi-dimensional-price-analysis-active {
+  height: auto;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+.main-layout.multi-dimensional-price-analysis-active .main-content {
+  height: auto;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+
+/* 主内容区域 */
+.main-content {
+  flex-grow: 1;
+  overflow-y: auto; /* 允许右侧内容区域滚动 */
+  overflow-x: hidden; /* 禁用水平滚动 */
+  background: transparent;
+  color: var(--color-text, #F0F9FF);
+  height: 100vh; /* 确保高度固定 */
+}
+
+/* 欢迎页面特殊布局 - 全屏显示 */
+.main-content.welcome-page-layout {
+  margin-left: 0;
+  padding-top: 0;
+  background-color: transparent;
+  color: var(--color-text, #F0F9FF);
+}
+
+/* 行业分析报告页面特殊布局 - 占满右侧区域 */
+.main-content.industry-report-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow: hidden;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 神奇排序结果页面特殊布局 - 占满右侧区域 */
+.main-content.magic-sort-layout {
+  margin-left: var(--sidebar-width) !important;
+  padding-top: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--color-text, #F0F9FF) !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  overflow-y: scroll !important; /* 强制显示垂直滚动条 */
+  overflow-x: hidden !important; /* 禁用水平滚动 */
+  position: fixed !important;
+  top: 0 !important;
+  right: 10px !important;
+  left: 10px !important;
+  width: auto !important;
+  z-index: 1 !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* 神奇排序页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.magic-sort-layout::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+div.main-content.magic-sort-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+  display: block !important;
+  visibility: visible !important;
+}
+
+div.main-content.magic-sort-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+  display: block !important;
+  visibility: visible !important;
+  min-height: 20px !important;
+}
+
+div.main-content.magic-sort-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到神奇排序页面容器 */
+div.main-content.magic-sort-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* 技术分析数据准备页面专用布局样式 */
+.main-content.technical-data-preparation-layout,
+.technical-data-preparation-mode .main-content {
+  margin-left: var(--sidebar-width) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--color-text, #F0F9FF) !important;
+  height: 100vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: calc(100vw - var(--sidebar-width)) !important;
+  z-index: 1 !important;
+}
+
+/* 确保技术分析页面样式优先级 */
+.technical-analysis-page .main-content.technical-analysis-layout,
+.main-content.technical-analysis-layout.technical-analysis-page,
+.technical-analysis-page .main-content,
+.main-content.technical-analysis-layout {
+  margin-left: var(--sidebar-width) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--color-text, #F0F9FF) !important;
+  height: 100vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: calc(100vw - var(--sidebar-width)) !important;
+  z-index: 1 !important;
+}
+
+/* Define CSS variables for consistency */
+:root {
+  --sidebar-width: 280px;
+  --primary-color: #4CAF50; /* Green */
+  --secondary-color: #2196F3; /* Blue */
+  --secondary-color-hover: #1976D2;
+  --background-color-dark: #282c34;
+  --background-color-light: var(--color-bg-primary, #0F172A);
+  --text-color-light: #ffffff;
+  --text-color-dark: var(--color-text, #F0F9FF);
+  --border-color: #e0e0e0;
+  --border-radius: 8px;
+  /* 技术分析页面特殊变量 */
+  --technical-analysis-padding: 0;
+  --technical-analysis-margin: 0;
+}
+
+/* 技术分析页面特殊变量覆盖 */
+.technical-analysis-page {
+  --main-content-padding: 0;
+  --main-content-margin: 0;
+}
+
+
+/* 页头按钮样式 */
+.header-button {
+  background-color: var(--secondary-color);
+  color: var(--text-color-light);
+  border: none;
+  padding: 8px 15px;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.header-button:hover {
+  background-color: var(--secondary-color-hover);
+  transform: translateY(-1px);
+}
+
+.header-button:active {
+  transform: translateY(0);
+}
+
+.header-button .button-icon {
+  font-size: 1.1rem;
+}
+
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --sidebar-width: 200px;
+  }
+}
+
+/* 趋势分析页面特殊布局 - 占满右侧区域 */
+.main-content.trend-analysis-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto; /* 允许垂直滚动 */
+  overflow-x: hidden; /* 禁用水平滚动 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* KNN预测页面特殊布局 - 分层滚动设计 */
+.main-content.knn-prediction-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto !important; /* 允许垂直滚动 */
+  overflow-x: hidden !important; /* 禁用水平滚动 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* KNN预测页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.knn-prediction-layout::-webkit-scrollbar {
+  width: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+}
+
+div.main-content.knn-prediction-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+}
+
+div.main-content.knn-prediction-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+}
+
+div.main-content.knn-prediction-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到KNN预测页面容器 */
+div.main-content.knn-prediction-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* KNN预测页面 motion 容器 - 消除顶部空白 */
+.knn-prediction-motion-container {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100%;
+  max-width: none;
+}
+
+/* AI智能选股页面特殊布局 - 占满右侧区域 */
+.main-content.hot-stocks-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto !important; /* 允许垂直滚动 */
+  overflow-x: hidden !important; /* 禁用水平滚动 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 多维价格分析页面特殊布局 - 占满右侧区域 */
+.main-content.multi-dimensional-price-analysis-layout {
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--text-color-light) !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: var(--sidebar-width) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: calc(100vw - var(--sidebar-width)) !important;
+  z-index: 1 !important;
+}
+
+/* AI智能选股页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.hot-stocks-layout::-webkit-scrollbar {
+  width: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+}
+
+div.main-content.hot-stocks-layout::-webkit-scrollbar-track {
+  background: rgba(77, 166, 255, 0.3) !important;
+  border-radius: 6px !important;
+}
+
+div.main-content.hot-stocks-layout::-webkit-scrollbar-thumb {
+  background: rgba(77, 166, 255, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(77, 166, 255, 0.5) !important;
+}
+
+div.main-content.hot-stocks-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(77, 166, 255, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到AI智能选股页面容器 */
+div.main-content.hot-stocks-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(77, 166, 255, 0.8) rgba(77, 166, 255, 0.2) !important;
+}
+
+/* 每周交易日涨跌概率统计页面特殊布局 - 占满右侧区域 */
+.main-content.weekly-trading-day-probability-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: auto;
+  min-height: 100vh;
+  overflow-y: scroll !important; /* 强制显示垂直滚动条 */
+  overflow-x: hidden !important; /* 禁用水平滚动 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 每周交易日涨跌概率统计页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.weekly-trading-day-probability-layout::-webkit-scrollbar {
+  width: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+}
+
+div.main-content.weekly-trading-day-probability-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+}
+
+div.main-content.weekly-trading-day-probability-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+}
+
+div.main-content.weekly-trading-day-probability-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到每周交易日涨跌概率统计页面容器 */
+div.main-content.weekly-trading-day-probability-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* 每月涨跌概率统计页面特殊布局 - 占满右侧区域 */
+.main-content.monthly-trading-day-probability-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: auto;
+  min-height: 100vh;
+  overflow-y: scroll !important; /* 强制显示垂直滚动条 */
+  overflow-x: hidden !important; /* 禁用水平滚动 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 每月涨跌概率统计页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.monthly-trading-day-probability-layout::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+  -webkit-appearance: none !important;
+}
+
+div.main-content.monthly-trading-day-probability-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+}
+
+div.main-content.monthly-trading-day-probability-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+}
+
+div.main-content.monthly-trading-day-probability-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到每月涨跌概率统计页面容器 */
+div.main-content.monthly-trading-day-probability-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* DQN策略页面特殊布局 - 占满右侧区域，固定高度以显示滚动条 */
+.main-content.dqn-strategy-layout {
+  margin-left: var(--sidebar-width) !important;
+  padding-top: 0 !important;
+  background: transparent !important;
+  color: var(--text-color-light) !important;
+  height: 100vh !important; /* 固定高度为视口高度，以便显示滚动条 */
+  max-height: 100vh !important; /* 确保不超过视口高度 */
+  min-height: 100vh !important; /* 最小高度为视口高度 */
+  overflow-y: scroll !important; /* 强制显示垂直滚动条 */
+  overflow-x: hidden !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: calc(100vw - var(--sidebar-width)) !important;
+  z-index: 1 !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* DQN策略页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.dqn-strategy-layout,
+div.main-content.dqn-strategy-layout * {
+  box-sizing: border-box;
+}
+
+div.main-content.dqn-strategy-layout::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+div.main-content.dqn-strategy-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+  display: block !important;
+  visibility: visible !important;
+}
+
+div.main-content.dqn-strategy-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+  display: block !important;
+  visibility: visible !important;
+  min-height: 20px !important;
+}
+
+div.main-content.dqn-strategy-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到DQN策略页面容器 */
+div.main-content.dqn-strategy-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* KNN算法优化页面特殊布局 - 占满右侧区域 */
+.main-content.knn-optimization-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: auto;
+  min-height: 100vh;
+  overflow-y: scroll !important; /* 强制显示垂直滚动条 */
+  overflow-x: hidden !important; /* 禁用水平滚动 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* KNN算法优化页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.knn-optimization-layout::-webkit-scrollbar {
+  width: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+}
+
+div.main-content.knn-optimization-layout::-webkit-scrollbar-track {
+  background: rgba(77, 166, 255, 0.3) !important;
+  border-radius: 6px !important;
+}
+
+div.main-content.knn-optimization-layout::-webkit-scrollbar-thumb {
+  background: rgba(77, 166, 255, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(77, 166, 255, 0.5) !important;
+}
+
+div.main-content.knn-optimization-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(77, 166, 255, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到KNN算法优化页面容器 */
+div.main-content.knn-optimization-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(77, 166, 255, 0.8) rgba(77, 166, 255, 0.2) !important;
+}
+
+/* 个股分析专家页面特殊布局 - 占满右侧区域 */
+.main-content.stock-expert-analysis-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh !important; /* 固定高度为视口高度，以便显示滚动条 */
+  max-height: 100vh !important; /* 确保不超过视口高度 */
+  min-height: 100vh !important; /* 最小高度为视口高度 */
+  overflow-y: scroll !important; /* 强制显示垂直滚动条 */
+  overflow-x: hidden !important; /* 禁用水平滚动 */
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: calc(100vw - var(--sidebar-width)) !important;
+  z-index: 1 !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* 个股分析专家页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.stock-expert-analysis-layout,
+div.main-content.stock-expert-analysis-layout * {
+  box-sizing: border-box;
+}
+
+div.main-content.stock-expert-analysis-layout::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+div.main-content.stock-expert-analysis-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+  display: block !important;
+  visibility: visible !important;
+}
+
+div.main-content.stock-expert-analysis-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+  display: block !important;
+  visibility: visible !important;
+  min-height: 20px !important;
+}
+
+div.main-content.stock-expert-analysis-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到个股分析专家页面容器 */
+div.main-content.stock-expert-analysis-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* 基金分析页面特殊布局 - 占满右侧区域 */
+/* 注意：布局由内联样式控制，这里只设置基础样式 */
+.main-content.fund-analysis-layout {
+  background: transparent !important;
+  color: var(--color-text, #F0F9FF) !important;
+}
+
+/* 基金分析页面滚动条强制显示 - 使用更高优先级的选择器 */
+div.main-content.fund-analysis-layout::-webkit-scrollbar {
+  width: 12px !important;
+  height: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+div.main-content.fund-analysis-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+  display: block !important;
+  visibility: visible !important;
+}
+
+div.main-content.fund-analysis-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+  display: block !important;
+  visibility: visible !important;
+  min-height: 20px !important;
+}
+
+div.main-content.fund-analysis-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到基金分析页面容器 */
+div.main-content.fund-analysis-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* 当天预测结果页面特殊布局 - 占满右侧区域 */
+.main-content.today-prediction-results-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 当天预测结果页面滚动条样式 */
+div.main-content.today-prediction-results-layout::-webkit-scrollbar {
+  width: 12px !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+  display: block !important;
+}
+
+div.main-content.today-prediction-results-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3) !important;
+  border-radius: 6px !important;
+}
+
+div.main-content.today-prediction-results-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9) !important;
+  border-radius: 6px !important;
+  border: 2px solid rgba(79, 195, 247, 0.5) !important;
+}
+
+div.main-content.today-prediction-results-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1) !important;
+}
+
+/* Firefox滚动条样式 - 应用到当天预测结果页面容器 */
+div.main-content.today-prediction-results-layout {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+}
+
+/* 行业推荐AI分析报告页面特殊布局 - 占满右侧区域 */
+.main-content.industry-recommendation-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 行业分析报告页面特殊布局 - 占满右侧区域 */
+.main-content.industry-analysis-report-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 行业板块推荐页面特殊布局 - 占满右侧区域 */
+.main-content.industry-sector-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto; /* 允许垂直滚动 */
+  overflow-x: hidden; /* 禁用水平滚动 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 行业板块推荐页面滚动条强制显示 */
+div.main-content.industry-sector-layout::-webkit-scrollbar {
+  width: 12px;
+  background: rgba(0, 0, 0, 0.1);
+  display: block;
+}
+
+div.main-content.industry-sector-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3);
+  border-radius: 6px;
+}
+
+div.main-content.industry-sector-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9);
+  border-radius: 6px;
+  border: 2px solid rgba(79, 195, 247, 0.5);
+}
+
+div.main-content.industry-sector-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1);
+}
+
+/* Firefox滚动条样式 */
+div.main-content.industry-sector-layout {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2);
+}
+
+/* 市场情绪评分页面特殊布局 - 占满右侧区域 */
+.main-content.market-sentiment-score-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 市场情绪评分页面滚动条样式 */
+div.main-content.market-sentiment-score-layout::-webkit-scrollbar {
+  width: 12px;
+  background: rgba(0, 0, 0, 0.1);
+  display: block;
+}
+
+div.main-content.market-sentiment-score-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3);
+  border-radius: 6px;
+}
+
+div.main-content.market-sentiment-score-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9);
+  border-radius: 6px;
+  border: 2px solid rgba(79, 195, 247, 0.5);
+}
+
+div.main-content.market-sentiment-score-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1);
+}
+
+/* Firefox滚动条样式 */
+div.main-content.market-sentiment-score-layout {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2);
+}
+
+/* 短线技术页面特殊布局 - 占满右侧区域 */
+.main-content.short-term-technical-layout {
+  margin-left: var(--sidebar-width);
+  padding-top: 0;
+  background: transparent;
+  color: var(--text-color-light);
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: calc(100vw - var(--sidebar-width));
+  z-index: 1;
+}
+
+/* 短线技术页面滚动条样式 */
+div.main-content.short-term-technical-layout::-webkit-scrollbar {
+  width: 12px;
+  background: rgba(0, 0, 0, 0.1);
+  display: block;
+}
+
+div.main-content.short-term-technical-layout::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.3);
+  border-radius: 6px;
+}
+
+div.main-content.short-term-technical-layout::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.9);
+  border-radius: 6px;
+  border: 2px solid rgba(79, 195, 247, 0.5);
+}
+
+div.main-content.short-term-technical-layout::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1);
+}
+
+/* Firefox滚动条样式 */
+div.main-content.short-term-technical-layout {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2);
+}

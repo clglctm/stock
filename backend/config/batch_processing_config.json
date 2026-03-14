@@ -1,0 +1,89 @@
+{
+  "micro_batch": {
+    "min_batch_size": 3,
+    "max_batch_size": 15,
+    "parallel_workers": 2,
+    "batch_size_adjustment_factor": 0.1,
+    "network_latency_threshold": 500,
+    "success_rate_threshold": 0.6,
+    "priority_weight_market_cap": 0.4,
+    "priority_weight_success_rate": 0.4,
+    "priority_weight_freshness": 0.2,
+    "batch_interval_delay": 0.5
+  },
+  "retry": {
+    "max_retries": 5,
+    "base_delay": 1.0,
+    "max_delay": 30.0,
+    "jitter_factor": 0.1,
+    "backoff_multiplier": 2.0,
+    "network_error_retries": 3,
+    "network_error_delay_range": [
+      1,
+      5
+    ],
+    "network_error_backoff": 1.5,
+    "parse_error_retries": 2,
+    "parse_error_delay_range": [
+      0.5,
+      2
+    ],
+    "parse_error_backoff": 1.2,
+    "rate_limit_retries": 5,
+    "rate_limit_delay_range": [
+      5,
+      30
+    ],
+    "rate_limit_backoff": 2.0,
+    "server_error_retries": 3,
+    "server_error_delay_range": [
+      2,
+      10
+    ],
+    "server_error_backoff": 1.8,
+    "timeout_error_retries": 4,
+    "timeout_error_delay_range": [
+      1,
+      8
+    ],
+    "timeout_error_backoff": 1.5,
+    "unknown_error_retries": 2,
+    "unknown_error_delay_range": [
+      1,
+      3
+    ],
+    "unknown_error_backoff": 1.3
+  },
+  "network_health": {
+    "health_check_interval": 300,
+    "health_score_update_factor": 0.05,
+    "health_score_decay_factor": 0.1,
+    "min_health_score": 0.1,
+    "max_health_score": 1.0,
+    "excellent_response_time": 200,
+    "good_response_time": 500,
+    "poor_response_time": 1000,
+    "excellent_success_rate": 0.95,
+    "good_success_rate": 0.85,
+    "poor_success_rate": 0.7
+  },
+  "global": {
+    "enable_parallel_processing": true,
+    "enable_smart_retry": true,
+    "enable_network_health_monitoring": true,
+    "enable_error_classification": true,
+    "log_level": "INFO",
+    "log_retry_details": true,
+    "log_network_health": true,
+    "log_error_statistics": true
+  },
+  "timeout": {
+    "api_timeout": 60,
+    "data_fetch_timeout": 30,
+    "validation_timeout": 10
+  },
+  "quality_threshold": {
+    "min_score": 0.3,
+    "warning_score": 0.5
+  }
+}

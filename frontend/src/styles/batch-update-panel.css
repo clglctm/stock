@@ -1,0 +1,278 @@
+.batch-update-panel {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 16px 0;
+}
+
+.batch-update-header h3 {
+  color: white;
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.batch-update-description {
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 20px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.batch-update-config {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.config-item {
+  margin-bottom: 12px;
+}
+
+.config-item:last-child {
+  margin-bottom: 0;
+}
+
+.config-item label {
+  color: white;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.config-item input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+.config-item select {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: white;
+  padding: 4px 8px;
+  margin-left: 8px;
+}
+
+.batch-update-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.config-toggle-btn,
+.start-btn,
+.cancel-btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.config-toggle-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.config-toggle-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.start-btn {
+  background: var(--color-primary);
+  color: white;
+}
+
+.start-btn:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.cancel-btn {
+  background: var(--color-danger);
+  color: white;
+}
+
+.cancel-btn:hover {
+  background: var(--color-danger-dark);
+}
+
+.config-toggle-btn:disabled,
+.start-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.batch-update-error {
+  background: rgba(255, 77, 79, 0.1);
+  border: 1px solid rgba(255, 77, 79, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.error-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.error-content h4 {
+  color: var(--color-danger);
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+.error-content p {
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+  font-size: 14px;
+}
+
+.batch-update-result {
+  background: rgba(82, 196, 26, 0.1);
+  border: 1px solid rgba(82, 196, 26, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.result-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.result-content h4 {
+  color: var(--color-success);
+  margin: 0 0 12px 0;
+  font-size: 16px;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-label {
+  color: #212529;
+  font-size: 14px;
+}
+
+.stat-value {
+  color: #000000;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.stat-value.success {
+  color: var(--color-success);
+}
+
+
+.batch-update-help {
+  margin-top: 20px;
+}
+
+.batch-update-help details {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.batch-update-help summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding: 8px 0;
+  color: white;
+}
+
+.help-content {
+  padding: 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 8px;
+}
+
+.help-content h4 {
+  color: white;
+  margin: 16px 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.help-content h4:first-child {
+  margin-top: 0;
+}
+
+.help-content ul {
+  margin: 0 0 16px 0;
+  padding-left: 20px;
+}
+
+.help-content li {
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.help-content strong {
+  color: white;
+}
+
+/* 新增样式 */
+.data-source-info-section {
+  margin-bottom: 20px;
+}
+
+.time-range-section {
+  margin-bottom: 20px;
+}
+
+.time-range-section h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.batch-update-time-range {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
+}
+
+@media (max-width: 768px) {
+  .batch-update-controls {
+    flex-direction: column;
+  }
+
+  .result-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-source-info-section,
+  .time-range-section {
+    margin-bottom: 16px;
+  }
+}

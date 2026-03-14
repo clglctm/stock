@@ -1,0 +1,551 @@
+/**
+ * 混合格式技术分析报告渲染器样式
+ * ================================
+ * 
+ * 功能：
+ * - 提供混合格式内容的专业渲染样式
+ * - 支持智能和降级两种渲染模式
+ * - 优化的视觉效果和用户体验
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+/* 主容器 */
+.hybrid-technical-report-renderer {
+  width: 100%;
+  background: transparent;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  line-height: 1.6;
+  position: relative;
+}
+
+/* 渲染模式指示器 */
+.render-mode-indicator {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  z-index: 10;
+}
+
+.mode-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  font-size: 12px;
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+}
+
+.mode-icon {
+  font-size: 14px;
+}
+
+.mode-text {
+  font-weight: 500;
+}
+
+/* 主要内容区域 */
+.renderer-main {
+  position: relative;
+  min-height: 200px;
+}
+
+/* 加载状态 */
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #ffffff;
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top: 3px solid #60a5fa;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 错误状态 */
+.error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  color: #ff6b6b;
+}
+
+.error-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.error-message h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.error-message p {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.retry-button {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.retry-button:hover {
+  background: #ff5252;
+}
+
+/* 渲染内容区域 */
+.hybrid-renderer-content {
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 智能渲染模式样式 */
+.hybrid-renderer-content.smart {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  box-shadow: 0 4px 20px rgba(96, 165, 250, 0.1);
+}
+
+/* 降级渲染模式样式 */
+.hybrid-renderer-content.fallback {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  box-shadow: 0 4px 20px rgba(255, 193, 7, 0.1);
+}
+
+/* 标题样式 */
+.hybrid-title {
+  color: #ffffff;
+  font-weight: 700;
+  margin: 24px 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #60a5fa;
+  position: relative;
+}
+
+.hybrid-title.h1 {
+  font-size: 28px;
+  border-bottom: 3px solid #60a5fa;
+}
+
+.hybrid-title.h2 {
+  font-size: 24px;
+  border-bottom: 2px solid #60a5fa;
+}
+
+.hybrid-title.h3 {
+  font-size: 20px;
+  border-bottom: 1px solid #60a5fa;
+}
+
+.hybrid-title.h4 {
+  font-size: 18px;
+  color: #e0e0e0;
+}
+
+.hybrid-title.h5 {
+  font-size: 16px;
+  color: #e0e0e0;
+}
+
+.hybrid-title.h6 {
+  font-size: 14px;
+  color: #e0e0e0;
+}
+
+/* 段落样式 */
+.hybrid-paragraph {
+  color: #e0e0e0;
+  margin: 16px 0;
+  line-height: 1.7;
+  font-size: 20px; /* 设置为20px */
+}
+
+/* 列表样式 */
+.hybrid-list {
+  color: #e0e0e0;
+  margin: 16px 0;
+  padding-left: 20px;
+}
+
+.hybrid-list-item {
+  margin: 8px 0;
+  position: relative;
+}
+
+.hybrid-list-item::before {
+  content: '•';
+  color: #60a5fa;
+  font-weight: bold;
+  position: absolute;
+  left: -16px;
+}
+
+/* 强调文本样式 */
+.hybrid-emphasis {
+  color: #60a5fa;
+  font-weight: 600;
+  text-shadow: 0 0 8px rgba(96, 165, 250, 0.3);
+}
+
+/* 引用样式 */
+.hybrid-blockquote {
+  border-left: 4px solid #60a5fa;
+  padding-left: 16px;
+  margin: 20px 0;
+  color: #e0e0e0;
+  font-style: italic;
+  background: rgba(96, 165, 250, 0.05);
+  padding: 16px;
+  border-radius: 0 8px 8px 0;
+}
+
+/* 表格样式 */
+.table-container {
+  overflow-x: auto;
+  margin: 20px 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hybrid-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.hybrid-table-header {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hybrid-table-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hybrid-table-row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.hybrid-table-row:hover {
+  background: rgba(96, 165, 250, 0.1);
+}
+
+.hybrid-table-cell {
+  padding: 12px 16px;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.hybrid-table-cell.header {
+  color: #ffffff;
+  font-weight: 600;
+  background: rgba(96, 165, 250, 0.1);
+}
+
+/* 代码样式 */
+.hybrid-inline-code {
+  background: rgba(96, 165, 250, 0.2);
+  color: #60a5fa;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+}
+
+.hybrid-code-block {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.hybrid-code-block code {
+  color: #e0e0e0;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 链接样式 */
+.hybrid-link {
+  color: #60a5fa;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.hybrid-link:hover {
+  color: #93c5fd;
+  border-bottom-color: #93c5fd;
+}
+
+/* 降级模式样式 */
+.fallback-title {
+  color: #ffffff;
+  font-weight: 600;
+  margin: 20px 0 12px 0;
+}
+
+.fallback-title.h1 {
+  font-size: 24px;
+  border-bottom: 2px solid #ffc107;
+}
+
+.fallback-title.h2 {
+  font-size: 20px;
+  border-bottom: 1px solid #ffc107;
+}
+
+.fallback-title.h3 {
+  font-size: 18px;
+  color: #e0e0e0;
+}
+
+.fallback-paragraph {
+  color: #e0e0e0;
+  margin: 12px 0;
+  line-height: 1.6;
+  font-size: 20px; /* 设置为20px */
+}
+
+/* 警告面板 */
+.warnings-panel {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(255, 193, 7, 0.1);
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 8px;
+}
+
+.warnings-panel h4 {
+  margin: 0 0 12px 0;
+  color: #ffc107;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.warnings-panel ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.warning-item {
+  color: #ffc107;
+  font-size: 13px;
+  margin: 4px 0;
+  opacity: 0.9;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .hybrid-technical-report-renderer {
+    font-size: 14px;
+  }
+  
+  .hybrid-title.h1 {
+    font-size: 24px;
+  }
+  
+  .hybrid-title.h2 {
+    font-size: 20px;
+  }
+  
+  .hybrid-title.h3 {
+    font-size: 18px;
+  }
+  
+  .hybrid-renderer-content {
+    padding: 16px;
+  }
+  
+  .table-container {
+    font-size: 12px;
+  }
+  
+  .hybrid-table-cell {
+    padding: 8px 12px;
+  }
+}
+
+/* 动画效果 */
+.hybrid-renderer-content {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+  .hybrid-technical-report-renderer {
+    border: 2px solid #ffffff;
+  }
+  
+  .hybrid-title {
+    border-bottom-color: #ffffff;
+  }
+  
+  .hybrid-emphasis {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+}
+
+/* HTML标签样式 - 直接渲染的HTML标签 */
+.hybrid-renderer-content h1,
+.hybrid-renderer-content h2,
+.hybrid-renderer-content h3,
+.hybrid-renderer-content h4,
+.hybrid-renderer-content h5,
+.hybrid-renderer-content h6 {
+  color: #ffffff; /* 白色标题 */
+  border-bottom: 2px solid #60a5fa; /* 蓝色下划线 */
+  padding-bottom: 10px;
+  margin-top: 30px;
+  margin-bottom: 20px;
+  position: relative;
+  padding-left: 0; /* 移除左边距，因为不再有装饰线 */
+}
+
+/* 移除标题左侧的装饰线 */
+.hybrid-renderer-content h1::before,
+.hybrid-renderer-content h2::before,
+.hybrid-renderer-content h3::before,
+.hybrid-renderer-content h4::before,
+.hybrid-renderer-content h5::before,
+.hybrid-renderer-content h6::before {
+  display: none;
+}
+
+.hybrid-renderer-content h1 { font-size: 2.2em; }
+.hybrid-renderer-content h2 { font-size: 1.8em; margin-top: 25px; }
+.hybrid-renderer-content h3 { font-size: 1.4em; color: #e0e0e0; border-bottom: 1px dashed rgba(96, 165, 250, 0.3); padding-left: 10px; }
+.hybrid-renderer-content h4 { font-size: 1.2em; color: #e0e0e0; }
+.hybrid-renderer-content h5 { font-size: 1.1em; color: #e0e0e0; }
+.hybrid-renderer-content h6 { font-size: 1em; color: #e0e0e0; }
+
+.hybrid-renderer-content p {
+  color: #e0e0e0;
+  margin: 16px 0;
+  line-height: 1.7;
+  font-size: 20px; /* 设置为20px */
+}
+
+.hybrid-renderer-content strong {
+  color: #60a5fa; /* 蓝色强调 */
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(96, 165, 250, 0.3);
+}
+
+.hybrid-renderer-content em {
+  color: #60a5fa; /* 蓝色斜体 */
+  font-style: italic;
+}
+
+.hybrid-renderer-content ul {
+  list-style-type: none; /* 移除默认列表点 */
+  padding-left: 20px;
+  margin-bottom: 15px;
+}
+
+.hybrid-renderer-content li {
+  position: relative;
+  margin-bottom: 8px;
+  color: #e0e0e0;
+  font-size: 20px; /* 设置为20px */
+}
+
+.hybrid-renderer-content li::before {
+  content: '•'; /* 自定义列表点 */
+  color: #60a5fa; /* 蓝色列表点 */
+  position: absolute;
+  left: -20px;
+  font-weight: bold;
+}
+
+/* 表格样式 */
+.hybrid-renderer-content table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+  margin: 20px 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.hybrid-renderer-content table th,
+.hybrid-renderer-content table td {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 15px;
+  text-align: left;
+  font-size: 18px; /* 表格字体稍小一些 */
+}
+
+.hybrid-renderer-content table th {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hybrid-renderer-content table td {
+  color: #e0e0e0;
+}
+
+.hybrid-renderer-content table tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.hybrid-renderer-content table tr:hover {
+  background-color: rgba(96, 165, 250, 0.1);
+  cursor: pointer;
+}

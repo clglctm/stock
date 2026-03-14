@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markdown 编辑器</title>
+    <link rel="stylesheet" href="editor.md/css/editormd.min.css" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', '微软雅黑', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f5f5f5;
+            overflow: visible; /* 允许页面滚动，但关闭滚动条 */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        
+        /* 隐藏Webkit浏览器的滚动条 */
+        body::-webkit-scrollbar {
+            display: none;
+        }
+        
+        html {
+            overflow: visible; /* 允许页面滚动，但关闭滚动条 */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        
+        html::-webkit-scrollbar {
+            display: none;
+        }
+        
+        #markdown-editor {
+            width: 100%;
+            height: auto; /* 改为自适应高度 */
+            min-height: 4000px; /* 固定高度4000px */
+            border: none;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: visible; /* 关闭滚动条 */
+        }
+        
+        /* 主题适配 */
+        .theme-dark {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+        
+        .theme-light {
+            background-color: #ffffff;
+            color: #333333;
+        }
+        
+        .theme-financial {
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        
+        /* 加载状态 */
+        .loading-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f5f5;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f5f5;
+            color: #e74c3c;
+        }
+        
+        .error-message {
+            margin-top: 20px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        /* Editor.md 字体大小设置 */
+        .editormd .CodeMirror {
+            font-size: 22px !important;
+        }
+        
+        .editormd .editormd-preview-container {
+            font-size: 22px !important;
+        }
+        
+        .editormd .editormd-preview-container p {
+            font-size: 22px !important;
+        }
+        
+        .editormd .editormd-preview-container h1 {
+            font-size: 28px !important;
+        }
+        
+        .editormd .editormd-preview-container h2 {
+            font-size: 26px !important;
+        }
+        
+        .editormd .editormd-preview-container h3 {
+            font-size: 24px !important;
+        }
+        
+        .editormd .editormd-preview-container h4 {
+            font-size: 22px !important;
+        }
+        
+        .editormd .editormd-preview-container h5 {
+            font-size: 20px !important;
+        }
+        
+        .editormd .editormd-preview-container h6 {
+            font-size: 18px !important;
+        }
+        
+        .editormd .editormd-preview-container li {
+            font-size: 22px !important;
+        }
+        
+        .editormd .editormd-preview-container blockquote {
+            font-size: 22px !important;
+        }
+        
+        .editormd .editormd-preview-container code {
+            font-size: 20px !important;
+        }
+        
+        .editormd .editormd-preview-container pre {
+            font-size: 20px !important;
+        }
+        
+        .editormd .editormd-preview-container table {
+            font-size: 22px !important;
+        }
+        
+        .editormd .editormd-preview-container table th,
+        .editormd .editormd-preview-container table td {
+            font-size: 22px !important;
+        }
+        
+        /* 编辑器容器调整 - 使用Flexbox布局，实现自适应高度 */
+        .editormd {
+            position: relative !important;
+            height: auto !important;
+            min-height: 4000px !important; /* 固定高度4000px */
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: visible !important; /* 关闭滚动条 */
+        }
+        
+        /* 预览区样式已在下面重新定义 */
+        
+        /* 确保预览区内容可见 */
+        .editormd .editormd-preview-container .markdown-body {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            font-size: 22px !important;
+            min-height: 100% !important;
+            width: 100% !important;
+            /* 确保内容可以滚动 */
+            overflow: visible !important;
+            position: relative !important;
+        }
+        
+        /* 如果markdown-body不存在，创建它 */
+        .editormd .editormd-preview-container:not(:has(.markdown-body)) {
+            position: relative;
+        }
+        
+        .editormd .editormd-preview-container:not(:has(.markdown-body))::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 100%;
+            background-color: transparent;
+        }
+        
+        /* 隐藏工具条 */
+        .editormd .editormd-toolbar {
+            display: none !important;
+        }
+        
+        .editormd .editormd-edit-area {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            min-width: 0 !important;
+            max-width: 0 !important;
+            flex: none !important;
+        }
+        
+        .editormd .editormd-edit-textarea,
+        .editormd .CodeMirror {
+            display: block !important;
+            width: 1px !important;
+            height: auto !important; /* 改为自适应高度 */
+            min-width: 1px !important;
+            max-width: 1px !important;
+            overflow: visible !important; /* 关闭滚动条 */
+        }
+        
+        /* 强制覆盖Editor.md的内部样式 */
+        .editormd .editormd-edit-area,
+        .editormd .editormd-edit-textarea,
+        .editormd .CodeMirror,
+        .editormd .editormd-edit-textarea .CodeMirror {
+            width: 1px !important;
+            max-width: 1px !important;
+            min-width: 1px !important;
+        }
+        
+        /* 调整编辑器布局 - 分屏显示 */
+        .editormd .editormd-layout {
+            display: block !important;
+            position: relative !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        
+        /* 预览区使用Flexbox占满剩余空间，实现自适应高度 */
+        .editormd .editormd-preview-container {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 3940px !important; /* 固定高度3940px (4000px - 60px页头) */
+            flex: 1 !important;
+            margin-top: 60px !important;
+            padding: 20px !important;
+            box-sizing: border-box !important;
+            background-color: #ffffff !important;
+            overflow-y: auto !important; /* 允许垂直滚动 */
+            overflow-x: hidden !important; /* 隐藏水平滚动条 */
+            scroll-behavior: smooth !important;
+            overscroll-behavior: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            scrollbar-width: thin !important; /* 显示细滚动条 */
+            touch-action: pan-y !important;
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
+            position: relative !important;
+        }
+        
+        /* 强制覆盖预览区的内部样式 */
+        .editormd .editormd-preview,
+        .editormd .editormd-preview-container .editormd-preview {
+            width: 100% !important;
+            max-width: none !important;
+        }
+        
+        /* 确保所有子元素都不会阻止滚动 */
+        .editormd .editormd-preview-container * {
+            max-width: none !important;
+            /* 确保内容不会超出容器 */
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
+        }
+        
+        /* 页头容器样式 */
+        .page-header {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            height: 60px !important;
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #e0e0e0 !important;
+            z-index: 1001 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0 20px !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+        }
+        
+        /* 页头中间输入框样式 */
+        .page-header-center {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 1 !important;
+            max-width: 400px !important;
+            margin: 0 20px !important;
+        }
+        
+        .industry-input-container {
+            position: relative !important;
+            width: 100% !important;
+        }
+        
+        .industry-input {
+            width: 100% !important;
+            height: 36px !important;
+            padding: 8px 12px !important;
+            border: 1px solid #d0d0d0 !important;
+            border-radius: 6px !important;
+            font-size: 14px !important;
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
+            background-color: #ffffff !important;
+            color: #333333 !important;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease !important;
+            outline: none !important;
+        }
+        
+        .industry-input:focus {
+            border-color: #007bff !important;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25) !important;
+        }
+        
+        .industry-input::placeholder {
+            color: #999999 !important;
+            font-size: 14px !important;
+        }
+        
+        .industry-input-icon {
+            position: absolute !important;
+            right: 8px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            color: #999999 !important;
+            font-size: 16px !important;
+            pointer-events: none !important;
+        }
+        
+        .page-header-left {
+            display: flex !important;
+            align-items: center !important;
+            gap: 16px !important;
+        }
+        
+        .page-title {
+            font-size: 18px !important;
+            font-weight: 600 !important;
+            color: #333 !important;
+            margin: 0 !important;
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
+        }
+        
+        .analysis-status-indicator {
+            display: flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            font-size: 14px !important;
+            color: #6c757d !important;
+            transition: color 0.3s ease !important;
+        }
+        
+        .status-icon {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 16px !important;
+            height: 16px !important;
+        }
+        
+        .status-text {
+            font-weight: 500 !important;
+        }
+        
+        /* 控制按钮样式 */
+        .editor-control-buttons {
+            display: flex !important;
+            gap: 10px !important;
+            align-items: center !important;
+        }
+        
+        /* 技术指标分析页面专用样式 - 完全隐藏页头 */
+        .technical-analysis-editor .page-header {
+            display: none !important; /* 完全隐藏页头 */
+        }
+        
+        .technical-analysis-editor .page-header-center {
+            display: none !important; /* 隐藏行业搜索框 */
+        }
+        
+        .technical-analysis-editor .page-title {
+            display: none !important; /* 隐藏"科技行业分析"标签 */
+        }
+        
+        .technical-analysis-editor .analysis-status-indicator {
+            display: none !important; /* 隐藏"等待开始"提示 */
+        }
+        
+        .technical-analysis-editor .editor-control-buttons {
+            display: none !important; /* 隐藏编辑器内部控制按钮 */
+        }
+        
+        .technical-analysis-editor .page-header-left {
+            display: none !important;
+        }
+        
+        /* 技术指标分析页面预览区调整 */
+        .technical-analysis-editor .editormd .editormd-preview-container {
+            margin-top: 0 !important; /* 移除页头占用的空间 */
+            min-height: 100vh !important; /* 占满整个视口 */
+        }
+        
+        /* 热门股票分析页面专用样式 - 完全隐藏页头 */
+        .hot-stocks-editor .page-header {
+            display: none !important; /* 完全隐藏页头 */
+        }
+        
+        .hot-stocks-editor .page-header-center {
+            display: none !important; /* 隐藏行业搜索框 */
+        }
+        
+        .hot-stocks-editor .page-title {
+            display: none !important; /* 隐藏"科技行业分析"标签 */
+        }
+        
+        .hot-stocks-editor .analysis-status-indicator {
+            display: none !important; /* 隐藏"等待开始"提示 */
+        }
+        
+        .hot-stocks-editor .editor-control-buttons {
+            display: none !important; /* 隐藏编辑器内部控制按钮 */
+        }
+        
+        .hot-stocks-editor .page-header-left {
+            display: none !important;
+        }
+        
+        /* 热门股票分析页面预览区调整 */
+        .hot-stocks-editor .editormd .editormd-preview-container {
+            margin-top: 0 !important; /* 移除页头占用的空间 */
+            min-height: 100vh !important; /* 占满整个视口 */
+        }
+        
+        /* 指数分析页面专用样式 - 隐藏页头元素，保留按钮 */
+        .market-trend-editor .page-header-center {
+            display: none !important; /* 隐藏行业搜索框 */
+        }
+        
+        .market-trend-editor .page-title {
+            display: none !important; /* 隐藏"科技行业分析"标签 */
+        }
+        
+        .market-trend-editor .analysis-status-indicator {
+            display: none !important; /* 隐藏"等待开始"提示 */
+        }
+        
+        .market-trend-editor .page-header-left {
+            display: none !important; /* 隐藏左侧内容 */
+        }
+        
+        /* 指数分析页面预览区调整 */
+        .market-trend-editor .editormd .editormd-preview-container {
+            margin-top: 0 !important; /* 移除页头占用的空间 */
+            min-height: 100vh !important; /* 占满整个视口 */
+        }
+        
+        /* 页头只显示按钮，调整布局 */
+        .market-trend-editor .page-header {
+            justify-content: flex-end !important; /* 按钮右对齐 */
+            padding: 0 20px !important;
+        }
+        
+        .control-button {
+            padding: 8px 16px !important;
+            background-color: #007bff !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 4px !important;
+            cursor: pointer !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            transition: background-color 0.3s ease !important;
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
+        }
+        
+        .control-button:hover {
+            background-color: #0056b3 !important;
+        }
+        
+        .control-button.stop-button {
+            background-color: #dc3545 !important;
+        }
+        
+        .control-button.stop-button:hover {
+            background-color: #c82333 !important;
+        }
+        
+        .control-button.copy-button {
+            background-color: #28a745 !important;
+        }
+        
+        .control-button.copy-button:hover {
+            background-color: #218838 !important;
+        }
+        
+        .control-button:disabled {
+            background-color: #6c757d !important;
+            cursor: not-allowed !important;
+        }
+        
+        /* Flexbox布局已直接应用，无需备用方案 */
+    </style>
+</head>
+<body>
+    <div id="markdown-editor">
+        <textarea style="display:none;" id="editor-content">
+
+        </textarea>
+    </div>
+
+    <script src="jquery.min.js"></script>
+    <script src="editor.md/editormd.min.js"></script>
+    <script type="text/javascript">
+        let editor = null;
+        let currentTheme = 'light';
+        let autoScrollEnabled = false; // 默认禁用自动滚动
+        let isStreamingStopped = false; // 流式输出停止标志
+        
+        // 初始化编辑器
+        function initEditor() {
+            try {
+                console.log('🔍 检查依赖...');
+                console.log('jQuery:', typeof $);
+                console.log('editormd:', typeof editormd);
+                console.log('window对象:', typeof window);
+                console.log('document对象:', typeof document);
+                
+                if (typeof $ === 'undefined') {
+                    throw new Error('jQuery 未加载');
+                }
+                
+                if (typeof editormd === 'undefined') {
+                    throw new Error('editormd 未加载');
+                }
+                
+                console.log('✅ 依赖检查通过，开始创建编辑器...');
+                
+                // 确保容器存在
+                const container = document.getElementById('markdown-editor');
+                if (!container) {
+                    throw new Error('编辑器容器 #markdown-editor 不存在');
+                }
+                
+                console.log('📦 编辑器容器已找到:', container);
+                
+                editor = editormd("markdown-editor", {
+                    width: "100%",
+                    height: "auto", // 改为自适应高度
+                    path: "editor.md/lib/",
+                    theme: "default",
+                    editorTheme: "default",
+                    previewTheme: "default",
+                    syncScrolling: "single",
+                    saveHTMLToTextarea: true,
+                    emoji: true,
+                    taskList: true,
+                    tocm: true,
+                    tex: true,
+                    flowChart: true,
+                    sequenceDiagram: true,
+                    codeFold: true,
+                    searchReplace: true,
+                    htmlDecode: true,
+                    toolbar: false,
+                    toolbarIcons: "full",
+                    toolbarAutoFixed: true,
+                    placeholder: "开始编写您的 Markdown 内容...",
+                    // 设置编辑器字体大小
+                    editorFontSize: "22px",
+                    // 启用实时预览
+                    watch: true,
+                    // 禁用自动滚动，避免干扰用户阅读
+                    autoScroll: false,
+                    // 启用自动高度，让编辑器随内容增高
+                    autoHeight: true,
+                    onload: function() {
+                        console.log("✅ Editor.md 加载完成");
+                        console.log("📊 编辑器实例:", editor);
+                        console.log("📊 编辑器状态:", editor ? '已创建' : '未创建');
+                        
+                        // 强制显示预览区
+                        setTimeout(function() {
+                            if (editor && editor.preview) {
+                                console.log("🔍 强制显示预览区");
+                                
+                                // 确保预览区可见
+                                const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                                if (previewContainer) {
+                                    previewContainer.style.display = 'block';
+                                    previewContainer.style.visibility = 'visible';
+                                    previewContainer.style.opacity = '1';
+                                    console.log("✅ 预览区已强制显示");
+                                    
+                            // 检查预览区内容
+                            let markdownBody = previewContainer.querySelector('.markdown-body');
+                            if (markdownBody) {
+                                console.log("📄 预览区内容:", markdownBody.innerHTML.substring(0, 200));
+                            } else {
+                                console.warn("⚠️ 预览区没有找到 .markdown-body 元素，正在创建...");
+                                // 创建markdown-body元素
+                                markdownBody = document.createElement('div');
+                                markdownBody.className = 'markdown-body';
+                                markdownBody.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important; font-size: 22px !important; min-height: 100% !important; font-family: "Microsoft YaHei", "微软雅黑", sans-serif !important;';
+                                previewContainer.appendChild(markdownBody);
+                                console.log("✅ 已创建 .markdown-body 元素");
+                            }
+                                } else {
+                                    console.error("❌ 预览区容器未找到");
+                                }
+                                
+                                // 强制刷新预览
+                                try {
+                                    editor.preview.refresh();
+                                    console.log("✅ 预览已刷新");
+                                } catch (e) {
+                                    console.log("预览刷新失败，使用备用方法:", e);
+                                    // 备用方法：重新设置内容来触发预览
+                                    const content = editor.getMarkdown();
+                                    editor.setMarkdown(content);
+                                }
+                                
+                                // 强制显示预览区（再次确保）
+                                setTimeout(function() {
+                                    const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                                    if (previewContainer) {
+                                        previewContainer.style.display = 'block !important';
+                                        previewContainer.style.visibility = 'visible !important';
+                                        previewContainer.style.opacity = '1 !important';
+                                        console.log("✅ 预览区二次强制显示");
+                                    }
+                                }, 200);
+                            }
+                        }, 100);
+                        
+                        // 强制应用布局样式
+                        setTimeout(function() {
+                            applyLayoutStyles();
+                        }, 100);
+                        
+                        // 强制调整预览区高度
+                        setTimeout(function() {
+                            forceAdjustPreviewHeight();
+                        }, 300);
+                        
+                        // 设置高度监控
+                        setTimeout(function() {
+                            setupHeightMonitoring();
+                        }, 500);
+                        
+                        // 创建页头和控制按钮
+                        setTimeout(function() {
+                            createPageHeader();
+                        }, 200);
+                        
+                        // 测试预览区显示状态
+                        setTimeout(function() {
+                            testPreviewDisplay();
+                            // 强制刷新预览
+                            forceRefreshPreview();
+                            // 强制显示内容（备用方案）
+                            setTimeout(function() {
+                                forceShowContent();
+                            }, 200);
+                        // 最终高度调整
+                        setTimeout(function() {
+                            adjustPreviewHeight();
+                            console.log("✅ 编辑器初始化完成，最终高度调整已执行");
+                            
+                            // 检测布局问题并切换到备用方案（如果需要）
+                            setTimeout(function() {
+                                checkLayoutAndSwitchToFallback();
+                            }, 500);
+                        }, 100);
+                        }, 500);
+                        
+                        // 通知父页面编辑器已准备就绪
+                        notifyParent({
+                            type: 'ready',
+                            data: { 
+                                status: 'success',
+                                timestamp: Date.now(),
+                                editorId: editor ? editor.id : null
+                            }
+                        });
+                        
+                        // 设置初始内容
+                        if (editor) {
+                            if (window.initialContent) {
+                                console.log('📝 设置外部初始内容');
+                                editor.setMarkdown(window.initialContent);
+                                window.initialContent = null;
+                            } else {
+                                // 如果没有外部初始内容，使用默认内容
+                                const defaultContent = document.getElementById('editor-content').value;
+                                if (defaultContent) {
+                                    console.log('📝 设置默认初始内容，长度:', defaultContent.length);
+                                    editor.setMarkdown(defaultContent);
+                                    console.log('📊 编辑器内容已设置:', editor.getMarkdown().substring(0, 100));
+                                    
+                                    // 强制刷新预览
+                                    setTimeout(function() {
+                                        if (editor.preview && editor.preview.refresh) {
+                                            editor.preview.refresh();
+                                            console.log('✅ 默认内容预览已刷新');
+                                            
+                                            // 检查预览区内容
+                                            setTimeout(function() {
+                                                const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                                                if (previewContainer) {
+                                                    const markdownBody = previewContainer.querySelector('.markdown-body');
+                                                    if (markdownBody) {
+                                                        console.log('📄 预览区内容:', markdownBody.innerHTML.substring(0, 200));
+                                                    } else {
+                                                        console.warn('⚠️ 预览区没有找到 .markdown-body 元素');
+                                                    }
+                                                }
+                                            }, 200);
+                                        }
+                                    }, 100);
+                                }
+                            }
+                        }
+                    },
+                    onchange: function() {
+                        // 内容变化时通知父页面
+                        const content = this.getMarkdown();
+                        notifyParent({
+                            type: 'content-change',
+                            data: { content: content }
+                        });
+                        
+                        // 延迟通知高度变化，确保DOM已更新
+                        setTimeout(() => {
+                            notifyParentHeightChange();
+                        }, 100);
+                    },
+                    onfullscreen: function() {
+                        notifyParent({
+                            type: 'fullscreen',
+                            data: { isFullscreen: true }
+                        });
+                    },
+                    onfullscreenExit: function() {
+                        notifyParent({
+                            type: 'fullscreen',
+                            data: { isFullscreen: false }
+                        });
+                    }
+                });
+                
+                console.log('编辑器创建完成');
+                
+            } catch (error) {
+                console.error("❌ 编辑器初始化失败:", error);
+                console.error("错误堆栈:", error.stack);
+                
+                // 通知父页面初始化失败
+                notifyParent({
+                    type: 'error',
+                    data: { 
+                        message: error.message,
+                        stack: error.stack,
+                        timestamp: Date.now()
+                    }
+                });
+                
+                showError("编辑器初始化失败: " + error.message);
+            }
+        }
+        
+        // 通知父页面
+        function notifyParent(message) {
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage(message, '*');
+                } catch (error) {
+                    console.error("发送消息到父页面失败:", error);
+                }
+            }
+        }
+        
+        // 动态CSS注入机制
+        function injectEnhancedStyles() {
+            console.log("🎨 注入增强样式...");
+            
+            try {
+                // 检查是否已经注入过样式
+                if (document.getElementById('enhanced-preview-styles')) {
+                    console.log("✅ 增强样式已存在，跳过注入");
+                    return true;
+                }
+                
+                // 创建样式元素
+                const styleElement = document.createElement('style');
+                styleElement.id = 'enhanced-preview-styles';
+                styleElement.textContent = `
+                    /* 增强预览区样式 */
+                    .editormd .editormd-preview-container {
+                        overflow-y: auto !important;
+                        overflow-x: hidden !important;
+                        scrollbar-width: thin !important;
+                        scroll-behavior: smooth !important;
+                        -webkit-overflow-scrolling: touch !important;
+                    }
+                    
+                    /* 确保markdown-body可以正常滚动 */
+                    .editormd .editormd-preview-container .markdown-body {
+                        overflow: visible !important;
+                        position: relative !important;
+                        width: 100% !important;
+                        max-width: none !important;
+                    }
+                    
+                    /* 优化滚动条样式 */
+                    .editormd .editormd-preview-container::-webkit-scrollbar {
+                        width: 8px !important;
+                    }
+                    
+                    .editormd .editormd-preview-container::-webkit-scrollbar-track {
+                        background: #f1f1f1 !important;
+                        border-radius: 4px !important;
+                    }
+                    
+                    .editormd .editormd-preview-container::-webkit-scrollbar-thumb {
+                        background: #c1c1c1 !important;
+                        border-radius: 4px !important;
+                    }
+                    
+                    .editormd .editormd-preview-container::-webkit-scrollbar-thumb:hover {
+                        background: #a8a8a8 !important;
+                    }
+                `;
+                
+                // 注入样式到head
+                document.head.appendChild(styleElement);
+                console.log("✅ 增强样式注入成功");
+                
+                // 验证样式是否生效（增强版）
+                setTimeout(() => {
+                    validateStylesApplied();
+                }, 100);
+                
+                return true;
+                
+            } catch (error) {
+                console.error("❌ 样式注入失败:", error);
+                return false;
+            }
+        }
+
+        // 消息传递验证计数器
+        let heightChangeNotificationCount = 0;
+        let lastHeightChangeTime = 0;
+        
+        // 样式应用验证计数器
+        let styleValidationCount = 0;
+        let lastStyleValidationTime = 0;
+        
+        // 降级机制计数器
+        let messageFailureCount = 0;
+        let styleFailureCount = 0;
+        let domOperationFailureCount = 0;
+        let fallbackMode = false;
+        
+        // 通知父页面高度变化（增强版，包含验证机制）
+        function notifyParentHeightChange() {
+            try {
+                const documentHeight = document.documentElement.scrollHeight;
+                const bodyHeight = document.body.scrollHeight;
+                const actualHeight = Math.max(documentHeight, bodyHeight);
+                const currentTime = Date.now();
+                
+                // 防止频繁通知（防抖机制）
+                if (currentTime - lastHeightChangeTime < 100) {
+                    console.log('⏱️ 高度变化通知过于频繁，跳过此次通知');
+                    return;
+                }
+                
+                lastHeightChangeTime = currentTime;
+                heightChangeNotificationCount++;
+                
+                console.log('📏 计算文档高度:', {
+                    documentHeight,
+                    bodyHeight,
+                    actualHeight,
+                    notificationCount: heightChangeNotificationCount
+                });
+                
+                const messageData = {
+                    type: 'height-change',
+                    data: {
+                        height: actualHeight,
+                        timestamp: currentTime,
+                        notificationId: heightChangeNotificationCount,
+                        source: 'enhanced-notification'
+                    }
+                };
+                
+                notifyParent(messageData);
+                
+                // 验证消息是否成功发送
+                setTimeout(() => {
+                    console.log(`✅ 高度变化通知 #${heightChangeNotificationCount} 已发送，高度: ${actualHeight}px`);
+                }, 50);
+                
+            } catch (error) {
+                console.error('❌ 计算高度失败:', error);
+                console.error('错误详情:', error.stack);
+                
+                // 记录消息传递失败
+                messageFailureCount++;
+                checkFallbackConditions();
+            }
+        }
+        
+        // 样式应用验证函数
+        function validateStylesApplied() {
+            try {
+                const currentTime = Date.now();
+                
+                // 防止频繁验证
+                if (currentTime - lastStyleValidationTime < 200) {
+                    return;
+                }
+                
+                lastStyleValidationTime = currentTime;
+                styleValidationCount++;
+                
+                const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                if (!previewContainer) {
+                    console.warn(`⚠️ 样式验证 #${styleValidationCount}: 预览区容器未找到`);
+                    return;
+                }
+                
+                const computedStyle = getComputedStyle(previewContainer);
+                const validationResults = {
+                    overflowY: computedStyle.overflowY,
+                    overflowX: computedStyle.overflowX,
+                    scrollbarWidth: computedStyle.scrollbarWidth,
+                    scrollBehavior: computedStyle.scrollBehavior,
+                    webkitOverflowScrolling: computedStyle.webkitOverflowScrolling,
+                    validationId: styleValidationCount,
+                    timestamp: currentTime
+                };
+                
+                // 验证关键样式属性
+                const isOverflowYValid = validationResults.overflowY === 'auto' || validationResults.overflowY === 'scroll';
+                const isOverflowXValid = validationResults.overflowX === 'hidden' || validationResults.overflowX === 'clip';
+                
+                if (isOverflowYValid && isOverflowXValid) {
+                    console.log(`✅ 样式验证 #${styleValidationCount} 成功:`, validationResults);
+                    
+                    // 通知父页面样式验证成功
+                    notifyParent({
+                        type: 'style-validation-success',
+                        data: {
+                            validationId: styleValidationCount,
+                            results: validationResults,
+                            timestamp: currentTime
+                        }
+                    });
+                } else {
+                    console.warn(`⚠️ 样式验证 #${styleValidationCount} 失败:`, validationResults);
+                    
+                    // 尝试重新注入样式
+                    setTimeout(() => {
+                        console.log("🔄 样式验证失败，尝试重新注入样式...");
+                        injectEnhancedStyles();
+                    }, 500);
+                }
+                
+            } catch (error) {
+                console.error(`❌ 样式验证 #${styleValidationCount} 出错:`, error);
+                
+                // 记录样式失败
+                styleFailureCount++;
+                checkFallbackConditions();
+            }
+        }
+        
+        // 检查降级条件
+        function checkFallbackConditions() {
+            console.log("🔍 检查降级条件:", {
+                messageFailureCount,
+                styleFailureCount,
+                domOperationFailureCount,
+                fallbackMode
+            });
+            
+            // 触发降级的条件
+            const shouldFallback = 
+                messageFailureCount >= 3 ||
+                styleFailureCount >= 3 ||
+                domOperationFailureCount >= 3 ||
+                (messageFailureCount >= 2 && styleFailureCount >= 2);
+            
+            if (shouldFallback && !fallbackMode) {
+                console.warn("⚠️ 触发降级条件，切换到备用方案");
+                activateFallbackMode();
+            }
+        }
+        
+        // 激活降级模式
+        function activateFallbackMode() {
+            fallbackMode = true;
+            console.log("🔄 激活降级模式...");
+            
+            try {
+                // 通知父页面进入降级模式
+                notifyParent({
+                    type: 'fallback-mode-activated',
+                    data: {
+                        reason: 'enhanced-features-failed',
+                        failureCounts: {
+                            message: messageFailureCount,
+                            style: styleFailureCount,
+                            dom: domOperationFailureCount
+                        },
+                        timestamp: Date.now()
+                    }
+                });
+                
+                // 使用简化的高度调整方案
+                setupSimpleHeightAdjustment();
+                
+                console.log("✅ 降级模式已激活");
+                
+            } catch (error) {
+                console.error("❌ 激活降级模式失败:", error);
+            }
+        }
+        
+        // 简化的高度调整方案（降级模式）
+        function setupSimpleHeightAdjustment() {
+            console.log("🔧 设置简化高度调整方案...");
+            
+            try {
+                // 简化的高度调整函数
+                const simpleAdjustHeight = () => {
+                    try {
+                        const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                        if (previewContainer) {
+                            // 使用固定高度设置4000px
+                            previewContainer.style.height = 'auto';
+                            previewContainer.style.minHeight = '3940px'; // 预览区固定高度3940px
+                            previewContainer.style.overflowY = 'auto';
+                            
+                            // 通知父页面高度变化
+                            setTimeout(() => {
+                                notifyParentHeightChange();
+                            }, 200);
+                            
+                            console.log("✅ 简化高度调整完成");
+                        }
+                    } catch (error) {
+                        console.error("❌ 简化高度调整失败:", error);
+                    }
+                };
+                
+                // 定期执行简化调整
+                setInterval(simpleAdjustHeight, 2000);
+                
+                // 监听窗口大小变化
+                window.addEventListener('resize', function() {
+                    setTimeout(simpleAdjustHeight, 500);
+                });
+                
+                console.log("✅ 简化高度调整方案已设置");
+                
+            } catch (error) {
+                console.error("❌ 设置简化高度调整方案失败:", error);
+            }
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            const editorContainer = document.getElementById('markdown-editor');
+            if (editorContainer) {
+                editorContainer.innerHTML = `
+                    <div class="error-container">
+                        <div class="loading-spinner" style="border-top-color: #e74c3c;"></div>
+                        <div class="error-message">${message}</div>
+                    </div>
+                `;
+            } else {
+                document.body.innerHTML = `
+                    <div class="error-container">
+                        <div class="loading-spinner" style="border-top-color: #e74c3c;"></div>
+                        <div class="error-message">${message}</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // 设置主题
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.body.className = `theme-${theme}`;
+            
+            if (editor) {
+                // 根据主题调整编辑器样式
+                const editorContainer = document.querySelector('.editormd');
+                if (editorContainer) {
+                    editorContainer.className = `editormd theme-${theme}`;
+                }
+            }
+        }
+        
+        // 清空内容
+        function clearContent() {
+            console.log('🗑️ 清空编辑器内容');
+            if (editor) {
+                editor.setMarkdown('');
+                console.log('✅ 编辑器内容已清空');
+                return true;
+            } else {
+                console.warn('⚠️ 编辑器未初始化，无法清空内容');
+                return false;
+            }
+        }
+        
+        // 设置内容
+        function setContent(content) {
+            // 检查是否已停止流式输出
+            if (isStreamingStopped) {
+                console.log('⏹️ 流式输出已停止，忽略设置内容');
+                return false;
+            }
+            
+            if (editor) {
+                console.log('📝 设置内容:', content.substring(0, 100) + '...');
+                editor.setMarkdown(content);
+                
+                // 强制刷新预览区
+                setTimeout(function() {
+                    try {
+                        // 确保预览区可见
+                        const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                        if (previewContainer) {
+                            previewContainer.style.display = 'block';
+                            previewContainer.style.visibility = 'visible';
+                            previewContainer.style.opacity = '1';
+                            console.log('✅ 预览区已强制显示');
+                        }
+                        
+                        // 强制刷新预览
+                        if (editor.preview && editor.preview.refresh) {
+                            editor.preview.refresh();
+                            console.log('✅ 预览已刷新');
+                        }
+                    } catch (error) {
+                        console.warn('预览刷新失败:', error);
+                    }
+                }, 50);
+                
+                // 禁用自动滚动，避免干扰用户阅读
+                // 注释掉自动滚动代码，保持用户当前的滚动位置
+                /*
+                setTimeout(function() {
+                    try {
+                        // 滚动预览区到底部
+                        const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                        if (previewContainer) {
+                            previewContainer.scrollTop = previewContainer.scrollHeight;
+                            console.log('✅ 设置内容后预览区已滚动到底部');
+                        }
+                        
+                        // 滚动整个页面到底部
+                        window.scrollTo({
+                            top: document.body.scrollHeight,
+                            behavior: 'smooth'
+                        });
+                        console.log('✅ 设置内容后页面已滚动到底部');
+                        
+                    } catch (error) {
+                        console.warn('设置内容后自动滚动失败:', error);
+                    }
+                }, 100);
+                */
+                console.log('✅ 已禁用setContent自动滚动，保持用户当前滚动位置');
+            } else {
+                console.warn('⚠️ 编辑器未初始化，无法设置内容');
+            }
+        }
+        
+        // 追加内容
+        function appendContent(content) {
+            console.log('📝 appendContent被调用，内容:', content);
+            console.log('📝 isStreamingStopped状态:', isStreamingStopped);
+            console.log('📝 editor状态:', editor ? '已初始化' : '未初始化');
+            
+            // 检查是否已停止流式输出
+            if (isStreamingStopped) {
+                console.log('⏹️ 流式输出已停止，忽略新内容:', content);
+                return false;
+            }
+            
+            if (editor) {
+                console.log('📝 追加内容:', content);
+                const currentContent = editor.getMarkdown();
+                const newContent = currentContent + content;
+                editor.setMarkdown(newContent);
+                
+                // 强制刷新预览区
+                setTimeout(function() {
+                    try {
+                        // 强制刷新预览
+                        if (editor.preview && editor.preview.refresh) {
+                            editor.preview.refresh();
+                            console.log('✅ 预览已刷新');
+                        }
+                    } catch (error) {
+                        console.warn('预览刷新失败:', error);
+                    }
+                }, 50);
+                
+                // 禁用自动滚动，避免干扰用户阅读
+                // 注释掉自动滚动代码，保持用户当前的滚动位置
+                /*
+                setTimeout(function() {
+                    try {
+                        const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                        if (previewContainer) {
+                            // 只使用一种滚动方式，避免冲突
+                            previewContainer.scrollTop = previewContainer.scrollHeight;
+                            console.log('✅ 预览区已滚动到底部');
+                        }
+                    } catch (error) {
+                        console.warn('自动滚动失败:', error);
+                    }
+                }, 100);
+                */
+                console.log('✅ 已禁用appendContent自动滚动，保持用户当前滚动位置');
+                
+                // 通知父页面高度变化
+                setTimeout(() => {
+                    notifyParentHeightChange();
+                }, 200);
+            } else {
+                console.warn('⚠️ 编辑器未初始化，无法追加内容');
+            }
+        }
+        
+        // 获取内容
+        function getContent() {
+            if (editor) {
+                return editor.getMarkdown();
+            }
+            return '';
+        }
+        
+        // 测试预览区显示
+        function testPreviewDisplay() {
+            console.log('🧪 测试预览区显示状态...');
+            
+            // 检查编辑器实例
+            if (editor) {
+                console.log('✅ 编辑器实例存在');
+                console.log('📊 编辑器内容长度:', editor.getMarkdown().length);
+                console.log('📊 编辑器内容预览:', editor.getMarkdown().substring(0, 100));
+            } else {
+                console.error('❌ 编辑器实例不存在');
+            }
+            
+            // 检查预览区容器
+            const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+            if (previewContainer) {
+                console.log('✅ 预览区容器存在');
+                console.log('📏 预览区尺寸:', previewContainer.offsetWidth, 'x', previewContainer.offsetHeight);
+                console.log('👁️ 预览区可见性:', getComputedStyle(previewContainer).display, getComputedStyle(previewContainer).visibility, getComputedStyle(previewContainer).opacity);
+                
+                let markdownBody = previewContainer.querySelector('.markdown-body');
+                if (markdownBody) {
+                    console.log('✅ .markdown-body 存在');
+                    console.log('📄 内容长度:', markdownBody.innerHTML.length);
+                    console.log('📄 内容预览:', markdownBody.innerHTML.substring(0, 200));
+                } else {
+                    console.warn('⚠️ .markdown-body 不存在，正在创建...');
+                    // 创建markdown-body元素
+                    markdownBody = document.createElement('div');
+                    markdownBody.className = 'markdown-body';
+                    markdownBody.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important; font-size: 22px !important; min-height: 100% !important;';
+                    previewContainer.appendChild(markdownBody);
+                    console.log('✅ 已创建 .markdown-body 元素');
+                }
+            } else {
+                console.error('❌ 预览区容器不存在');
+            }
+            
+            // 检查编辑器容器
+            const editorContainer = document.querySelector('.editormd');
+            if (editorContainer) {
+                console.log('✅ 编辑器容器存在');
+                console.log('📏 编辑器容器尺寸:', editorContainer.offsetWidth, 'x', editorContainer.offsetHeight);
+            } else {
+                console.error('❌ 编辑器容器不存在');
+            }
+            
+            return previewContainer !== null;
+        }
+        
+        // 设置只读模式
+        function setReadOnly(readOnly) {
+            if (editor) {
+                editor.setReadOnly(readOnly);
+            }
+        }
+        
+        // 手动强制刷新预览
+        function forceRefreshPreview() {
+            console.log('🔄 手动强制刷新预览...');
+            
+            if (editor) {
+                try {
+                    // 方法1: 使用编辑器内置的预览刷新
+                    if (editor.preview && editor.preview.refresh) {
+                        editor.preview.refresh();
+                        console.log('✅ 使用编辑器预览刷新');
+                    }
+                    
+                    // 方法2: 重新设置内容触发刷新
+                    const content = editor.getMarkdown();
+                    editor.setMarkdown(content);
+                    console.log('✅ 重新设置内容触发刷新');
+                    
+                    // 方法3: 强制显示预览区
+                    setTimeout(function() {
+                        const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                        if (previewContainer) {
+                            previewContainer.style.display = 'block !important';
+                            previewContainer.style.visibility = 'visible !important';
+                            previewContainer.style.opacity = '1 !important';
+                            console.log('✅ 强制显示预览区');
+                            
+                            // 检查并创建markdown-body元素
+                            let markdownBody = previewContainer.querySelector('.markdown-body');
+                            if (!markdownBody) {
+                                console.log('🔧 创建 .markdown-body 元素');
+                                markdownBody = document.createElement('div');
+                                markdownBody.className = 'markdown-body';
+                                markdownBody.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important; font-size: 22px !important; min-height: 100% !important; font-family: "Microsoft YaHei", "微软雅黑", sans-serif !important;';
+                                previewContainer.appendChild(markdownBody);
+                            }
+                            
+                            // 设置内容（无论元素是新创建还是已存在）
+                            if (content) {
+                                // 简单的markdown到HTML转换
+                                let htmlContent = content
+                                    .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                                    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                                    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                                    .replace(/^#### (.*$)/gim, '<h4>$1</h4>')
+                                    .replace(/^##### (.*$)/gim, '<h5>$1</h5>')
+                                    .replace(/^###### (.*$)/gim, '<h6>$1</h6>')
+                                    .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+                                    .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+                                    .replace(/^- (.*$)/gim, '<li>$1</li>')
+                                    .replace(/^\d+\. (.*$)/gim, '<li>$1</li>')
+                                    .replace(/\n\n/gim, '</p><p>')
+                                    .replace(/\n/gim, '<br>');
+                                
+                                // 包装在段落中
+                                if (!htmlContent.startsWith('<h') && !htmlContent.startsWith('<li')) {
+                                    htmlContent = '<p>' + htmlContent + '</p>';
+                                }
+                                
+                                // 处理列表
+                                htmlContent = htmlContent.replace(/(<li>.*<\/li>)/gis, '<ul>$1</ul>');
+                                
+                                markdownBody.innerHTML = htmlContent;
+                                console.log('✅ 已更新预览内容，长度:', htmlContent.length);
+                            }
+                        }
+                    }, 100);
+                    
+                } catch (error) {
+                    console.error('❌ 强制刷新失败:', error);
+                }
+            } else {
+                console.error('❌ 编辑器未初始化');
+            }
+        }
+        
+        // 测试编辑器功能
+        function testEditorFunctionality() {
+            console.log('🧪 测试编辑器功能...');
+            
+            // 测试1: 检查编辑器实例
+            if (!editor) {
+                console.error('❌ 编辑器实例不存在');
+                return false;
+            }
+            console.log('✅ 编辑器实例存在');
+            
+            // 测试2: 设置测试内容
+            const testContent = '# 测试内容\n\n这是一个测试，用于验证编辑器是否正常工作。\n\n- 列表项1\n- 列表项2\n\n**粗体文本**';
+            editor.setMarkdown(testContent);
+            console.log('✅ 设置测试内容');
+            
+            // 测试3: 强制刷新预览
+            forceRefreshPreview();
+            
+            // 测试4: 检查预览区
+            setTimeout(function() {
+                testPreviewDisplay();
+            }, 500);
+            
+            return true;
+        }
+        
+        // 控制自动滚动
+        function setAutoScroll(enabled) {
+            autoScrollEnabled = enabled;
+            console.log('自动滚动已', enabled ? '启用' : '禁用');
+        }
+        
+        // 手动滚动到底部（增强版）
+        function scrollToBottom() {
+            console.log('🔽 手动滚动到底部...');
+            
+            try {
+                // 方法1: 滚动预览区到底部
+                const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                if (previewContainer) {
+                    console.log('滚动前状态:', {
+                        scrollTop: previewContainer.scrollTop,
+                        scrollHeight: previewContainer.scrollHeight,
+                        clientHeight: previewContainer.clientHeight,
+                        offsetHeight: previewContainer.offsetHeight
+                    });
+                    
+                    // 简化滚动方式，避免闪烁
+                    previewContainer.scrollTop = previewContainer.scrollHeight;
+                    
+                    console.log('滚动后状态:', {
+                        scrollTop: previewContainer.scrollTop,
+                        scrollHeight: previewContainer.scrollHeight
+                    });
+                    console.log('✅ 预览区已滚动到底部');
+                } else {
+                    console.warn('⚠️ 预览区容器未找到');
+                }
+                
+                // 方法2: 滚动编辑器到底部
+                if (editor && editor.cm) {
+                    const editorElement = editor.cm;
+                    const lineCount = editorElement.lineCount();
+                    if (lineCount > 0) {
+                        editorElement.scrollIntoView({
+                            line: lineCount - 1,
+                            ch: 0
+                        }, 100);
+                        console.log('✅ 编辑器已滚动到底部');
+                    }
+                }
+                
+                // 方法3: 滚动整个页面到底部
+                window.scrollTo({
+                    top: document.body.scrollHeight,
+                    behavior: 'smooth'
+                });
+                console.log('✅ 页面已滚动到底部');
+                
+            } catch (error) {
+                console.error('❌ 手动滚动失败:', error);
+            }
+        }
+        
+        // 手动滚动到顶部
+        function scrollToTop() {
+            const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+            if (previewContainer) {
+                console.log('滚动到顶部前:', previewContainer.scrollTop);
+                previewContainer.scrollTop = 0;
+                console.log('滚动到顶部后:', previewContainer.scrollTop);
+                console.log('已滚动到顶部');
+            } else {
+                console.error('预览区容器未找到');
+            }
+        }
+        
+        // 检查滚动状态
+        function checkScrollStatus() {
+            const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+            if (previewContainer) {
+                console.log('滚动状态检查:', {
+                    scrollTop: previewContainer.scrollTop,
+                    scrollHeight: previewContainer.scrollHeight,
+                    clientHeight: previewContainer.clientHeight,
+                    offsetHeight: previewContainer.offsetHeight,
+                    overflow: getComputedStyle(previewContainer).overflow,
+                    overflowY: getComputedStyle(previewContainer).overflowY
+                });
+                return {
+                    scrollTop: previewContainer.scrollTop,
+                    scrollHeight: previewContainer.scrollHeight,
+                    clientHeight: previewContainer.clientHeight,
+                    canScroll: previewContainer.scrollHeight > previewContainer.clientHeight
+                };
+            }
+            return null;
+        }
+        
+        // 重新初始化编辑器
+        function reinitializeEditor() {
+            console.log('🔄 重新初始化编辑器...');
+            
+            // 销毁当前编辑器
+            if (editor) {
+                try {
+                    editor.remove();
+                    editor = null;
+                    console.log('✅ 旧编辑器已销毁');
+                } catch (error) {
+                    console.warn('销毁编辑器时出错:', error);
+                }
+            }
+            
+            // 清空编辑器容器
+            const container = document.getElementById('markdown-editor');
+            if (container) {
+                container.innerHTML = `
+                    <textarea style="display:none;" id="editor-content">
+# 正在重新初始化编辑器...
+
+请稍候，系统正在为您准备新的分析内容。
+                    </textarea>
+                `;
+                console.log('✅ 编辑器容器已清空');
+            }
+            
+            // 延迟重新初始化
+            setTimeout(function() {
+                console.log('🚀 开始重新初始化...');
+                initEditor();
+            }, 500);
+            
+            return true;
+        }
+        
+        // 清空内容并重新开始
+        function clearAndRestart() {
+            console.log('🔄 清空内容并重新开始...');
+            
+            if (editor) {
+                // 清空编辑器内容
+                editor.setMarkdown('');
+                console.log('✅ 编辑器内容已清空');
+                
+                // 通知父页面重新开始流式输出
+                notifyParent({
+                    type: 'restart-streaming',
+                    data: { 
+                        timestamp: Date.now(),
+                        message: '编辑器已清空，准备重新开始流式输出'
+                    }
+                });
+                
+                // 强制刷新预览
+                setTimeout(function() {
+                    if (editor.preview && editor.preview.refresh) {
+                        editor.preview.refresh();
+                        console.log('✅ 预览已刷新');
+                    }
+                }, 100);
+                
+                return true;
+            } else {
+                console.warn('⚠️ 编辑器未初始化，无法清空内容');
+                return false;
+            }
+        }
+        
+        // 完整的重新开始流程
+        function fullRestart() {
+            console.log('🔄 执行完整的重新开始流程...');
+            
+            // 1. 重新初始化编辑器
+            reinitializeEditor();
+            
+            // 2. 延迟通知父页面重新生成提示词和流式输出
+            setTimeout(function() {
+                notifyParent({
+                    type: 'full-restart',
+                    data: { 
+                        timestamp: Date.now(),
+                        message: '编辑器已重新初始化，请重新生成提示词并开始流式输出'
+                    }
+                });
+                console.log('✅ 已通知父页面执行完整重启流程');
+            }, 1000);
+            
+            return true;
+        }
+        
+        // 停止接收信息
+        function stopReceiving() {
+            console.log('⏹️ 停止接收信息...');
+            
+            // 设置停止标志
+            isStreamingStopped = true;
+            
+            // 通知父页面停止流式输出
+            notifyParent({
+                type: 'stop-streaming',
+                data: { 
+                    timestamp: Date.now(),
+                    message: '用户请求停止接收信息'
+                }
+            });
+            
+            // 同时发送多种停止消息，确保父页面能接收到
+            notifyParent({
+                type: 'stop-ai-output',
+                data: { 
+                    timestamp: Date.now(),
+                    message: '停止AI输出'
+                }
+            });
+            
+            notifyParent({
+                type: 'pause-streaming',
+                data: { 
+                    timestamp: Date.now(),
+                    message: '暂停流式输出'
+                }
+            });
+            
+            // 更新按钮状态
+            const stopButton = document.getElementById('stop-button');
+            if (stopButton) {
+                stopButton.textContent = '已停止';
+                stopButton.disabled = true;
+                stopButton.style.backgroundColor = '#6c757d';
+            }
+            
+            // 在控制台显示停止状态
+            console.log('✅ 已发送停止接收信息请求');
+            console.log('📢 已发送多种停止消息: stop-streaming, stop-ai-output, pause-streaming');
+            console.log('🚫 流式输出已停止，新内容将被忽略');
+            
+            return true;
+        }
+        
+        // 恢复接收信息
+        function resumeReceiving() {
+            console.log('▶️ 恢复接收信息...');
+            
+            // 清除停止标志
+            isStreamingStopped = false;
+            
+            // 更新按钮状态
+            const stopButton = document.getElementById('stop-button');
+            if (stopButton) {
+                stopButton.textContent = '停止接收信息';
+                stopButton.disabled = false;
+                stopButton.style.backgroundColor = '#dc3545';
+            }
+            
+            console.log('✅ 流式输出已恢复');
+            return true;
+        }
+        
+        // 复制全文
+        function copyAllContent() {
+            console.log('📋 复制全文...');
+            
+            if (editor) {
+                const content = editor.getMarkdown();
+                if (content) {
+                    // 使用现代浏览器的Clipboard API
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(content).then(function() {
+                            console.log('✅ 内容已复制到剪贴板');
+                            showCopySuccess();
+                        }).catch(function(error) {
+                            console.error('复制失败:', error);
+                            // 降级到传统方法
+                            fallbackCopyTextToClipboard(content);
+                        });
+                    } else {
+                        // 降级到传统方法
+                        fallbackCopyTextToClipboard(content);
+                    }
+                } else {
+                    console.warn('⚠️ 没有内容可复制');
+                }
+            } else {
+                console.warn('⚠️ 编辑器未初始化');
+            }
+        }
+        
+        // 传统复制方法（降级方案）
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    console.log('✅ 内容已复制到剪贴板（传统方法）');
+                    showCopySuccess();
+                } else {
+                    console.error('❌ 复制失败');
+                }
+            } catch (err) {
+                console.error('❌ 复制失败:', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+        
+        // 显示复制成功提示
+        function showCopySuccess() {
+            const copyButton = document.getElementById('copy-button');
+            if (copyButton) {
+                const originalText = copyButton.textContent;
+                copyButton.textContent = '已复制';
+                copyButton.style.backgroundColor = '#28a745';
+                
+                setTimeout(function() {
+                    copyButton.textContent = originalText;
+                    copyButton.style.backgroundColor = '#28a745';
+                }, 2000);
+            }
+        }
+        
+        // 分析状态变量
+        let currentAnalysisStatus = {
+            status: 'idle', // idle, analyzing, completed, error
+            industryName: '科技',
+            stockName: '',
+            analysisType: 'industry', // industry, technical
+            message: '等待开始'
+        };
+
+        // 检测页面类型并应用相应样式
+        function detectPageType() {
+            console.log('🔍 检测页面类型...');
+            
+            // 检查URL参数或父页面信息来确定页面类型
+            const urlParams = new URLSearchParams(window.location.search);
+            const pageType = urlParams.get('page_type');
+            
+            // 或者通过检查父页面来推断页面类型
+            let isHotStocksPage = false;
+            
+            if (window.parent && window.parent !== window) {
+                try {
+                    // 尝试从父页面获取信息
+                    const parentUrl = window.parent.location.href;
+                    if (parentUrl.includes('hot-stocks') || parentUrl.includes('HotStocks')) {
+                        isHotStocksPage = true;
+                    }
+                } catch (e) {
+                    // 跨域限制，无法访问父页面URL
+                    console.log('无法访问父页面URL，使用默认配置');
+                }
+            }
+            
+            // 如果URL参数明确指定了页面类型
+            if (pageType === 'hot-stocks') {
+                isHotStocksPage = true;
+            }
+            
+            console.log('页面类型检测结果:', {
+                pageType: pageType,
+                isHotStocksPage: isHotStocksPage
+            });
+            
+            return isHotStocksPage;
+        }
+        
+        // 检测技术指标分析页面
+        function detectTechnicalAnalysisPage() {
+            console.log('🔍 检测技术指标分析页面...');
+            
+            // 检查URL参数或父页面信息来确定页面类型
+            const urlParams = new URLSearchParams(window.location.search);
+            const pageType = urlParams.get('page_type');
+            
+            // 或者通过检查父页面来推断页面类型
+            let isTechnicalAnalysisPage = false;
+            
+            if (window.parent && window.parent !== window) {
+                try {
+                    // 尝试从父页面获取信息
+                    const parentUrl = window.parent.location.href;
+                    if (parentUrl.includes('technical-analysis') || parentUrl.includes('TechnicalAnalysis')) {
+                        isTechnicalAnalysisPage = true;
+                    }
+                } catch (e) {
+                    // 跨域限制，无法访问父页面URL
+                    console.log('无法访问父页面URL，使用默认配置');
+                }
+            }
+            
+            // 如果URL参数明确指定了页面类型
+            if (pageType === 'technical-analysis') {
+                isTechnicalAnalysisPage = true;
+            }
+            
+            console.log('技术指标分析页面类型检测结果:', {
+                pageType: pageType,
+                isTechnicalAnalysisPage: isTechnicalAnalysisPage
+            });
+            
+            return isTechnicalAnalysisPage;
+        }
+        
+        // 检测指数分析页面
+        function detectMarketTrendPage() {
+            console.log('🔍 检测指数分析页面...');
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const pageType = urlParams.get('page_type');
+            
+            let isMarketTrendPage = false;
+            
+            if (window.parent && window.parent !== window) {
+                try {
+                    const parentUrl = window.parent.location.href;
+                    if (parentUrl.includes('market-trend') || parentUrl.includes('MarketTrend')) {
+                        isMarketTrendPage = true;
+                    }
+                } catch (e) {
+                    console.log('无法访问父页面URL，使用默认配置');
+                }
+            }
+            
+            if (pageType === 'market-trend') {
+                isMarketTrendPage = true;
+            }
+            
+            console.log('指数分析页面类型检测结果:', {
+                pageType: pageType,
+                isMarketTrendPage: isMarketTrendPage
+            });
+            
+            return isMarketTrendPage;
+        }
+        
+        // 创建页头和控制按钮
+        function createPageHeader() {
+            console.log('🔧 创建页头和控制按钮...');
+            
+            // 检测页面类型
+            const isHotStocksPage = detectPageType();
+            const isTechnicalAnalysisPage = detectTechnicalAnalysisPage();
+            const isMarketTrendPage = detectMarketTrendPage();
+            
+            // 如果是热门股票分析页面、技术指标分析页面或指数分析页面，不创建页头
+            if (isHotStocksPage || isTechnicalAnalysisPage || isMarketTrendPage) {
+                console.log('✅ 特殊页面，跳过页头创建');
+                return;
+            }
+            
+            // 检查是否已经存在页头
+            if (document.getElementById('page-header')) {
+                console.log('✅ 页头已存在');
+                return;
+            }
+            
+            // 创建页头容器
+            const pageHeader = document.createElement('div');
+            pageHeader.id = 'page-header';
+            pageHeader.className = 'page-header';
+            
+            // 创建左侧内容容器
+            const leftContent = document.createElement('div');
+            leftContent.className = 'page-header-left';
+            
+            // 创建标题
+            const pageTitle = document.createElement('h1');
+            pageTitle.className = 'page-title';
+            // 根据页面类型显示不同标题
+            if (isHotStocksPage) {
+                pageTitle.textContent = 'AI智能选股分析结果'; // 热门股票分析页面专用标题
+            } else if (currentAnalysisStatus.analysisType === 'technical') {
+                pageTitle.textContent = (currentAnalysisStatus.stockName || '股票') + 'AI 分析报告';
+            } else {
+                pageTitle.textContent = currentAnalysisStatus.industryName + '行业分析';
+            }
+            
+            // 创建状态指示器（热门股票分析页面不显示）
+            if (!isHotStocksPage) {
+                const statusIndicator = document.createElement('div');
+                statusIndicator.id = 'analysis-status-indicator';
+                statusIndicator.className = 'analysis-status-indicator';
+                statusIndicator.innerHTML = `
+                    <span class="status-icon">⏸️</span>
+                    <span class="status-text">${currentAnalysisStatus.message}</span>
+                `;
+                
+                // 添加状态指示器到左侧容器
+                leftContent.appendChild(statusIndicator);
+            }
+            
+            // 添加标题到左侧容器
+            leftContent.appendChild(pageTitle);
+            
+            // 创建中间输入框容器（热门股票分析页面不显示）
+            let centerContent = null;
+            if (!isHotStocksPage) {
+                centerContent = document.createElement('div');
+                centerContent.className = 'page-header-center';
+                
+                // 创建输入框容器
+                const inputContainer = document.createElement('div');
+                inputContainer.className = 'industry-input-container';
+                
+                // 创建输入框
+                const industryInput = document.createElement('input');
+                industryInput.id = 'industry-input';
+                industryInput.className = 'industry-input';
+                industryInput.type = 'text';
+                industryInput.placeholder = '输入行业或板块名称，按回车键分析...';
+                industryInput.autocomplete = 'off';
+                
+                // 创建输入框图标
+                const inputIcon = document.createElement('span');
+                inputIcon.className = 'industry-input-icon';
+                inputIcon.textContent = '🔍';
+                
+                // 添加输入框和图标到容器
+                inputContainer.appendChild(industryInput);
+                inputContainer.appendChild(inputIcon);
+                centerContent.appendChild(inputContainer);
+            }
+            
+            // 创建按钮容器
+            const buttonContainer = document.createElement('div');
+            buttonContainer.id = 'editor-control-buttons';
+            buttonContainer.className = 'editor-control-buttons';
+            
+            // 创建停止按钮
+            const stopButton = document.createElement('button');
+            stopButton.id = 'stop-button';
+            stopButton.className = 'control-button stop-button';
+            stopButton.textContent = '停止接收信息';
+            stopButton.onclick = stopReceiving;
+            
+            // 创建复制按钮
+            const copyButton = document.createElement('button');
+            copyButton.id = 'copy-button';
+            copyButton.className = 'control-button copy-button';
+            copyButton.textContent = '复制信息';
+            copyButton.onclick = copyAllContent;
+            
+            // 添加按钮到按钮容器
+            buttonContainer.appendChild(stopButton);
+            buttonContainer.appendChild(copyButton);
+            
+            // 添加左侧内容、中间输入框和按钮容器到页头
+            pageHeader.appendChild(leftContent);
+            if (centerContent) {
+                pageHeader.appendChild(centerContent);
+            }
+            pageHeader.appendChild(buttonContainer);
+            
+            // 添加页头到页面
+            document.body.appendChild(pageHeader);
+            
+            // 设置输入框事件监听器（只在非热门股票分析页面）
+            if (!isHotStocksPage) {
+                setupIndustryInputEvents();
+            }
+            
+            console.log('✅ 页头和控制按钮已创建');
+        }
+        
+        // 创建控制按钮（保持向后兼容）
+        function createControlButtons() {
+            createPageHeader();
+        }
+        
+        // 设置行业输入框事件监听器
+        function setupIndustryInputEvents() {
+            console.log('🔧 设置行业输入框事件监听器...');
+            
+            const industryInput = document.getElementById('industry-input');
+            if (!industryInput) {
+                console.warn('⚠️ 行业输入框未找到');
+                return;
+            }
+            
+            // 回车键事件处理
+            industryInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    handleIndustryInput();
+                }
+            });
+            
+            // 输入框获得焦点时的处理
+            industryInput.addEventListener('focus', function() {
+                console.log('🔍 行业输入框获得焦点');
+            });
+            
+            // 输入框失去焦点时的处理
+            industryInput.addEventListener('blur', function() {
+                console.log('🔍 行业输入框失去焦点');
+            });
+            
+            console.log('✅ 行业输入框事件监听器已设置');
+        }
+        
+        // 处理行业输入框输入
+        function handleIndustryInput() {
+            console.log('🔍 处理行业输入框输入...');
+            
+            const industryInput = document.getElementById('industry-input');
+            if (!industryInput) {
+                console.warn('⚠️ 行业输入框未找到');
+                return;
+            }
+            
+            const industryName = industryInput.value.trim();
+            if (!industryName) {
+                console.warn('⚠️ 请输入行业名称');
+                return;
+            }
+            
+            console.log('📝 用户输入的行业名称:', industryName);
+            
+            // 通知父页面执行行业选择
+            notifyParent({
+                type: 'industry-input-select',
+                data: {
+                    industryName: industryName,
+                    timestamp: Date.now(),
+                    source: 'header-input'
+                }
+            });
+            
+            // 清空输入框
+            industryInput.value = '';
+            
+            console.log('✅ 已通知父页面执行行业选择');
+        }
+        
+        // 更新分析状态
+        function updateAnalysisStatus(statusData) {
+            console.log('🔄 更新分析状态:', statusData);
+            
+            currentAnalysisStatus = {
+                status: statusData.status || 'idle',
+                industryName: statusData.industryName || '科技',
+                stockName: statusData.stockName || '',
+                analysisType: statusData.analysisType || 'industry',
+                message: statusData.message || '等待开始'
+            };
+            
+            // 检测页面类型
+            const isTechnicalAnalysisPage = detectTechnicalAnalysisPage();
+            
+            // 如果不是技术指标分析页面，更新页头标题
+            if (!isTechnicalAnalysisPage) {
+                // 更新页头标题
+                const pageTitle = document.querySelector('.page-title');
+                if (pageTitle) {
+                    // 根据分析类型显示不同标题
+                    if (currentAnalysisStatus.analysisType === 'technical') {
+                        pageTitle.textContent = (currentAnalysisStatus.stockName || '股票') + 'AI 分析报告';
+                    } else {
+                        pageTitle.textContent = currentAnalysisStatus.industryName + '行业分析';
+                    }
+                }
+            }
+            
+            // 更新状态指示器
+            const statusIndicator = document.getElementById('analysis-status-indicator');
+            if (statusIndicator) {
+                const statusIcon = statusIndicator.querySelector('.status-icon');
+                const statusText = statusIndicator.querySelector('.status-text');
+                
+                if (statusIcon && statusText) {
+                    // 根据状态设置图标和样式
+                    switch (currentAnalysisStatus.status) {
+                        case 'analyzing':
+                            statusIcon.innerHTML = `
+                                <div style="
+                                    width: 12px;
+                                    height: 12px;
+                                    border: 2px solid #007bff;
+                                    border-top: 2px solid transparent;
+                                    border-radius: 50%;
+                                    animation: spin 1s linear infinite;
+                                    display: inline-block;
+                                "></div>
+                            `;
+                            statusText.textContent = currentAnalysisStatus.message;
+                            statusIndicator.style.color = '#007bff';
+                            break;
+                        case 'completed':
+                            statusIcon.textContent = '✅';
+                            statusText.textContent = currentAnalysisStatus.message;
+                            statusIndicator.style.color = '#28a745';
+                            break;
+                        case 'error':
+                            statusIcon.textContent = '❌';
+                            statusText.textContent = currentAnalysisStatus.message;
+                            statusIndicator.style.color = '#dc3545';
+                            break;
+                        default:
+                            statusIcon.textContent = '⏸️';
+                            statusText.textContent = currentAnalysisStatus.message;
+                            statusIndicator.style.color = '#6c757d';
+                    }
+                }
+            }
+        }
+        
+        // 强制应用布局样式
+        function applyLayoutStyles() {
+            console.log('🔧 强制应用布局样式...');
+            
+            // 强制设置编辑区样式
+            const editArea = document.querySelector('.editormd .editormd-edit-area');
+            if (editArea) {
+                editArea.style.width = '1px';
+                editArea.style.maxWidth = '1px';
+                editArea.style.minWidth = '1px';
+                editArea.style.flex = 'none';
+                console.log('✅ 编辑区样式已应用');
+            }
+            
+            const editTextarea = document.querySelector('.editormd .editormd-edit-textarea');
+            if (editTextarea) {
+                editTextarea.style.width = '1px';
+                editTextarea.style.maxWidth = '1px';
+                editTextarea.style.minWidth = '1px';
+                console.log('✅ 编辑区textarea样式已应用');
+            }
+            
+            const codeMirror = document.querySelector('.editormd .CodeMirror');
+            if (codeMirror) {
+                codeMirror.style.width = '1px';
+                codeMirror.style.maxWidth = '1px';
+                codeMirror.style.minWidth = '1px';
+                console.log('✅ CodeMirror样式已应用');
+            }
+            
+            // 强制设置预览区样式
+            const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+            if (previewContainer) {
+                previewContainer.style.width = 'calc(100% - 1px)';
+                previewContainer.style.flex = '1';
+                previewContainer.style.float = 'right';
+                console.log('✅ 预览区样式已应用');
+            }
+            
+            // 强制设置工具栏样式
+            const toolbar = document.querySelector('.editormd .editormd-toolbar');
+            if (toolbar) {
+                toolbar.style.display = 'block';
+                toolbar.style.visibility = 'visible';
+                toolbar.style.opacity = '1';
+                console.log('✅ 工具栏样式已应用');
+            }
+            
+            console.log('✅ 布局样式应用完成');
+        }
+        
+        // 强制显示内容 - 不依赖Editor.md的预览机制
+        function forceShowContent() {
+            console.log('🔧 强制显示内容...');
+            
+            // 获取内容
+            let content = '';
+            if (editor && editor.getMarkdown) {
+                content = editor.getMarkdown();
+                console.log('📝 从编辑器获取内容:', content.substring(0, 100));
+            } else {
+                // 从textarea获取默认内容
+                const textarea = document.getElementById('editor-content');
+                if (textarea) {
+                    content = textarea.value;
+                    console.log('📝 从textarea获取内容:', content.substring(0, 100));
+                }
+            }
+            
+            if (!content) {
+                console.warn('⚠️ 没有找到内容');
+                return;
+            }
+            
+            // 获取预览区容器
+            let previewContainer = document.querySelector('.editormd .editormd-preview-container');
+            if (!previewContainer) {
+                console.log('🔧 创建预览区容器');
+                previewContainer = document.createElement('div');
+                previewContainer.className = 'editormd-preview-container';
+                previewContainer.style.cssText = `
+                    position: absolute !important;
+                    top: 0 !important;
+                    left: 0 !important;
+                    right: 0 !important;
+                    bottom: 0 !important;
+                    width: 100% !important;
+                    height: 100% !important;
+                    padding: 20px !important;
+                    box-sizing: border-box !important;
+                    background-color: #ffffff !important;
+                    overflow-y: auto !important;
+                    overflow-x: hidden !important;
+                    z-index: 10 !important;
+                    display: block !important;
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                `;
+                
+                const editormd = document.querySelector('.editormd');
+                if (editormd) {
+                    editormd.appendChild(previewContainer);
+                }
+            }
+            
+            // 确保预览区可见
+            previewContainer.style.display = 'block';
+            previewContainer.style.visibility = 'visible';
+            previewContainer.style.opacity = '1';
+            previewContainer.style.zIndex = '10';
+            
+            // 创建或获取markdown-body元素
+            let markdownBody = previewContainer.querySelector('.markdown-body');
+            if (!markdownBody) {
+                console.log('🔧 创建 .markdown-body 元素');
+                markdownBody = document.createElement('div');
+                markdownBody.className = 'markdown-body';
+                previewContainer.appendChild(markdownBody);
+            }
+            
+            // 设置样式
+            markdownBody.style.cssText = `
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                font-size: 22px !important;
+                line-height: 1.6 !important;
+                color: #333 !important;
+                width: 100% !important;
+                min-height: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-family: 'Microsoft YaHei', '微软雅黑', sans-serif !important;
+            `;
+            
+            // 简单的markdown到HTML转换
+            let htmlContent = content
+                .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                .replace(/^#### (.*$)/gim, '<h4>$1</h4>')
+                .replace(/^##### (.*$)/gim, '<h5>$1</h5>')
+                .replace(/^###### (.*$)/gim, '<h6>$1</h6>')
+                .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+                .replace(/^- (.*$)/gim, '<li>$1</li>')
+                .replace(/^\d+\. (.*$)/gim, '<li>$1</li>')
+                .replace(/\n\n/gim, '</p><p>')
+                .replace(/\n/gim, '<br>');
+            
+            // 包装在段落中
+            if (!htmlContent.startsWith('<h') && !htmlContent.startsWith('<li')) {
+                htmlContent = '<p>' + htmlContent + '</p>';
+            }
+            
+            // 处理列表
+            htmlContent = htmlContent.replace(/(<li>.*<\/li>)/gis, '<ul>$1</ul>');
+            
+            // 设置内容
+            markdownBody.innerHTML = htmlContent;
+            console.log('✅ 已强制显示内容，HTML长度:', htmlContent.length);
+            console.log('📄 预览区内容预览:', markdownBody.innerHTML.substring(0, 200));
+            
+            // 禁用自动滚动，避免干扰用户阅读
+            // 注释掉自动滚动代码，保持用户当前的滚动位置
+            /*
+            setTimeout(function() {
+                try {
+                    // 滚动预览区到底部
+                    previewContainer.scrollTop = previewContainer.scrollHeight;
+                    console.log('✅ 强制显示内容后预览区已滚动到底部');
+                    
+                    // 滚动整个页面到底部
+                    window.scrollTo({
+                        top: document.body.scrollHeight,
+                        behavior: 'smooth'
+                    });
+                    console.log('✅ 强制显示内容后页面已滚动到底部');
+                    
+                } catch (error) {
+                    console.warn('强制显示内容后自动滚动失败:', error);
+                }
+            }, 100);
+            */
+            console.log('✅ 已禁用forceShowContent自动滚动，保持用户当前滚动位置');
+            
+            return true;
+        }
+        
+        // 将测试函数暴露到全局，方便调试
+        window.testEditorFunctionality = testEditorFunctionality;
+        window.forceRefreshPreview = forceRefreshPreview;
+        window.testPreviewDisplay = testPreviewDisplay;
+        window.setAutoScroll = setAutoScroll;
+        window.scrollToBottom = scrollToBottom;
+        window.scrollToTop = scrollToTop;
+        window.checkScrollStatus = checkScrollStatus;
+        window.forceShowContent = forceShowContent;
+        window.applyLayoutStyles = applyLayoutStyles;
+        window.reinitializeEditor = reinitializeEditor;
+        window.clearAndRestart = clearAndRestart;
+        window.fullRestart = fullRestart;
+        window.stopReceiving = stopReceiving;
+        window.resumeReceiving = resumeReceiving;
+        window.copyAllContent = copyAllContent;
+        window.createControlButtons = createControlButtons;
+        window.createPageHeader = createPageHeader;
+        window.updateAnalysisStatus = updateAnalysisStatus;
+        window.detectTechnicalAnalysisPage = detectTechnicalAnalysisPage;
+        
+        // 新增的高度调整函数（将在函数定义后赋值）
+        // window.calculateOptimalHeight = calculateOptimalHeight;
+        window.adjustPreviewHeight = adjustPreviewHeight;
+        window.setupHeightMonitoring = setupHeightMonitoring;
+        window.handlePageTransition = handlePageTransition;
+        window.forceAdjustPreviewHeight = forceAdjustPreviewHeight;
+        window.checkLayoutAndSwitchToFallback = checkLayoutAndSwitchToFallback;
+        window.switchToFlexboxLayout = switchToFlexboxLayout;
+        
+        // 监听来自父页面的消息
+        window.addEventListener('message', function(event) {
+            try {
+                const message = event.data;
+                console.log("收到父页面消息:", message);
+                
+                switch (message.type) {
+                    case 'init':
+                        if (message.data.content) {
+                            setContent(message.data.content);
+                        }
+                        if (message.data.theme) {
+                            setTheme(message.data.theme);
+                        }
+                        if (message.data.readOnly !== undefined) {
+                            setReadOnly(message.data.readOnly);
+                        }
+                        break;
+                        
+                    case 'set-content':
+                        setContent(message.data.content);
+                        break;
+                        
+                    case 'clear-content':
+                        console.log('📨 收到清空内容消息');
+                        const clearSuccess = clearContent();
+                        notifyParent({
+                            type: 'clear-content-response',
+                            data: { success: clearSuccess }
+                        });
+                        break;
+                        
+                    case 'append-content':
+                        console.log('📨 收到append-content消息:', message.data);
+                        console.log('📨 消息类型:', message.type);
+                        console.log('📨 消息数据:', message.data);
+                        const appendSuccess = appendContent(message.data.content);
+                        console.log('📨 appendContent结果:', appendSuccess);
+                        break;
+                        
+                    case 'set-theme':
+                        setTheme(message.data.theme);
+                        break;
+                        
+                    case 'set-readonly':
+                        setReadOnly(message.data.readOnly);
+                        break;
+                        
+                    case 'get-content':
+                        notifyParent({
+                            type: 'content-response',
+                            data: { content: getContent() }
+                        });
+                        break;
+                        
+                    case 'save':
+                        notifyParent({
+                            type: 'save-response',
+                            data: { content: getContent() }
+                        });
+                        break;
+                        
+                    case 'set-auto-scroll':
+                        setAutoScroll(message.data.enabled);
+                        break;
+                        
+                    case 'scroll-to-bottom':
+                        scrollToBottom();
+                        break;
+                        
+                    case 'scroll-to-top':
+                        scrollToTop();
+                        break;
+                        
+                    case 'check-scroll-status':
+                        const status = checkScrollStatus();
+                        notifyParent({
+                            type: 'scroll-status-response',
+                            data: status
+                        });
+                        break;
+                        
+                    case 'force-show-content':
+                        const success = forceShowContent();
+                        notifyParent({
+                            type: 'force-show-content-response',
+                            data: { success: success }
+                        });
+                        break;
+                        
+                    case 'apply-layout-styles':
+                        applyLayoutStyles();
+                        notifyParent({
+                            type: 'apply-layout-styles-response',
+                            data: { success: true }
+                        });
+                        break;
+                        
+                    case 'reinitialize-editor':
+                        const reinitSuccess = reinitializeEditor();
+                        notifyParent({
+                            type: 'reinitialize-editor-response',
+                            data: { success: reinitSuccess }
+                        });
+                        break;
+                        
+                    case 'clear-and-restart':
+                        const clearRestartSuccess = clearAndRestart();
+                        notifyParent({
+                            type: 'clear-and-restart-response',
+                            data: { success: clearRestartSuccess }
+                        });
+                        break;
+                        
+                    case 'full-restart':
+                        const fullSuccess = fullRestart();
+                        notifyParent({
+                            type: 'full-restart-response',
+                            data: { success: fullSuccess }
+                        });
+                        break;
+                        
+                    case 'stop-receiving':
+                        const stopSuccess = stopReceiving();
+                        notifyParent({
+                            type: 'stop-receiving-response',
+                            data: { success: stopSuccess }
+                        });
+                        break;
+                        
+                    case 'stop-streaming':
+                        console.log('收到停止流式输出命令');
+                        const streamingStopSuccess = stopReceiving();
+                        // 发送停止确认消息
+                        notifyParent({
+                            type: 'streaming-stopped',
+                            data: { 
+                                timestamp: Date.now(),
+                                message: '流式输出已停止',
+                                success: streamingStopSuccess
+                            }
+                        });
+                        break;
+                        
+                    case 'resume-receiving':
+                        const resumeSuccess = resumeReceiving();
+                        notifyParent({
+                            type: 'resume-receiving-response',
+                            data: { success: resumeSuccess }
+                        });
+                        break;
+                        
+                    case 'copy-content':
+                        copyAllContent();
+                        notifyParent({
+                            type: 'copy-content-response',
+                            data: { success: true }
+                        });
+                        break;
+                        
+                    case 'create-control-buttons':
+                        createControlButtons();
+                        notifyParent({
+                            type: 'create-control-buttons-response',
+                            data: { success: true }
+                        });
+                        break;
+                        
+                    case 'create-page-header':
+                        createPageHeader();
+                        notifyParent({
+                            type: 'create-page-header-response',
+                            data: { success: true }
+                        });
+                        break;
+                        
+                    case 'update-analysis-status':
+                        updateAnalysisStatus(message.data);
+                        notifyParent({
+                            type: 'update-analysis-status-response',
+                            data: { success: true }
+                        });
+                        break;
+                        
+                    case 'adjust-height':
+                        console.log('📨 收到调整高度消息:', message.data);
+                        const heightValue = message.data.height;
+                        const adjustSuccess = adjustPreviewHeight(heightValue);
+                        notifyParent({
+                            type: 'adjust-height-response',
+                            data: { 
+                                success: adjustSuccess,
+                                height: heightValue,
+                                timestamp: Date.now()
+                            }
+                        });
+                        break;
+                        
+                    case 'handle-page-transition':
+                        console.log('📨 收到页面跳转处理消息');
+                        handlePageTransition();
+                        notifyParent({
+                            type: 'handle-page-transition-response',
+                            data: { 
+                                success: true,
+                                timestamp: Date.now()
+                            }
+                        });
+                        break;
+                        
+                    default:
+                        console.log("未知消息类型:", message.type);
+                }
+            } catch (error) {
+                console.error("处理父页面消息失败:", error);
+            }
+        });
+        
+        // 页面加载完成后初始化编辑器
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 DOM 加载完成，开始初始化编辑器...');
+            
+            // 检测页面类型并应用相应的CSS类
+            const isHotStocksPage = detectPageType();
+            const isTechnicalAnalysisPage = detectTechnicalAnalysisPage();
+            const isMarketTrendPage = detectMarketTrendPage();
+            
+            if (isHotStocksPage) {
+                document.body.classList.add('hot-stocks-editor');
+                console.log('✅ 已应用热门股票分析页面样式');
+            }
+            
+            if (isTechnicalAnalysisPage) {
+                document.body.classList.add('technical-analysis-editor');
+                console.log('✅ 已应用技术指标分析页面样式');
+            }
+            
+            if (isMarketTrendPage) {
+                document.body.classList.add('market-trend-editor');
+                console.log('✅ 已应用指数分析页面样式');
+            }
+            
+            // 立即检查DOM结构
+            console.log('🔍 检查初始DOM结构:');
+            const editorContainer = document.getElementById('markdown-editor');
+            const textarea = document.getElementById('editor-content');
+            console.log('  编辑器容器:', editorContainer ? '✅' : '❌');
+            console.log('  初始内容:', textarea ? '✅' : '❌', textarea ? textarea.value.length + ' 字符' : '');
+            
+            // 检查关键资源是否加载完成
+            function checkResourcesLoaded() {
+                const jqueryLoaded = typeof $ !== 'undefined';
+                const editormdLoaded = typeof editormd !== 'undefined';
+                
+                console.log('🔍 资源加载状态检查:');
+                console.log('  jQuery:', jqueryLoaded ? '✅' : '❌');
+                console.log('  Editor.md:', editormdLoaded ? '✅' : '❌');
+                
+                return jqueryLoaded && editormdLoaded;
+            }
+            
+            // 重试初始化函数
+            function retryInit(maxRetries = 5, delay = 500) {
+                let retryCount = 0;
+                
+                function attemptInit() {
+                    console.log(`🚀 尝试初始化 Editor.md... (第 ${retryCount + 1} 次)`);
+                    
+                    if (checkResourcesLoaded()) {
+                        try {
+                            initEditor();
+                            console.log('✅ 编辑器初始化成功');
+                        } catch (error) {
+                            console.error('❌ 编辑器初始化失败:', error);
+                            if (retryCount < maxRetries) {
+                                retryCount++;
+                                console.log(`⏳ ${delay}ms 后重试...`);
+                                setTimeout(attemptInit, delay);
+                            } else {
+                                showError('编辑器初始化失败，请刷新页面重试');
+                            }
+                        }
+                    } else {
+                        console.warn('⚠️ 资源未完全加载');
+                        if (retryCount < maxRetries) {
+                            retryCount++;
+                            console.log(`⏳ ${delay}ms 后重试...`);
+                            setTimeout(attemptInit, delay);
+                        } else {
+                            showError('关键资源加载失败，请刷新页面重试');
+                        }
+                    }
+                }
+                
+                attemptInit();
+            }
+            
+            // 延迟初始化以确保所有资源加载完成
+            setTimeout(function() {
+                retryInit();
+            }, 200);
+        });
+        
+        // 处理页面错误
+        window.addEventListener('error', function(event) {
+            console.error("页面错误:", event.error);
+            showError("页面加载错误: " + event.error.message);
+        });
+        
+        // 动态高度计算缓存
+        let heightCache = {
+            lastCalculated: 0,
+            cachedHeight: 0,
+            cacheTimeout: 1000 // 1秒缓存
+        };
+
+        // 防抖函数
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // 计算最优高度 - 自适应高度版本
+        function calculateOptimalHeight() {
+            const now = Date.now();
+            
+            // 检查缓存
+            if (now - heightCache.lastCalculated < heightCache.cacheTimeout) {
+                console.log("📏 使用缓存高度:", heightCache.cachedHeight);
+                return heightCache.cachedHeight;
+            }
+            
+            console.log("📏 计算最优高度 (自适应高度)...");
+            
+            try {
+                // 获取视口高度
+                const viewportHeight = window.innerHeight;
+                
+                // 自适应高度布局下，让内容决定高度
+                const optimalHeight = 'auto';
+                
+                // 更新缓存
+                heightCache.lastCalculated = now;
+                heightCache.cachedHeight = optimalHeight;
+                
+                console.log("📏 自适应高度计算完成:", {
+                    viewportHeight,
+                    layout: 'adaptive',
+                    height: 'auto (content-driven)'
+                });
+                
+                return optimalHeight;
+                
+            } catch (error) {
+                console.error("❌ 高度计算失败:", error);
+                // 返回默认高度
+                return 'auto';
+            }
+        }
+        
+        // 将calculateOptimalHeight函数暴露到window对象
+        window.calculateOptimalHeight = calculateOptimalHeight;
+
+        // 动态调整预览区高度 - 基于内容高度的智能调整版本
+        function adjustPreviewHeight(height = null) {
+            console.log("🔧 动态调整预览区高度 (基于内容高度)...");
+            
+            try {
+                // 获取预览区容器
+                const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                if (!previewContainer) {
+                    console.error("❌ 预览区容器未找到，延迟重试...");
+                    // 延迟重试
+                    setTimeout(() => {
+                        adjustPreviewHeight(height);
+                    }, 200);
+                    return false;
+                }
+                
+                // 获取markdown-body元素，计算实际内容高度
+                const markdownBody = previewContainer.querySelector('.markdown-body');
+                let contentHeight = 0;
+                
+                if (markdownBody) {
+                    // 计算实际内容高度
+                    contentHeight = Math.max(
+                        markdownBody.scrollHeight,
+                        markdownBody.offsetHeight,
+                        markdownBody.clientHeight
+                    );
+                    console.log("📏 计算得到内容高度:", contentHeight);
+                } else {
+                    // 如果没有markdown-body，使用预览区容器的高度
+                    contentHeight = Math.max(
+                        previewContainer.scrollHeight,
+                        previewContainer.offsetHeight
+                    );
+                    console.log("📏 使用预览区容器高度:", contentHeight);
+                }
+                
+                // 设置固定高度为4000px
+                const minHeight = 3940; // 预览区固定高度3940px (4000px - 60px页头)
+                
+                // 智能高度设置：使用固定高度4000px
+                const finalHeight = minHeight;
+                
+                // 应用高度设置
+                previewContainer.style.setProperty('height', 'auto', 'important');
+                previewContainer.style.setProperty('min-height', `${finalHeight}px`, 'important');
+                previewContainer.style.setProperty('flex', '1', 'important');
+                previewContainer.style.setProperty('margin-top', '60px', 'important');
+                previewContainer.style.setProperty('padding', '20px', 'important');
+                previewContainer.style.setProperty('overflow-y', 'auto', 'important');
+                previewContainer.style.setProperty('scrollbar-width', 'thin', 'important');
+                
+                console.log("✅ 基于内容高度的预览区布局已调整", {
+                    contentHeight,
+                    finalHeight,
+                    minHeight
+                });
+                
+                // 确保markdown-body的高度设置正确
+                if (markdownBody) {
+                    try {
+                        // 设置markdown-body的高度为自适应
+                        markdownBody.style.setProperty('height', 'auto', 'important');
+                        markdownBody.style.setProperty('min-height', '100%', 'important');
+                        console.log("✅ markdown-body自适应高度已调整");
+                    } catch (error) {
+                        console.warn("⚠️ 设置markdown-body高度失败:", error);
+                    }
+                } else {
+                    console.warn("⚠️ markdown-body元素未找到");
+                }
+                
+                // 通知父页面调整iframe高度
+                notifyParentHeightChange();
+                
+                // 强制刷新布局
+                try {
+                    previewContainer.style.display = 'none';
+                    previewContainer.offsetHeight; // 触发重排
+                    previewContainer.style.display = 'block';
+                    console.log("✅ 自适应高度预览区布局已强制刷新");
+                } catch (error) {
+                    console.warn("⚠️ 布局刷新失败:", error);
+                }
+                
+                return true;
+                
+            } catch (error) {
+                console.error("❌ 自适应高度调整过程中发生错误:", error);
+                return false;
+            }
+        }
+
+        // 设置DOM变化监控
+        function setupDOMMonitoring() {
+            console.log("🔍 设置DOM变化监控...");
+            
+            try {
+                // 创建MutationObserver监控DOM变化
+                const observer = new MutationObserver((mutations) => {
+                    let shouldAdjustHeight = false;
+                    let shouldInjectStyles = false;
+                    
+                    mutations.forEach((mutation) => {
+                        // 监控子节点变化（内容更新）
+                        if (mutation.type === 'childList') {
+                            const target = mutation.target;
+                            if (target.classList && target.classList.contains('markdown-body')) {
+                                console.log("📝 检测到markdown-body内容变化");
+                                shouldAdjustHeight = true;
+                            }
+                            if (target.classList && target.classList.contains('editormd-preview-container')) {
+                                console.log("📝 检测到预览区容器变化");
+                                shouldAdjustHeight = true;
+                                shouldInjectStyles = true;
+                            }
+                        }
+                        
+                        // 监控属性变化（样式变化）
+                        if (mutation.type === 'attributes' && mutation.attributeName === 'style') {
+                            const target = mutation.target;
+                            if (target.classList && target.classList.contains('editormd-preview-container')) {
+                                console.log("🎨 检测到预览区样式变化");
+                                shouldInjectStyles = true;
+                            }
+                        }
+                    });
+                    
+                    // 执行相应的调整
+                    if (shouldInjectStyles) {
+                        setTimeout(() => {
+                            injectEnhancedStyles();
+                        }, 50);
+                    }
+                    
+                    if (shouldAdjustHeight) {
+                        setTimeout(() => {
+                            adjustPreviewHeight();
+                        }, 100);
+                    }
+                });
+                
+                // 开始监控
+                observer.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['style', 'class']
+                });
+                
+                console.log("✅ DOM变化监控已设置");
+                return observer;
+                
+            } catch (error) {
+                console.error("❌ 设置DOM监控失败:", error);
+                return null;
+            }
+        }
+
+        // 设置高度监控
+        function setupHeightMonitoring() {
+            console.log("🔧 设置高度监控...");
+            
+            try {
+                // 注入增强样式
+                injectEnhancedStyles();
+                
+                // 设置DOM监控
+                setupDOMMonitoring();
+                
+                // 创建防抖的高度调整函数
+                let resizeTimeout;
+                const debouncedAdjustHeight = () => {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(() => {
+                        try {
+                            console.log("📏 窗口大小变化，重新调整高度");
+                            adjustPreviewHeight();
+                        } catch (error) {
+                            console.error("❌ 防抖高度调整失败:", error);
+                        }
+                    }, 300);
+                };
+                
+                // 监听窗口大小变化
+                window.addEventListener('resize', debouncedAdjustHeight);
+                
+                // 监听页面可见性变化（处理页面跳转）
+                document.addEventListener('visibilitychange', () => {
+                    try {
+                        if (!document.hidden) {
+                            console.log("📏 页面重新可见，调整高度");
+                            setTimeout(() => {
+                                adjustPreviewHeight();
+                            }, 100);
+                        }
+                    } catch (error) {
+                        console.error("❌ 可见性变化处理失败:", error);
+                    }
+                });
+                
+                // 监听页面加载完成
+                window.addEventListener('load', () => {
+                    try {
+                        console.log("📏 页面加载完成，调整高度");
+                        setTimeout(() => {
+                            adjustPreviewHeight();
+                        }, 200);
+                    } catch (error) {
+                        console.error("❌ 页面加载完成处理失败:", error);
+                    }
+                });
+                
+                console.log("✅ 高度监控已设置");
+                
+            } catch (error) {
+                console.error("❌ 设置高度监控失败:", error);
+                
+                // 使用简化的监控方案
+                try {
+                    const simpleResizeHandler = () => {
+                        setTimeout(() => {
+                            adjustPreviewHeight();
+                        }, 300);
+                    };
+                    
+                    window.addEventListener('resize', simpleResizeHandler);
+                    console.log("✅ 简化高度监控已设置");
+                    
+                } catch (fallbackError) {
+                    console.error("❌ 简化监控方案也失败了:", fallbackError);
+                }
+            }
+        }
+
+        // 处理页面跳转
+        function handlePageTransition() {
+            console.log("🔄 处理页面跳转...");
+            
+            // 延迟调整高度，确保布局稳定
+            setTimeout(() => {
+                adjustPreviewHeight();
+            }, 150);
+            
+            // 再次延迟调整，确保完全稳定
+            setTimeout(() => {
+                adjustPreviewHeight();
+            }, 500);
+            
+            console.log("✅ 页面跳转处理完成");
+        }
+
+        // 强制调整预览区高度的函数（保持向后兼容）
+        function forceAdjustPreviewHeight(customHeight = null) {
+            console.log("🔧 强制调整预览区高度...");
+            
+            // 使用新的动态调整函数
+            return adjustPreviewHeight(customHeight);
+        }
+        
+        // 检测布局问题并切换到备用方案
+        function checkLayoutAndSwitchToFallback() {
+            console.log("🔍 检测布局问题...");
+            
+            try {
+                const previewContainer = document.querySelector('.editormd .editormd-preview-container');
+                if (!previewContainer) {
+                    console.warn("⚠️ 预览区容器未找到");
+                    return false;
+                }
+                
+                // 检查预览区是否占满可用空间
+                const containerHeight = previewContainer.offsetHeight;
+                const expectedHeight = window.innerHeight - 60; // 减去页头高度
+                const heightDifference = Math.abs(containerHeight - expectedHeight);
+                
+                console.log("📏 布局检测结果:", {
+                    containerHeight,
+                    expectedHeight,
+                    heightDifference,
+                    threshold: 10
+                });
+                
+                // 如果高度差异超过10px，切换到Flexbox布局
+                if (heightDifference > 10) {
+                    console.log("🔄 检测到布局问题，切换到Flexbox备用方案");
+                    switchToFlexboxLayout();
+                    return true;
+                }
+                
+                console.log("✅ 布局正常，无需切换");
+                return false;
+                
+            } catch (error) {
+                console.error("❌ 布局检测失败:", error);
+                return false;
+            }
+        }
+        
+        // 切换到Flexbox布局
+        function switchToFlexboxLayout() {
+            console.log("🔄 切换到Flexbox布局...");
+            
+            try {
+                const editormd = document.querySelector('.editormd');
+                if (editormd) {
+                    editormd.classList.add('flexbox-layout');
+                    console.log("✅ 已切换到Flexbox布局");
+                    
+                    // 通知父页面布局已切换
+                    notifyParent({
+                        type: 'layout-switched',
+                        data: { 
+                            layout: 'flexbox',
+                            timestamp: Date.now(),
+                            message: '已切换到Flexbox备用布局方案'
+                        }
+                    });
+                    
+                    return true;
+                } else {
+                    console.error("❌ 编辑器容器未找到");
+                    return false;
+                }
+            } catch (error) {
+                console.error("❌ 切换到Flexbox布局失败:", error);
+                return false;
+            }
+        }
+        
+        // 处理未捕获的异常
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error("未处理的 Promise 拒绝:", event.reason);
+            showError("系统错误: " + event.reason);
+        });
+    </script>
+</body>
+</html>

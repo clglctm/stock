@@ -1,0 +1,190 @@
+/* 股票基本信息卡片样式 */
+.stock-basic-info-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.stock-basic-info-card .feature-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.stock-basic-info-card .feature-content p {
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin: 0;
+}
+
+/* 统计信息网格 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.stat-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: var(--spacing-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 2px;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.stat-value-small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* 进度显示 */
+.progress-section {
+  margin-top: var(--spacing-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: var(--spacing-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.progress-label {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.progress-percentage {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  margin-bottom: var(--spacing-xs);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.progress-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: var(--color-text-secondary);
+}
+
+/* 结果反馈 */
+.result-feedback {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.result-feedback.success {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.result-feedback.error {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.result-content {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.result-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.result-icon.success {
+  color: #22c55e;
+}
+
+.result-icon.error {
+  color: #ef4444;
+}
+
+.result-message {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.result-feedback.success .result-message {
+  color: #22c55e;
+}
+
+.result-feedback.error .result-message {
+  color: #ef4444;
+}
+
+/* 按钮样式 */
+.feature-footer {
+  margin-top: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+.update-button {
+  width: 100%;
+  font-size: 0.8rem;
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.button-icon {
+  width: 12px;
+  height: 12px;
+  margin-right: var(--spacing-xs);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-xs);
+  }
+  
+  .progress-stats {
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .progress-stats span {
+    text-align: center;
+  }
+}

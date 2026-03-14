@@ -1,0 +1,602 @@
+/**
+ * 批量更新进度对话框样式
+ * ========================
+ * 
+ * 样式设计：
+ * - 现代化的对话框布局
+ * - 渐变色进度条
+ * - 响应式设计
+ * - 平滑动画过渡
+ */
+
+/* 遮罩层 */
+.batch-update-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* 对话框容器 */
+.batch-update-modal {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  padding: 24px;
+  min-width: 500px;
+  max-width: 600px;
+  animation: slideUp 0.3s ease-out;
+}
+
+/* 标题区域 */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 12px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.stage-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 进度条区域 */
+.progress-section {
+  margin-bottom: 20px;
+}
+
+.progress-bar-container {
+  width: 100%;
+  height: 24px;
+  background-color: #f5f5f5;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1890ff, #52c41a);
+  transition: width 0.5s ease, background-color 0.3s ease;
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 1.5s infinite;
+}
+
+.progress-text {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1890ff;
+}
+
+/* 股票信息 */
+.stock-info {
+  background-color: #f8f9fa;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stock-info-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.stock-info-value {
+  font-size: 15px;
+  color: #333;
+  font-weight: 600;
+}
+
+/* 状态消息 */
+.status-message {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 16px;
+  min-height: 20px;
+  text-align: center;
+}
+
+/* 统计信息网格 - 第一排2个，第二排3个 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto auto;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* 第一个元素占第一排第一列 */
+.stats-grid > .stat-item:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* 第二个元素占第一排第二列 */
+.stats-grid > .stat-item:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* 第三、四、五个元素占第二排（跨3列） */
+.stats-grid > .stat-item:nth-child(3) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.stats-grid > .stat-item:nth-child(4) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.stats-grid > .stat-item:nth-child(5) {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.stat-item {
+  background-color: #ffffff;
+  padding: 16px;
+  border-radius: 8px;
+  text-align: left;
+  border: 1px solid #e8e8e8;
+  border-left: 4px solid transparent;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* 旧样式类已移除，使用新的类型特定样式类替代 */
+
+/* 类型特定的统计样式 */
+.stat-total {
+  border-left-color: #1890ff;
+}
+
+.stat-total .stat-value {
+  color: #1890ff;
+}
+
+.stat-total:hover {
+  border-left-color: #40a9ff;
+}
+
+.stat-processed {
+  border-left-color: #13c2c2;
+}
+
+.stat-processed .stat-value {
+  color: #13c2c2;
+}
+
+.stat-processed:hover {
+  border-left-color: #36cfc9;
+}
+
+.stat-total-data {
+  border-left-color: #722ed1;
+}
+
+.stat-total-data .stat-value {
+  color: #722ed1;
+}
+
+.stat-total-data:hover {
+  border-left-color: #9254de;
+}
+
+.stat-new-data {
+  border-left-color: #52c41a;
+}
+
+.stat-new-data .stat-value {
+  color: #52c41a;
+}
+
+.stat-new-data:hover {
+  border-left-color: #73d13d;
+}
+
+.stat-completeness {
+  border-left-color: #fa8c16;
+}
+
+.stat-completeness .stat-value {
+  color: #fa8c16;
+}
+
+.stat-completeness:hover {
+  border-left-color: #ffa940;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #595959;
+  margin-bottom: 8px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* 微批次信息 */
+.micro-batch-info {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 16px 0;
+}
+
+.micro-batch-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 4px;
+}
+
+.micro-batch-details {
+  font-size: 13px;
+  color: #6c757d;
+  font-family: 'Courier New', monospace;
+}
+
+/* 批次信息 */
+.batch-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #e3f2fd;
+  border: 1px solid #bbdefb;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 12px 0;
+}
+
+.batch-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1976d2;
+}
+
+.batch-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1976d2;
+}
+
+/* 网络健康状态 */
+.network-health {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f3e5f5;
+  border: 1px solid #e1bee7;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 12px 0;
+}
+
+.network-health-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #7b1fa2;
+}
+
+.network-health-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #7b1fa2;
+}
+
+/* 多数据源状态 */
+.data-sources-status {
+  background: #f6ffed;
+  border: 1px solid #b7eb8f;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.data-sources-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #389e0d;
+  margin-bottom: 12px;
+}
+
+.data-sources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.data-source-item {
+  background: white;
+  border: 1px solid #b7eb8f;
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.data-source-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #389e0d;
+  margin-bottom: 4px;
+}
+
+.data-source-status {
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.data-source-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: #666;
+}
+
+/* 整体健康状态 */
+.overall-health {
+  background: #e6f7ff;
+  border: 1px solid #91d5ff;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 16px 0;
+}
+
+.health-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1890ff;
+  margin-bottom: 8px;
+}
+
+.health-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.health-status {
+  font-weight: 600;
+}
+
+.health-score {
+  color: #666;
+}
+
+.active-alerts {
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+/* 渐进式更新信息 */
+.progressive-update-info {
+  background: #f9f0ff;
+  border: 1px solid #d3adf7;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.progressive-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #722ed1;
+  margin-bottom: 12px;
+}
+
+.priority-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.priority-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border: 1px solid #d3adf7;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.priority-name {
+  font-weight: 500;
+  color: #722ed1;
+}
+
+.priority-stats {
+  color: #666;
+}
+
+/* 错误分类统计 */
+.error-distribution {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.error-distribution-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d4380d;
+  margin-bottom: 12px;
+}
+
+.error-distribution-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.error-distribution-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1px solid #ffccc7;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.error-type {
+  color: #d4380d;
+  font-weight: 500;
+}
+
+.error-count {
+  color: #ff4d4f;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* 底部按钮 */
+.modal-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.cancel-button {
+  padding: 8px 24px;
+  background-color: #f5f5f5;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.cancel-button:hover {
+  background-color: #e0e0e0;
+  border-color: #bfbfbf;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .batch-update-modal {
+    min-width: 90%;
+    margin: 0 20px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stats-grid > .stat-item:nth-child(n) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .stat-label {
+    font-size: 12px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+  }
+}
+

@@ -1,0 +1,174 @@
+/**
+ * 图表图例样式 - 极简版
+ * ====================
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.2
+ * 创建时间: 2025-01-14
+ */
+
+.chart-legend {
+  width: 100%;
+  background: rgba(10, 22, 40, 0.8);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-top: 12px;
+  margin-left: 0;
+  margin-right: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+  height: auto;
+  /* 确保与图形区域左对齐，不重叠 */
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+}
+
+/* 图例内容 */
+.legend-content {
+  width: 100%;
+}
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 图例项 */
+.legend-item {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.legend-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 200, 83, 0.3);
+}
+
+.legend-item.disabled {
+  opacity: 0.4;
+}
+
+.legend-item-content {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 图例图标 */
+.legend-icon {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.line-icon {
+  height: 2px;
+  border-radius: 1px;
+}
+
+.histogram-icon {
+  width: 4px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.candlestick-icon {
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+}
+
+.area-icon {
+  border-radius: 2px;
+}
+
+.default-icon {
+  border-radius: 50%;
+}
+
+/* 图例文本 */
+.legend-item-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+/* 图例状态 */
+.legend-item-status {
+  font-size: 9px;
+  color: #4CAF50;
+  font-weight: 600;
+  margin-left: 3px;
+}
+
+.legend-item.disabled .legend-item-status {
+  color: #F44336;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .chart-legend {
+    padding: 6px 8px;
+    margin-top: 6px;
+  }
+  
+  .legend-grid {
+    gap: 4px;
+  }
+  
+  .legend-item {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+  
+  .legend-item-content {
+    gap: 3px;
+  }
+  
+  .legend-icon {
+    width: 8px;
+    height: 8px;
+  }
+  
+  .legend-item-name {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-legend {
+    padding: 4px 6px;
+    margin-top: 4px;
+  }
+  
+  .legend-item {
+    padding: 1px 3px;
+    font-size: 9px;
+  }
+  
+  .legend-icon {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .legend-item-name {
+    font-size: 9px;
+  }
+  
+  .legend-item-status {
+    font-size: 8px;
+  }
+}

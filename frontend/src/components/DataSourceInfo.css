@@ -1,0 +1,369 @@
+/**
+ * 数据源信息组件样式
+ * ====================
+ * 
+ * 提供数据源状态、指标、时间范围等信息的展示样式
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+.data-source-info {
+  width: 100%;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 头部区域 */
+.data-source-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.status-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-icon {
+  font-size: 16px;
+  animation: pulse 2s infinite;
+}
+
+.status-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.data-source-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2c3e50;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.refresh-button,
+.expand-button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.refresh-button:hover,
+.expand-button:hover {
+  background: rgba(102, 126, 234, 0.2);
+  transform: scale(1.05);
+}
+
+.refresh-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 错误信息 */
+.error-message {
+  padding: 12px 20px;
+  background: rgba(255, 107, 107, 0.1);
+  border-bottom: 1px solid rgba(255, 107, 107, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d32f2f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.error-icon {
+  font-size: 16px;
+}
+
+.error-text {
+  flex: 1;
+}
+
+/* 响应时间 */
+.response-time {
+  padding: 8px 20px;
+  background: rgba(76, 175, 80, 0.1);
+  color: #388e3c;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* 详细信息 */
+.data-source-details {
+  padding: 20px;
+  background: white;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 指标部分 */
+.metrics-section {
+  margin-bottom: 24px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.metric-item {
+  padding: 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 8px;
+  text-align: center;
+  border-left: 4px solid #667eea;
+}
+
+.metric-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  font-family: 'Courier New', monospace;
+}
+
+.metric-value.quality {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* 时间范围部分 */
+.time-range-section {
+  margin-bottom: 24px;
+}
+
+.time-range-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.time-range-item {
+  padding: 16px;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  border-radius: 8px;
+  border-left: 4px solid #2196f3;
+}
+
+.time-range-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.time-range-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  font-family: 'Courier New', monospace;
+}
+
+/* 最后更新时间 */
+.last-updated {
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  text-align: center;
+  border: 1px solid #e0e0e0;
+}
+
+.last-updated-label {
+  font-size: 12px;
+  color: #666;
+  margin-right: 8px;
+}
+
+.last-updated-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  font-family: 'Courier New', monospace;
+}
+
+/* 动画效果 */
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refresh-button:disabled {
+  animation: spin 1s linear infinite;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .data-source-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .action-buttons {
+    align-self: flex-end;
+  }
+  
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .time-range-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .data-source-header {
+    padding: 12px 16px;
+  }
+  
+  .data-source-details {
+    padding: 16px;
+  }
+  
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .metric-item,
+  .time-range-item {
+    padding: 12px;
+  }
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .data-source-info {
+    background: #1a1a1a;
+    border-color: #333;
+  }
+  
+  .data-source-header {
+    background: linear-gradient(135deg, #2a2a2a 0%, #333 100%);
+    border-bottom-color: #333;
+  }
+  
+  .status-text,
+  .data-source-name {
+    color: #e0e0e0;
+  }
+  
+  .data-source-details {
+    background: #1a1a1a;
+  }
+  
+  .section-title {
+    color: #e0e0e0;
+  }
+  
+  .metric-item {
+    background: linear-gradient(135deg, #2a2a2a 0%, #333 100%);
+    border-left-color: #667eea;
+  }
+  
+  .metric-label {
+    color: #999;
+  }
+  
+  .metric-value {
+    color: #e0e0e0;
+  }
+  
+  .time-range-item {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2a4a6b 100%);
+    border-left-color: #2196f3;
+  }
+  
+  .time-range-label {
+    color: #999;
+  }
+  
+  .time-range-value {
+    color: #e0e0e0;
+  }
+  
+  .last-updated {
+    background: #2a2a2a;
+    border-color: #333;
+  }
+  
+  .last-updated-label {
+    color: #999;
+  }
+  
+  .last-updated-value {
+    color: #e0e0e0;
+  }
+}

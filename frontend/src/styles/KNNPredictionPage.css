@@ -1,0 +1,396 @@
+/**
+ * KNN预测页面样式 - 精简版
+ * ========================
+ * 
+ * 修复说明：
+ * - 移除额外padding，与主布局系统协调
+ * - 添加主内容区域样式覆盖，确保布局一致性
+ * - 优化页面头部对齐和间距
+ * - 添加响应式设计优化
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v2.1 (布局修复版)
+ * 创建时间: 2025-01-14
+ * 修复时间: 2025-01-14
+ */
+.knn-prediction-page {
+  width: 100%; /* 恢复100%宽度 */
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a1628 0%, #1a2332 100%);
+  color: #ffffff;
+  margin: 0; /* 移除所有外边距 */
+  padding: 0; /* 移除所有内边距 */
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 24px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.header-title-row {
+  display: flex;
+  align-items: center;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+}
+
+.header-input-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-input-group label {
+  font-size: 12px;
+  color: #b0bec5;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.header-input-group input {
+  width: 150px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  height: 36px;
+}
+
+.header-input-group.k-value {
+  align-items: center;
+}
+
+.header-input-group.k-value input {
+  width: 100px;
+}
+
+.header-input-group.stock-filter {
+  flex: 1;
+  max-width: 300px;
+  position: relative;
+}
+
+.stock-filter-input {
+  width: 100%;
+  padding: 8px 32px 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  height: 36px;
+}
+
+.stock-filter-input::placeholder {
+  color: #b0bec5;
+}
+
+.stock-filter-input:focus {
+  outline: none;
+  border-color: #64b5f6;
+  box-shadow: 0 0 0 2px rgba(100, 181, 246, 0.1);
+}
+
+.clear-filter-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #b0bec5;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.clear-filter-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.header-export-btn {
+  background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+  height: 36px;
+  white-space: nowrap;
+}
+
+.header-export-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(100, 181, 246, 0.4);
+}
+
+.header-export-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.header-predict-btn {
+  background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+  color: white;
+  padding: 8px 16px; /* 修改：减少左右内边距 */
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+  height: 36px;
+  white-space: nowrap;
+}
+
+.header-predict-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+}
+
+.header-predict-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 错误提示横幅 */
+.error-banner {
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  color: #f44336;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.error-icon {
+  font-size: 20px;
+}
+
+/* 标签页导航 */
+.tab-navigation {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.tab-button {
+  padding: 12px 16px; /* 修改：减少左右内边距 */
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #b0bec5;
+  font-size: 1.05em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.tab-button:hover {
+  color: #4fc3f7;
+}
+
+.tab-button.active {
+  color: #4fc3f7;
+  border-bottom-color: #4fc3f7;
+  font-weight: 600;
+}
+
+/* 标签页内容 */
+.tab-content {
+  animation: fadeIn 0.3s ease-in;
+  height: auto; /* 自适应内容高度 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 标签页内容滚动区域 */
+.tab-content-scrollable {
+  height: auto; /* 自适应内容高度 */
+  overflow-x: hidden;
+  padding-right: 8px; /* 为滚动条留出空间 */
+  /* 保留滚动条样式定义以备将来使用 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2);
+}
+
+/* Webkit滚动条样式 - 标签页内容区域 */
+.tab-content-scrollable::-webkit-scrollbar {
+  width: 8px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.tab-content-scrollable::-webkit-scrollbar-track {
+  background: rgba(79, 195, 247, 0.2);
+  border-radius: 4px;
+}
+
+.tab-content-scrollable::-webkit-scrollbar-thumb {
+  background: rgba(79, 195, 247, 0.8);
+  border-radius: 4px;
+  border: 1px solid rgba(79, 195, 247, 0.5);
+  transition: background 0.3s ease;
+}
+
+.tab-content-scrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 195, 247, 1);
+  border-color: rgba(79, 195, 247, 0.8);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 批量预测头部 */
+.batch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+}
+
+/* 增强预测输入区 */
+.enhanced-input-section {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+}
+
+.stock-code-input,
+.stock-name-input {
+  flex: 1;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(79, 195, 247, 0.3);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1em;
+}
+
+.stock-code-input::placeholder,
+.stock-name-input::placeholder {
+  color: #b0bec5;
+}
+
+.stock-code-input:focus,
+.stock-name-input:focus {
+  outline: none;
+  border-color: #4fc3f7;
+  box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.1);
+}
+
+/* 旧样式已移除 - 不再使用单股票预测UI */
+
+/* ===== 响应式设计优化 ===== */
+/* 平板优化 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .knn-prediction-page .page-header {
+    padding: 20px 24px; /* 平板端优化内边距 */
+    margin-bottom: 20px;
+  }
+
+  .knn-prediction-page .page-title {
+    font-size: 24px; /* 平板端优化标题大小 */
+  }
+}
+
+/* 桌面端优化 */
+@media (min-width: 1025px) {
+  .knn-prediction-page .page-header {
+    padding: 24px 28px; /* 桌面端标准内边距 */
+    margin-bottom: 24px;
+  }
+
+  .knn-prediction-page .page-title {
+    font-size: 28px; /* 桌面端标准标题大小 */
+  }
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+  .knn-prediction-page .page-header {
+    padding: 16px 20px; /* 移动端优化内边距 */
+    margin-bottom: 16px;
+    flex-direction: column; /* 移动端垂直布局 */
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .knn-prediction-page .page-title {
+    font-size: 20px; /* 移动端优化标题大小 */
+  }
+  
+  .knn-prediction-page .header-right {
+    width: 100%; /* 移动端全宽 */
+    justify-content: space-between;
+  }
+  
+  /* 移动端标签页内容高度调整 */
+  .tab-content {
+    height: auto; /* 移动端也使用自适应高度 */
+  }
+  
+  /* 移动端滚动条优化 */
+  .tab-content-scrollable::-webkit-scrollbar {
+    width: 6px; /* 移动端更细的滚动条 */
+  }
+}
+
+/* ===== 分层滚动设计完成 ===== */
+/* 滚动条样式已移至各层级的容器中，避免重复定义 */
+

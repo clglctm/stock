@@ -1,0 +1,54 @@
+/**
+ * MACD图样式 - 独立的MACD指标图表样式
+ * =================================
+ * 
+ * 样式特性：
+ * - MACD图专用样式
+ * - 响应式设计
+ * - 深色主题
+ * - 优雅的交互效果
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-25
+ */
+
+.macd-chart {
+  width: 100%;
+  height: 100%;
+  background: #1a1a2e;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.macd-chart canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+/* 悬停效果 */
+.macd-chart:hover canvas {
+  cursor: crosshair;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .macd-chart {
+    border-radius: 4px;
+  }
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .macd-chart {
+    border: 2px solid #fff;
+  }
+}
+
+/* 深色模式优化 */
+@media (prefers-color-scheme: dark) {
+  .macd-chart {
+    background: #0a0a1a;
+  }
+}

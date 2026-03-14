@@ -1,0 +1,494 @@
+/* 市场情绪评分组件样式 */
+
+.market-sentiment-score {
+  padding: 24px;
+  background: rgba(10, 22, 40, 0.6);
+  border-radius: 16px;
+  min-height: 100%;
+}
+
+/* 标题区域 */
+.sentiment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sentiment-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #F0F9FF;
+  margin: 0;
+}
+
+.trade-date {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.refresh-button {
+  padding: 8px 16px;
+  background: rgba(24, 144, 255, 0.2);
+  border: 1px solid rgba(24, 144, 255, 0.3);
+  border-radius: 8px;
+  color: #1890FF;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: rgba(24, 144, 255, 0.3);
+  border-color: rgba(24, 144, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 区域标题 */
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #F0F9FF;
+  margin: 0 0 20px 0;
+}
+
+/* 综合市场情绪评分卡片 - 突出显示 */
+.overall-sentiment-card {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.15) 0%, rgba(24, 144, 255, 0.05) 100%);
+  border: 2px solid rgba(24, 144, 255, 0.3);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 32px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(24, 144, 255, 0.2);
+}
+
+.overall-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.overall-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #F0F9FF;
+  margin: 0;
+}
+
+.overall-cycle-badge {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.overall-score-container {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.overall-score-value {
+  font-size: 64px;
+  font-weight: 700;
+  color: #1890FF;
+  line-height: 1;
+  text-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+}
+
+.overall-score-label {
+  font-size: 24px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.overall-details {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.overall-detail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.overall-detail-item .detail-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.overall-detail-item .detail-value {
+  font-size: 20px;
+  font-weight: 600;
+  color: #F0F9FF;
+}
+
+.overall-description {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: left;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 16px;
+  border-radius: 8px;
+  border-left: 4px solid rgba(24, 144, 255, 0.5);
+}
+
+/* 情绪得分卡片区域 */
+.sentiment-scores-section {
+  margin-bottom: 32px;
+}
+
+.score-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.score-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.score-card:hover {
+  border-color: rgba(24, 144, 255, 0.5);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(24, 144, 255, 0.2);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.scheme-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #F0F9FF;
+}
+
+.cycle-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+}
+
+.score-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1890FF;
+  margin-bottom: 12px;
+}
+
+.score-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.detail-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #F0F9FF;
+}
+
+/* 核心指标卡片区域 */
+.indicators-section {
+  margin-bottom: 32px;
+}
+
+.indicator-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.indicator-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.indicator-card:hover {
+  border-color: rgba(24, 144, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.indicator-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 8px;
+}
+
+.indicator-value {
+  font-size: 20px;
+  font-weight: 600;
+  color: #F0F9FF;
+}
+
+/* 背离预警卡片 */
+.divergence-warning {
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.divergence-high {
+  background: linear-gradient(135deg, rgba(255, 77, 79, 0.2) 0%, rgba(255, 77, 79, 0.1) 100%);
+  border: 2px solid rgba(255, 77, 79, 0.5);
+}
+
+.divergence-medium {
+  background: linear-gradient(135deg, rgba(255, 193, 7, 0.2) 0%, rgba(255, 193, 7, 0.1) 100%);
+  border: 2px solid rgba(255, 193, 7, 0.5);
+}
+
+.divergence-low {
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.15) 0%, rgba(255, 152, 0, 0.05) 100%);
+  border: 2px solid rgba(255, 152, 0, 0.4);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 8px 32px rgba(255, 77, 79, 0.4);
+  }
+}
+
+.warning-icon {
+  font-size: 40px;
+  flex-shrink: 0;
+  animation: shake 0.5s ease-in-out infinite;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+.warning-content {
+  flex: 1;
+}
+
+.warning-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.divergence-high .warning-title {
+  color: #FF4D4F;
+}
+
+.divergence-medium .warning-title {
+  color: #FFC107;
+}
+
+.divergence-low .warning-title {
+  color: #FF9800;
+}
+
+.warning-message {
+  font-size: 15px;
+  color: #F0F9FF;
+  margin-bottom: 12px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.warning-details {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  display: inline-block;
+}
+
+/* 加载状态 */
+.loading-overlay {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(24, 144, 255, 0.2);
+  border-top-color: #1890FF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+}
+
+/* 错误状态 */
+.error-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.error-icon {
+  font-size: 48px;
+}
+
+.error-text {
+  color: #FF4D4F;
+  font-size: 16px;
+}
+
+.retry-button {
+  padding: 8px 16px;
+  background: rgba(24, 144, 255, 0.2);
+  border: 1px solid rgba(24, 144, 255, 0.3);
+  border-radius: 8px;
+  color: #1890FF;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.retry-button:hover {
+  background: rgba(24, 144, 255, 0.3);
+  border-color: rgba(24, 144, 255, 0.5);
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.empty-content {
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #F0F9FF;
+  margin: 0 0 8px 0;
+}
+
+.empty-description {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .market-sentiment-score {
+    padding: 16px;
+  }
+
+  .score-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .indicator-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sentiment-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+

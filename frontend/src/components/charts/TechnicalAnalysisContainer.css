@@ -1,0 +1,394 @@
+/**
+ * 技术分析容器样式 - 五个独立图表竖向排列
+ * =====================================
+ * 
+ * 样式特性：
+ * - CSS Grid布局实现五个图表竖向排列
+ * - 响应式设计，适配不同屏幕尺寸
+ * - 统一的颜色主题和样式
+ * - 优雅的加载和错误状态处理
+ * - 键盘操作视觉反馈
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-25
+ */
+
+.technical-analysis-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 图表标题和控制栏 */
+.chart-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: #2a2a2a;
+  border-bottom: 1px solid #333;
+  min-height: 60px;
+  gap: 16px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 10;
+  overflow: visible;
+}
+
+.chart-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chart-title h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 0 0 auto;
+}
+
+.refresh-button {
+  background: #4a90e2;
+  border: none;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.refresh-button:hover {
+  background: #357abd;
+}
+
+.time-range-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.time-range-info span {
+  color: #888;
+  font-size: 12px;
+}
+
+/* 股票搜索框包装器 */
+.stock-search-wrapper {
+  flex: 1 1 auto;
+  min-width: 250px;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  margin: 0 16px;
+  z-index: 1001;
+}
+
+/* 五个图表网格布局 - 动态高度自适应 */
+.charts-grid {
+  display: grid;
+  grid-template-rows: var(--kline-height, auto) var(--macd-height, auto) var(--rsi-height, auto) var(--kdj-height, auto) var(--boll-height, auto);
+  gap: 8px;
+  flex: 1;
+  padding: 8px;
+  overflow: hidden;
+  transition: grid-template-rows var(--animation-duration, 300ms) ease-out;
+}
+
+.chart-item {
+  background: #222;
+  border-radius: 6px;
+  border: 1px solid #333;
+  overflow: hidden;
+  position: relative;
+  min-height: var(--min-chart-height, 300px);
+  height: var(--chart-height, auto);
+  transition: height var(--animation-duration, 300ms) ease-out;
+}
+
+.chart-label {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+/* 各图表特定样式 */
+.kline-chart {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+}
+
+.macd-chart {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+.rsi-chart {
+  background: linear-gradient(135deg, #2e1a1a 0%, #3e1616 100%);
+}
+
+.kdj-chart {
+  background: linear-gradient(135deg, #1a2e1a 0%, #163e16 100%);
+}
+
+.boll-chart {
+  background: linear-gradient(135deg, #2e2e1a 0%, #3e3e16 100%);
+}
+
+/* 加载状态 */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(26, 26, 26, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #333;
+  border-top: 3px solid #4a90e2;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-text {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 错误状态 */
+.error-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(26, 26, 26, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.error-icon {
+  font-size: 48px;
+}
+
+.error-text {
+  color: #ff6b6b;
+  font-size: 16px;
+  font-weight: 500;
+  max-width: 300px;
+}
+
+.retry-button {
+  background: #ff6b6b;
+  border: none;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.retry-button:hover {
+  background: #ff5252;
+}
+
+/* 无数据状态 */
+.no-data-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(26, 26, 26, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.no-data-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.no-data-text {
+  color: #888;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* 键盘操作提示 */
+.keyboard-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff; /* 改为纯白色背景 */
+  color: #000000; /* 改为纯黑色文字 */
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); /* 增强阴影 */
+  border: 2px solid #000000; /* 增强边框 */
+  opacity: 0.95; /* 固定透明度，不使用动画 */
+  font-weight: 500; /* 增加字体粗细 */
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* 键盘模式样式 - 增强视觉反馈 */
+.keyboard-mode .charts-grid {
+  outline: 2px solid #4a90e2;
+  outline-offset: -2px;
+  box-shadow: 0 0 10px rgba(74, 144, 226, 0.3);
+}
+
+.keyboard-mode .chart-item {
+  border-color: #4a90e2;
+  box-shadow: 0 0 5px rgba(74, 144, 226, 0.2);
+}
+
+/* 高度自适应动画 */
+.height-transitioning .charts-grid {
+  transition: grid-template-rows var(--animation-duration, 300ms) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.height-transitioning .chart-item {
+  transition: height var(--animation-duration, 300ms) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* 响应式设计 - 动态高度自适应 */
+@media (max-width: 1200px) {
+  .charts-grid {
+    grid-template-rows: var(--kline-height-tablet, auto) var(--macd-height-tablet, auto) var(--rsi-height-tablet, auto) var(--kdj-height-tablet, auto) var(--boll-height-tablet, auto);
+  }
+  
+  .chart-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .chart-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .chart-item {
+    min-height: var(--min-chart-height-tablet, 250px);
+  }
+}
+
+@media (max-width: 768px) {
+  .charts-grid {
+    grid-template-rows: var(--kline-height-mobile, auto) var(--macd-height-mobile, auto) var(--rsi-height-mobile, auto) var(--kdj-height-mobile, auto) var(--boll-height-mobile, auto);
+    gap: 4px;
+    padding: 4px;
+  }
+  
+  .chart-header {
+    padding: 8px 12px;
+  }
+  
+  .chart-title h3 {
+    font-size: 16px;
+  }
+  
+  .chart-label {
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+  
+  .chart-item {
+    min-height: var(--min-chart-height-mobile, 200px);
+  }
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .technical-analysis-container {
+    border: 2px solid #fff;
+  }
+  
+  .chart-item {
+    border: 2px solid #fff;
+  }
+  
+  .chart-label {
+    background: rgba(255, 255, 255, 0.9);
+    color: #000;
+  }
+}
+
+/* 深色模式优化 */
+@media (prefers-color-scheme: dark) {
+  .technical-analysis-container {
+    background: #0a0a0a;
+  }
+  
+  .chart-header {
+    background: #1a1a1a;
+  }
+  
+  .chart-item {
+    background: #111;
+  }
+}

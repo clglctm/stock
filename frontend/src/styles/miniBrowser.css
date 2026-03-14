@@ -1,0 +1,429 @@
+/**
+ * 微型浏览器样式
+ * ================
+ * 
+ * 定义微型浏览器组件的样式
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+/* 微型浏览器主容器 */
+.mini-browser {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e1e5e9;
+}
+
+/* 浏览器头部 */
+.browser-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 0;
+  border-bottom: 1px solid #e1e5e9;
+}
+
+/* 浏览器标签页 */
+.browser-tabs {
+  display: flex;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px 12px 0;
+}
+
+.browser-tab {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 8px 8px 0 0;
+  padding: 8px 12px;
+  margin-right: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 200px;
+}
+
+.browser-tab.active {
+  background: white;
+  color: #333;
+}
+
+.browser-tab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.tab-icon {
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+.tab-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.tab-title {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-close {
+  margin-left: 8px;
+  font-size: 16px;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.tab-close:hover {
+  opacity: 1;
+}
+
+/* 地址栏 */
+.address-bar {
+  padding: 12px;
+  background: white;
+}
+
+.address-bar-content {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border: 1px solid #e1e5e9;
+  border-radius: 6px;
+  padding: 8px 12px;
+  transition: all 0.2s ease;
+}
+
+.address-bar-content:focus-within {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.security-indicator {
+  margin-right: 8px;
+}
+
+.security-icon {
+  font-size: 14px;
+}
+
+.url-display {
+  flex: 1;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  padding: 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.url-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  color: #333;
+  outline: none;
+  padding: 4px 0;
+}
+
+.address-bar-actions {
+  margin-left: 8px;
+}
+
+.refresh-button {
+  background: none;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.refresh-button:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* 加载进度条 */
+.loading-progress {
+  height: 2px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 1px;
+}
+
+/* 浏览器控制栏 */
+.browser-controls {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e1e5e9;
+  gap: 8px;
+}
+
+.control-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.control-button:hover:not(.disabled) {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.control-button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-icon {
+  font-size: 14px;
+}
+
+.button-icon.spinning {
+  animation: spin 1s linear infinite;
+}
+
+.control-separator {
+  width: 1px;
+  height: 20px;
+  background: #e1e5e9;
+  margin: 0 8px;
+}
+
+.extra-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.status-indicators {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.loading-dots {
+  display: flex;
+  gap: 2px;
+}
+
+.loading-dots span {
+  width: 4px;
+  height: 4px;
+  background: #667eea;
+  border-radius: 50%;
+  animation: loading-dots 1.4s infinite ease-in-out both;
+}
+
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+/* 浏览器内容区域 */
+.browser-content-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.browser-content {
+  width: 100%;
+  height: 100%;
+}
+
+/* 加载状态 */
+.browser-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  z-index: 10;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+.browser-loading p {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+/* 错误状态 */
+.browser-error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.95);
+  z-index: 10;
+  text-align: center;
+  padding: 20px;
+}
+
+.error-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.browser-error h3 {
+  font-size: 18px;
+  color: #e74c3c;
+  margin: 0 0 8px 0;
+}
+
+.browser-error p {
+  font-size: 14px;
+  color: #666;
+  margin: 0 0 16px 0;
+}
+
+.retry-button {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.retry-button:hover {
+  background: #5a6fd8;
+}
+
+/* 占位符 */
+.browser-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #666;
+  text-align: center;
+}
+
+.placeholder-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.browser-placeholder h3 {
+  font-size: 18px;
+  margin: 0 0 8px 0;
+}
+
+.browser-placeholder p {
+  font-size: 14px;
+  margin: 0;
+}
+
+/* 自定义内容 */
+.browser-custom-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+}
+
+/* 动画 */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes loading-dots {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .browser-tab {
+    min-width: 150px;
+  }
+  
+  .tab-title {
+    font-size: 12px;
+  }
+  
+  .control-button {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .button-icon {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .browser-tabs {
+    padding: 6px 8px 0;
+  }
+  
+  .browser-tab {
+    min-width: 120px;
+    padding: 6px 8px;
+  }
+  
+  .address-bar {
+    padding: 8px;
+  }
+  
+  .browser-controls {
+    padding: 6px 8px;
+  }
+}

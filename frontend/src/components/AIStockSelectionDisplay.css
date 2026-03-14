@@ -1,0 +1,501 @@
+/**
+ * AI智能选股推荐展示组件样式
+ * ============================
+ * 
+ * 独立的样式系统，不与技术分析模块冲突
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v2.0
+ * 创建时间: 2025-01-15
+ */
+
+.ai-stock-selection-display {
+  width: 100%;
+  min-height: 400px;
+  height: auto;
+  background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border: 1px solid #475569;
+  position: relative;
+  overflow: visible;
+}
+
+.ai-stock-selection-display.compact-mode {
+  padding: 15px;
+  min-height: 300px;
+}
+
+/* 加载状态 */
+.ai-selection-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.loading-content {
+  text-align: center;
+}
+
+.loading-spinner {
+  margin-bottom: 20px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.spinner {
+  width: 60px;
+  height: 60px;
+  border: 5px solid #e9ecef;
+  border-top: 5px solid #007bff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.loading-text {
+  color: #CBD5E1;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* 进度条样式 */
+.progress-container {
+  width: 100%;
+  max-width: 400px;
+  margin: 20px auto 0;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #334155;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+  animation: progress-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes progress-glow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(0, 123, 255, 0.8);
+  }
+}
+
+.progress-text {
+  color: #CBD5E1;
+  font-size: 14px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* 错误状态 */
+.ai-selection-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.error-content {
+  text-align: center;
+  background: #7F1D1D;
+  border: 1px solid #DC2626;
+  border-radius: 8px;
+  padding: 30px;
+  max-width: 400px;
+}
+
+.error-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.error-message {
+  color: #FCA5A5;
+  font-size: 16px;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.retry-button {
+  background: #e53e3e;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.retry-button:hover:not(:disabled) {
+  background: #c53030;
+  transform: translateY(-1px);
+}
+
+.retry-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 空状态 */
+.ai-selection-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.empty-content {
+  text-align: center;
+  background: #334155;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 40px;
+  max-width: 400px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #F0F9FF;
+  margin-bottom: 10px;
+}
+
+.empty-description {
+  color: #CBD5E1;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.export-button {
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.export-button:hover:not(:disabled) {
+  background: #059669;
+  transform: translateY(-1px);
+}
+
+.export-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.refresh-button {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: #0056b3;
+  transform: translateY(-1px);
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 推荐内容 */
+.ai-selection-content {
+  background: #1E293B;
+  border-radius: 8px;
+  overflow: visible;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  border: 1px solid #475569;
+}
+
+.recommendation-header {
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+  color: #F0F9FF;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid #64748B;
+}
+
+.header-info {
+  flex: 1;
+}
+
+.recommendation-title {
+  margin: 0 0 15px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #F0F9FF;
+}
+
+.recommendation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.meta-item {
+  background: rgba(15, 23, 42, 0.6);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  border: 1px solid #475569;
+  color: #CBD5E1;
+}
+
+.recommendation-body {
+  padding: 25px;
+}
+
+/* Markdown内容样式 */
+.markdown-content {
+  line-height: 1.6;
+  color: #F0F9FF;
+}
+
+.markdown-content h1 {
+  color: #60A5FA;
+  border-bottom: 2px solid #3B82F6;
+  padding-bottom: 10px;
+  margin: 30px 0 20px 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.markdown-content h2 {
+  color: #94A3B8;
+  border-bottom: 1px solid #64748B;
+  padding-bottom: 8px;
+  margin: 25px 0 15px 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.markdown-content h3 {
+  color: #CBD5E1;
+  margin: 20px 0 12px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.markdown-content p {
+  margin: 12px 0;
+  font-size: 15px;
+  color: #F0F9FF;
+}
+
+.markdown-content strong {
+  color: #F87171;
+  font-weight: 700;
+}
+
+.markdown-content em {
+  color: #C084FC;
+  font-style: italic;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  margin: 15px 0;
+  padding-left: 25px;
+}
+
+.markdown-content li {
+  margin: 8px 0;
+  font-size: 15px;
+  color: #F0F9FF;
+}
+
+/* 表格样式 */
+.table-wrapper {
+  overflow-x: auto;
+  margin: 20px 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #0F172A;
+  font-size: 14px;
+}
+
+.table-header {
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+}
+
+.header-cell {
+  color: #F0F9FF;
+  font-weight: 600;
+  padding: 15px 12px;
+  text-align: center;
+  border: none;
+  font-size: 13px;
+}
+
+.table-body {
+  background: #0F172A;
+}
+
+.table-row {
+  transition: background-color 0.2s ease;
+}
+
+.table-row:nth-child(even) {
+  background: #1E293B;
+}
+
+.table-row:hover {
+  background: #334155;
+}
+
+.data-cell {
+  padding: 12px;
+  border: 1px solid #475569;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #F0F9FF;
+}
+
+.data-cell:first-child {
+  font-weight: 600;
+  color: #60A5FA;
+}
+
+/* 最后更新时间 */
+.last-refresh-time {
+  background: #1E293B;
+  border-top: 1px solid #475569;
+  padding: 10px 25px;
+  font-size: 12px;
+  color: #CBD5E1;
+  text-align: right;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .ai-stock-selection-display {
+    padding: 15px;
+    border-radius: 8px;
+  }
+  
+  .recommendation-header {
+    padding: 15px;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .recommendation-title {
+    font-size: 20px;
+  }
+  
+  .recommendation-meta {
+    gap: 10px;
+  }
+  
+  .meta-item {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  
+  .recommendation-body {
+    padding: 20px;
+  }
+  
+  .markdown-content h1 {
+    font-size: 24px;
+  }
+  
+  .markdown-content h2 {
+    font-size: 20px;
+  }
+  
+  .markdown-content h3 {
+    font-size: 16px;
+  }
+  
+  .table-wrapper {
+    font-size: 12px;
+  }
+  
+  .header-cell,
+  .data-cell {
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-stock-selection-display {
+    padding: 10px;
+  }
+  
+  .recommendation-header {
+    padding: 12px;
+  }
+  
+  .recommendation-body {
+    padding: 15px;
+  }
+  
+  .table-wrapper {
+    font-size: 11px;
+  }
+  
+  .header-cell,
+  .data-cell {
+    padding: 6px 4px;
+    font-size: 10px;
+  }
+}

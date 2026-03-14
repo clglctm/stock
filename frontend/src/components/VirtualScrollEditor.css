@@ -1,0 +1,494 @@
+/**
+ * 虚拟滚动编辑器样式
+ * ====================
+ * 
+ * 功能特性：
+ * - 虚拟滚动列表样式
+ * - 流式内容样式
+ * - 工具栏和统计信息样式
+ * - 响应式设计
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+.virtual-scroll-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+}
+
+/* 工具栏样式 */
+.virtual-scroll-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+  min-height: 40px;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-count {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.streaming-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #007bff;
+  font-weight: 500;
+}
+
+.streaming-dot {
+  width: 8px;
+  height: 8px;
+  background: #007bff;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ddd;
+  background: #ffffff;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: all 0.2s ease;
+}
+
+.toolbar-button:hover {
+  background: #f0f0f0;
+  border-color: #007bff;
+  color: #007bff;
+}
+
+.toolbar-button:active {
+  transform: scale(0.95);
+}
+
+/* 虚拟滚动容器 */
+.virtual-scroll-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 虚拟滚动项目样式 */
+.virtual-scroll-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  position: relative;
+}
+
+.virtual-scroll-item:hover {
+  background: #f8f9fa;
+}
+
+.virtual-scroll-item.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-style: italic;
+}
+
+.loading-placeholder {
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+
+/* 项目内容样式 */
+.item-content {
+  margin-bottom: 8px;
+}
+
+.text-content {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.markdown-content {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333;
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  margin: 8px 0 4px 0;
+  font-weight: 600;
+}
+
+.markdown-content h1 {
+  font-size: 18px;
+  color: #333;
+}
+
+.markdown-content h2 {
+  font-size: 16px;
+  color: #555;
+}
+
+.markdown-content h3 {
+  font-size: 14px;
+  color: #666;
+}
+
+.markdown-content strong {
+  font-weight: 600;
+  color: #333;
+}
+
+.markdown-content em {
+  font-style: italic;
+  color: #555;
+}
+
+.markdown-content li {
+  margin: 2px 0;
+  padding-left: 16px;
+  position: relative;
+}
+
+.markdown-content li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #007bff;
+}
+
+.code-content {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #333;
+  overflow-x: auto;
+  margin: 4px 0;
+}
+
+.code-content code {
+  background: none;
+  padding: 0;
+  border: none;
+  font-family: inherit;
+}
+
+/* 项目元信息 */
+.item-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #999;
+  margin-top: 4px;
+}
+
+.timestamp {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+
+.item-type {
+  background: #e9ecef;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.item-type.text {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+
+.item-type.markdown {
+  background: #d4edda;
+  color: #155724;
+}
+
+.item-type.code {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.item-type.image {
+  background: #fff3cd;
+  color: #856404;
+}
+
+/* 性能统计样式 */
+.virtual-scroll-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 16px;
+  background: #f8f9fa;
+  border-top: 1px solid #e0e0e0;
+  font-size: 11px;
+  color: #666;
+  min-height: 32px;
+}
+
+.virtual-scroll-stats span {
+  margin: 0 8px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .virtual-scroll-toolbar {
+    padding: 6px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .toolbar-left {
+    gap: 12px;
+  }
+  
+  .toolbar-right {
+    gap: 6px;
+  }
+  
+  .toolbar-button {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  
+  .virtual-scroll-item {
+    padding: 10px 12px;
+  }
+  
+  .item-content {
+    font-size: 13px;
+  }
+  
+  .virtual-scroll-stats {
+    padding: 4px 12px;
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .virtual-scroll-toolbar {
+    padding: 4px 8px;
+  }
+  
+  .toolbar-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .toolbar-right {
+    gap: 4px;
+  }
+  
+  .virtual-scroll-item {
+    padding: 8px 10px;
+  }
+  
+  .text-content,
+  .markdown-content {
+    font-size: 12px;
+  }
+  
+  .code-content {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}
+
+/* 暗色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .virtual-scroll-editor {
+    background: #1a1a1a;
+    border-color: #333;
+    color: #ffffff;
+  }
+  
+  .virtual-scroll-toolbar {
+    background: #2d2d2d;
+    border-bottom-color: #333;
+  }
+  
+  .toolbar-button {
+    background: #333;
+    border-color: #555;
+    color: #ffffff;
+  }
+  
+  .toolbar-button:hover {
+    background: #444;
+    border-color: #007bff;
+    color: #007bff;
+  }
+  
+  .virtual-scroll-item {
+    border-bottom-color: #333;
+  }
+  
+  .virtual-scroll-item:hover {
+    background: #2d2d2d;
+  }
+  
+  .text-content,
+  .markdown-content {
+    color: #ffffff;
+  }
+  
+  .markdown-content h1,
+  .markdown-content h2,
+  .markdown-content h3 {
+    color: #ffffff;
+  }
+  
+  .markdown-content strong {
+    color: #ffffff;
+  }
+  
+  .markdown-content em {
+    color: #cccccc;
+  }
+  
+  .code-content {
+    background: #2d2d2d;
+    border-color: #444;
+    color: #ffffff;
+  }
+  
+  .item-meta {
+    color: #999;
+  }
+  
+  .item-type {
+    background: #444;
+    color: #cccccc;
+  }
+  
+  .item-type.text {
+    background: #1e3a8a;
+    color: #93c5fd;
+  }
+  
+  .item-type.markdown {
+    background: #166534;
+    color: #86efac;
+  }
+  
+  .item-type.code {
+    background: #991b1b;
+    color: #fca5a5;
+  }
+  
+  .virtual-scroll-stats {
+    background: #2d2d2d;
+    border-top-color: #333;
+    color: #999;
+  }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+  .virtual-scroll-editor {
+    border-width: 2px;
+  }
+  
+  .virtual-scroll-item {
+    border-bottom-width: 2px;
+  }
+  
+  .toolbar-button {
+    border-width: 2px;
+  }
+  
+  .text-content,
+  .markdown-content {
+    font-weight: 500;
+  }
+  
+  .code-content {
+    border-width: 2px;
+  }
+}
+
+/* 减少动画模式支持 */
+@media (prefers-reduced-motion: reduce) {
+  .streaming-dot {
+    animation: none;
+  }
+  
+  .loading-placeholder {
+    animation: none;
+  }
+  
+  .toolbar-button,
+  .virtual-scroll-item {
+    transition: none;
+  }
+}

@@ -1,0 +1,496 @@
+/**
+ * 增强Markdown渲染器样式
+ * ======================
+ * 
+ * 专业的Markdown渲染器样式，提供：
+ * 1. 流畅的动画效果
+ * 2. 清晰的状态指示
+ * 3. 优雅的错误处理
+ * 4. 响应式设计
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v2.0
+ * 创建时间: 2025-01-14
+ */
+
+/* 主容器样式 */
+.enhanced-markdown-renderer {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.enhanced-markdown-renderer:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* 状态指示器样式 */
+.render-status-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.render-status-indicator.streaming {
+  background: rgba(52, 152, 219, 0.1);
+  color: #3498db;
+  border-color: rgba(52, 152, 219, 0.2);
+}
+
+.render-status-indicator.error {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border-color: rgba(231, 76, 60, 0.2);
+}
+
+/* 加载动画 */
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 流式指示器 */
+.streaming-indicator {
+  width: 8px;
+  height: 8px;
+  background: #3498db;
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* 主要内容区域 */
+.markdown-content-container {
+  padding: 24px;
+  min-height: 200px;
+  position: relative;
+}
+
+.markdown-content {
+  line-height: 1.6;
+  color: #2c3e50;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+}
+
+/* Markdown内容样式 */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  margin: 24px 0 16px 0;
+  font-weight: 600;
+  color: #2c3e50;
+  line-height: 1.3;
+}
+
+.markdown-content h1 {
+  font-size: 2rem;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 8px;
+}
+
+.markdown-content h2 {
+  font-size: 1.5rem;
+  border-bottom: 1px solid #ecf0f1;
+  padding-bottom: 6px;
+}
+
+.markdown-content h3 {
+  font-size: 1.25rem;
+  color: #34495e;
+}
+
+.markdown-content h4 {
+  font-size: 1.1rem;
+  color: #34495e;
+}
+
+.markdown-content h5,
+.markdown-content h6 {
+  font-size: 1rem;
+  color: #34495e;
+}
+
+.markdown-content p {
+  margin: 16px 0;
+  color: #2c3e50;
+  line-height: 1.7;
+}
+
+.markdown-content strong {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.markdown-content em {
+  font-style: italic;
+  color: #34495e;
+}
+
+.markdown-content code {
+  background: #f8f9fa;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.9em;
+  color: #e74c3c;
+  border: 1px solid #e9ecef;
+}
+
+.markdown-content pre {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  border: 1px solid #e9ecef;
+  margin: 16px 0;
+}
+
+.markdown-content pre code {
+  background: none;
+  padding: 0;
+  border: none;
+  color: #2c3e50;
+  font-size: 0.9em;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  margin: 16px 0;
+  padding-left: 24px;
+}
+
+.markdown-content li {
+  margin: 8px 0;
+  color: #2c3e50;
+  line-height: 1.6;
+}
+
+.markdown-content blockquote {
+  margin: 16px 0;
+  padding: 16px 20px;
+  background: #f8f9fa;
+  border-left: 4px solid #3498db;
+  border-radius: 0 8px 8px 0;
+  color: #34495e;
+  font-style: italic;
+}
+
+.markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.markdown-content th,
+.markdown-content td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.markdown-content th {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.markdown-content td {
+  color: #34495e;
+}
+
+.markdown-content tr:hover {
+  background: #f8f9fa;
+}
+
+.markdown-content a {
+  color: #3498db;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.markdown-content a:hover {
+  border-bottom-color: #3498db;
+  color: #2980b9;
+}
+
+.markdown-content hr {
+  border: none;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e9ecef, transparent);
+  margin: 24px 0;
+}
+
+/* 性能统计样式 */
+.performance-stats {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 16px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  font-size: 11px;
+  color: #666;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+.stats-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stats-label {
+  color: #95a5a6;
+  font-weight: 500;
+}
+
+.stats-value {
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+/* 验证警告样式 */
+.validation-warnings {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  max-width: 300px;
+  z-index: 10;
+}
+
+.warning-item {
+  padding: 8px 12px;
+  background: rgba(255, 193, 7, 0.1);
+  border: 1px solid rgba(255, 193, 7, 0.2);
+  border-radius: 8px;
+  font-size: 12px;
+  color: #856404;
+  margin-bottom: 4px;
+  backdrop-filter: blur(10px);
+}
+
+/* 错误提示样式 */
+.render-error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(231, 76, 60, 0.2);
+  z-index: 20;
+}
+
+.error-icon {
+  font-size: 2rem;
+  color: #e74c3c;
+}
+
+.error-message {
+  text-align: center;
+  color: #2c3e50;
+}
+
+.error-message h4 {
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+  color: #e74c3c;
+}
+
+.error-message p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #7f8c8d;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .enhanced-markdown-renderer {
+    border-radius: 8px;
+  }
+  
+  .markdown-content-container {
+    padding: 16px;
+  }
+  
+  .render-status-indicator {
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  
+  .performance-stats {
+    bottom: 8px;
+    left: 8px;
+    gap: 12px;
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+  
+  .validation-warnings {
+    bottom: 8px;
+    right: 8px;
+    max-width: 250px;
+  }
+  
+  .markdown-content h1 {
+    font-size: 1.5rem;
+  }
+  
+  .markdown-content h2 {
+    font-size: 1.25rem;
+  }
+  
+  .markdown-content h3 {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .markdown-content-container {
+    padding: 12px;
+  }
+  
+  .performance-stats {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .stats-item {
+    justify-content: center;
+  }
+}
+
+/* 深色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .enhanced-markdown-renderer {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: #ecf0f1;
+  }
+  
+  .markdown-content {
+    color: #ecf0f1;
+  }
+  
+  .markdown-content h1,
+  .markdown-content h2,
+  .markdown-content h3,
+  .markdown-content h4,
+  .markdown-content h5,
+  .markdown-content h6 {
+    color: #ecf0f1;
+  }
+  
+  .markdown-content p {
+    color: #bdc3c7;
+  }
+  
+  .markdown-content code {
+    background: #34495e;
+    color: #e74c3c;
+    border-color: #4a5568;
+  }
+  
+  .markdown-content pre {
+    background: #34495e;
+    border-color: #4a5568;
+  }
+  
+  .markdown-content pre code {
+    color: #ecf0f1;
+  }
+  
+  .markdown-content blockquote {
+    background: #34495e;
+    color: #bdc3c7;
+  }
+  
+  .markdown-content table {
+    background: #34495e;
+  }
+  
+  .markdown-content th {
+    background: #2c3e50;
+    color: #ecf0f1;
+  }
+  
+  .markdown-content td {
+    color: #bdc3c7;
+  }
+  
+  .markdown-content tr:hover {
+    background: #2c3e50;
+  }
+  
+  .render-status-indicator {
+    background: rgba(44, 62, 80, 0.9);
+    color: #bdc3c7;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .performance-stats {
+    background: rgba(44, 62, 80, 0.9);
+    color: #bdc3c7;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .stats-label {
+    color: #95a5a6;
+  }
+  
+  .stats-value {
+    color: #ecf0f1;
+  }
+}

@@ -1,0 +1,269 @@
+/* 数据下载卡片通用样式 */
+.data-download-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.data-download-card .feature-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.data-download-card .feature-content p {
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin: 0;
+}
+
+/* 统计信息网格 */
+.data-download-card .stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.data-download-card .stat-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: var(--spacing-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-download-card .stat-label {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 2px;
+}
+
+.data-download-card .stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.data-download-card .stat-value-small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* 进度显示 */
+.data-download-card .progress-section {
+  margin-top: var(--spacing-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: var(--spacing-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-download-card .progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.data-download-card .progress-label {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.data-download-card .progress-percentage {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.data-download-card .progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  margin-bottom: var(--spacing-xs);
+  overflow: hidden;
+}
+
+.data-download-card .progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.data-download-card .progress-stats {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: var(--color-text-secondary);
+}
+
+/* 结果反馈 */
+.data-download-card .result-feedback {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.data-download-card .result-feedback.success {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.data-download-card .result-feedback.error {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.data-download-card .result-feedback.info {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.data-download-card .result-content {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.data-download-card .result-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.data-download-card .result-icon.success {
+  color: #22c55e;
+}
+
+.data-download-card .result-icon.error {
+  color: #ef4444;
+}
+
+.data-download-card .result-icon.info {
+  color: #3b82f6;
+}
+
+.data-download-card .result-message {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.data-download-card .result-feedback.success .result-message {
+  color: #22c55e;
+}
+
+.data-download-card .result-feedback.error .result-message {
+  color: #ef4444;
+}
+
+.data-download-card .result-feedback.info .result-message {
+  color: #3b82f6;
+}
+
+/* 单选按钮组 */
+.data-download-card .radio-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-download-card .radio-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--color-text);
+  user-select: none;
+  transition: color 0.3s ease;
+}
+
+.data-download-card .radio-option:hover {
+  color: var(--color-primary);
+}
+
+.data-download-card .radio-option input[type="radio"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.data-download-card .radio-option input[type="radio"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.data-download-card .radio-option input[type="radio"]:disabled + label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.data-download-card .radio-option label {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: white;
+  transition: color 0.3s ease;
+}
+
+.data-download-card .radio-option:hover label {
+  color: white;
+}
+
+.data-download-card .radio-option input[type="radio"]:disabled + label {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 按钮样式 */
+.data-download-card .feature-footer {
+  margin-top: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
+.data-download-card .update-button {
+  width: 100%;
+  font-size: 0.8rem;
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.data-download-card .button-icon {
+  width: 12px;
+  height: 12px;
+  margin-right: var(--spacing-xs);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .data-download-card .stats-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-xs);
+  }
+  
+  .data-download-card .progress-stats {
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .data-download-card .progress-stats span {
+    text-align: center;
+  }
+  
+  .data-download-card .radio-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+

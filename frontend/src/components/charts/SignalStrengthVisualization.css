@@ -1,0 +1,751 @@
+/**
+ * 信号强度可视化组件样式
+ * ======================
+ * 
+ * 功能特性：
+ * - 现代化仪表盘设计
+ * - 响应式雷达图
+ * - 动画效果
+ * - 主题适配
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v1.0
+ * 创建时间: 2025-01-14
+ */
+
+.signal-strength-visualization {
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 视图选择器 */
+.view-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #333;
+}
+
+.view-btn {
+  padding: 10px 20px;
+  border: 1px solid #444;
+  background: #2a2a2a;
+  color: #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+}
+
+.view-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.view-btn:hover::before {
+  left: 100%;
+}
+
+.view-btn:hover {
+  background: #3a3a3a;
+  border-color: #555;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.view-btn.active {
+  background: #2196F3;
+  border-color: #2196F3;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(33, 150, 243, 0.4);
+}
+
+/* 仪表盘视图 */
+.gauge-view {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+}
+
+.strength-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 20px;
+  margin-top: 30px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.strength-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid #333;
+  transition: all 0.3s ease;
+}
+
+.strength-metric:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #444;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* 雷达图视图 */
+.radar-view {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+}
+
+.factor-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  justify-content: center;
+  max-width: 600px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  border: 1px solid #333;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.legend-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #444;
+  transform: scale(1.05);
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+.legend-label {
+  font-size: 12px;
+  color: #ccc;
+  font-weight: 500;
+}
+
+.legend-value {
+  font-size: 12px;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 因子详情视图 */
+.factors-view {
+  width: 100%;
+  height: calc(100% - 80px);
+  overflow-y: auto;
+}
+
+.factors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 10px;
+}
+
+.factor-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.factor-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #444;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.factor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.factor-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.factor-weight {
+  font-size: 12px;
+  color: #888;
+  background: #333;
+  padding: 4px 8px;
+  border-radius: 12px;
+}
+
+.factor-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: #333;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.progress-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  min-width: 50px;
+  text-align: right;
+}
+
+.factor-description {
+  font-size: 13px;
+  color: #ccc;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* 详细信息面板 */
+.details-panel {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid #444;
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.panel-section {
+  margin-bottom: 20px;
+}
+
+.panel-section:last-child {
+  margin-bottom: 0;
+}
+
+.panel-section h4 {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-section h4::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  background: #2196F3;
+  border-radius: 2px;
+}
+
+.risk-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.risk-level {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.risk-description {
+  color: #ccc;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.market-context {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border-left: 3px solid #FF9800;
+}
+
+.ai-advice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(33, 150, 243, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(33, 150, 243, 0.2);
+}
+
+.advice-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.ai-advice p {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* 悬停提示 */
+.factor-tooltip {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.95);
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 16px;
+  color: #fff;
+  font-size: 13px;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  max-width: 300px;
+  pointer-events: none;
+}
+
+.factor-tooltip h5 {
+  color: #2196F3;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  text-transform: capitalize;
+}
+
+.factor-tooltip p {
+  color: #ccc;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 12px 0;
+}
+
+.tooltip-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tooltip-metrics span {
+  font-size: 11px;
+  color: #888;
+  font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .signal-strength-visualization {
+    padding: 15px;
+  }
+  
+  .view-selector {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .view-btn {
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+  
+  .strength-info {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+  }
+  
+  .strength-metric {
+    padding: 12px;
+  }
+  
+  .metric-value {
+    font-size: 18px;
+  }
+  
+  .factors-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  
+  .factor-card {
+    padding: 16px;
+  }
+  
+  .details-panel {
+    position: relative;
+    margin-top: 20px;
+  }
+  
+  .factor-legend {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .legend-item {
+    width: 100%;
+    max-width: 200px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .signal-strength-visualization {
+    padding: 10px;
+  }
+  
+  .strength-info {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  
+  .strength-metric {
+    padding: 10px;
+  }
+  
+  .metric-value {
+    font-size: 16px;
+  }
+  
+  .factor-card {
+    padding: 12px;
+  }
+  
+  .details-panel {
+    padding: 15px;
+  }
+  
+  .ai-advice {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gauge-view {
+  animation: fadeIn 0.5s ease;
+}
+
+.radar-view {
+  animation: slideIn 0.5s ease;
+}
+
+.factors-view {
+  animation: scaleIn 0.5s ease;
+}
+
+.factor-card {
+  animation: fadeIn 0.3s ease;
+}
+
+/* 滚动条样式 */
+.factors-view::-webkit-scrollbar {
+  width: 6px;
+}
+
+.factors-view::-webkit-scrollbar-track {
+  background: #333;
+  border-radius: 3px;
+}
+
+.factors-view::-webkit-scrollbar-thumb {
+  background: #666;
+  border-radius: 3px;
+}
+
+.factors-view::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+
+/* 主题适配 */
+@media (prefers-color-scheme: light) {
+  .signal-strength-visualization {
+    background: #ffffff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  
+  .view-selector {
+    border-bottom-color: #e0e0e0;
+  }
+  
+  .view-btn {
+    background: #f5f5f5;
+    border-color: #ddd;
+    color: #666;
+  }
+  
+  .view-btn:hover {
+    background: #e0e0e0;
+    border-color: #ccc;
+    color: #333;
+  }
+  
+  .view-btn.active {
+    background: #2196F3;
+    border-color: #2196F3;
+    color: #fff;
+  }
+  
+  .strength-metric {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: #e0e0e0;
+  }
+  
+  .strength-metric:hover {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: #ccc;
+  }
+  
+  .metric-label {
+    color: #666;
+  }
+  
+  .metric-value {
+    color: #333;
+  }
+  
+  .legend-item {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: #e0e0e0;
+  }
+  
+  .legend-item:hover {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: #ccc;
+  }
+  
+  .legend-label {
+    color: #666;
+  }
+  
+  .legend-value {
+    color: #333;
+  }
+  
+  .factor-card {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: #e0e0e0;
+  }
+  
+  .factor-card:hover {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: #ccc;
+  }
+  
+  .factor-name {
+    color: #333;
+  }
+  
+  .factor-weight {
+    background: #e0e0e0;
+    color: #666;
+  }
+  
+  .progress-bar {
+    background: #e0e0e0;
+  }
+  
+  .progress-value {
+    color: #333;
+  }
+  
+  .factor-description {
+    color: #666;
+  }
+  
+  .details-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+  }
+  
+  .panel-section h4 {
+    color: #333;
+  }
+  
+  .panel-section h4::before {
+    background: #2196F3;
+  }
+  
+  .risk-description {
+    color: #666;
+  }
+  
+  .market-context {
+    color: #666;
+    background: rgba(0, 0, 0, 0.05);
+    border-left-color: #FF9800;
+  }
+  
+  .ai-advice {
+    background: rgba(33, 150, 243, 0.05);
+    border-color: rgba(33, 150, 243, 0.2);
+  }
+  
+  .ai-advice p {
+    color: #666;
+  }
+  
+  .factor-tooltip {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: #ddd;
+    color: #333;
+  }
+  
+  .factor-tooltip h5 {
+    color: #2196F3;
+  }
+  
+  .factor-tooltip p {
+    color: #666;
+  }
+  
+  .tooltip-metrics span {
+    color: #888;
+  }
+}

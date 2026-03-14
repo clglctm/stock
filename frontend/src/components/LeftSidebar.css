@@ -1,0 +1,94 @@
+/**
+ * 左侧边栏样式
+ * 覆盖全局样式，确保最新 UI 设计
+ */
+
+/* 展开菜单按钮样式覆盖 */
+.sidebar .action-button.expandable-button {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.05), rgba(114, 46, 209, 0.05)) !important;
+  border: 1px solid rgba(24, 144, 255, 0.15) !important;
+  box-shadow: none;
+}
+
+.sidebar .action-button.expandable-button:hover {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.12), rgba(114, 46, 209, 0.12)) !important;
+  border-color: rgba(24, 144, 255, 0.3) !important;
+  box-shadow: 0 8px 24px rgba(24, 144, 255, 0.3) !important;
+}
+
+/* 展开菜单按钮图标样式 */
+.sidebar .action-button.expandable-button .icon {
+  filter: drop-shadow(0 0 8px rgba(24, 144, 255, 0.3)) !important;
+}
+
+.sidebar .action-button.expandable-button:hover .icon {
+  filter: drop-shadow(0 0 12px rgba(24, 144, 255, 0.5)) !important;
+}
+
+/* 展开箭头样式 */
+.sidebar .action-button.expandable-button .expand-icon {
+  color: rgba(24, 144, 255, 0.8) !important;
+}
+
+.sidebar .action-button.expandable-button:hover .expand-icon {
+  color: #1890FF !important;
+}
+
+/* 子菜单按钮样式覆盖 */
+.sidebar .submenu-button {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.03), rgba(114, 46, 209, 0.03)) !important;
+  border: 1px solid rgba(24, 144, 255, 0.1) !important;
+}
+
+.sidebar .submenu-button:hover {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(114, 46, 209, 0.1)) !important;
+  border-color: rgba(24, 144, 255, 0.25) !important;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.2) !important;
+}
+
+/* 子菜单图标样式 */
+.sidebar .submenu-button .submenu-icon {
+  color: rgba(24, 144, 255, 0.9) !important;
+}
+
+.sidebar .submenu-button:hover .submenu-icon {
+  color: #1890FF !important;
+  filter: drop-shadow(0 0 8px rgba(24, 144, 255, 0.5)) !important;
+}
+
+/* 系统设置按钮样式覆盖 */
+.sidebar .action-button:not(.expandable-button) {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.05), rgba(114, 46, 209, 0.05)) !important;
+  border: 1px solid rgba(24, 144, 255, 0.15) !important;
+}
+
+.sidebar .action-button:not(.expandable-button):hover {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.12), rgba(114, 46, 209, 0.12)) !important;
+  border-color: rgba(24, 144, 255, 0.3) !important;
+  box-shadow: 0 8px 24px rgba(24, 144, 255, 0.3) !important;
+}
+
+/* Logo 样式覆盖 */
+.sidebar .logo {
+  border-bottom: 1px solid rgba(24, 144, 255, 0.15) !important;
+}
+
+.sidebar .logo-text h1 {
+  background: linear-gradient(135deg, #F0F9FF, #BFDBFE) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+.sidebar .logo-text p {
+  color: rgba(191, 219, 254, 0.8) !important;
+}
+
+/* Logo 图片容器样式 */
+.sidebar .logo-image-container {
+  border-top: 1px solid rgba(24, 144, 255, 0.15) !important;
+}
+
+.sidebar .logo-image {
+  filter: drop-shadow(0 0 10px rgba(24, 144, 255, 0.2)) !important;
+}

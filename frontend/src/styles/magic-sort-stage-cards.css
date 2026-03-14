@@ -1,0 +1,567 @@
+/**
+ * 神奇排序阶段卡片样式
+ * ===================
+ * 
+ * 专门用于神奇排序批量更新四阶段进度卡片的样式定义
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v4.0
+ * 创建时间: 2025-01-25
+ */
+
+.magic-sort-stage-cards {
+  margin-bottom: 20px;
+}
+
+/* 阶段卡片头部 */
+.stage-cards-header {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.stage-cards-header h5 {
+  color: #495057;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+  display: inline-block;
+}
+
+/* 阶段卡片网格 */
+.stage-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* 阶段卡片 */
+.stage-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 2px solid transparent;
+  border-left: 4px solid #e9ecef;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stage-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.stage-card.active {
+  border-color: #007bff;
+  box-shadow: 0 4px 16px rgba(0, 123, 255, 0.2);
+  animation: activeGlow 2s infinite;
+}
+
+.stage-card.completed {
+  border-color: #28a745;
+  background: linear-gradient(135deg, #f8fff9 0%, #e8f5e8 100%);
+}
+
+.stage-card.error {
+  border-color: #dc3545;
+  background: linear-gradient(135deg, #fff8f8 0%, #ffeaea 100%);
+}
+
+/* 卡片头部 */
+.stage-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.stage-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+}
+
+.stage-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.stage-title h6 {
+  color: #2d3748;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  line-height: 1.2;
+}
+
+.stage-title p {
+  color: #6c757d;
+  font-size: 0.85rem;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.stage-status {
+  flex-shrink: 0;
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge.pending {
+  background: #f8f9fa;
+  color: #6c757d;
+  border: 1px solid #dee2e6;
+}
+
+.status-badge.active {
+  background: #e3f2fd;
+  color: #007bff;
+  border: 1px solid #bbdefb;
+  animation: pulse 1.5s infinite;
+}
+
+.status-badge.completed {
+  background: #e8f5e8;
+  color: #28a745;
+  border: 1px solid #c8e6c9;
+}
+
+.status-badge.error {
+  background: #ffebee;
+  color: #dc3545;
+  border: 1px solid #ffcdd2;
+}
+
+/* 进度条 */
+.stage-progress-bar-container {
+  margin-bottom: 16px;
+}
+
+.stage-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #e9ecef;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.stage-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+.stage-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+.stage-progress-text {
+  text-align: right;
+  font-size: 0.8rem;
+  color: #6c757d;
+  font-weight: 600;
+}
+
+/* 统计信息 */
+.stage-stats {
+  margin-bottom: 12px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2d3748;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-value.success {
+  color: #28a745;
+}
+
+.stat-value.error {
+  color: #dc3545;
+}
+
+.success-rate, .error-rate {
+  font-size: 0.75rem;
+  color: #6c757d;
+  font-weight: 400;
+}
+
+/* 当前处理股票 */
+.current-stock {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.current-stock-label {
+  font-size: 0.8rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.current-stock-value {
+  font-size: 0.9rem;
+  color: #007bff;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+/* 预计剩余时间 */
+.estimated-time {
+  background: #e3f2fd;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #bbdefb;
+}
+
+.time-label {
+  font-size: 0.8rem;
+  color: #1976d2;
+  font-weight: 500;
+}
+
+.time-value {
+  font-size: 0.9rem;
+  color: #007bff;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+/* 错误信息 */
+.stage-error {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.error-icon {
+  font-size: 1rem;
+  color: #e53e3e;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.error-text {
+  font-size: 0.85rem;
+  color: #c53030;
+  line-height: 1.3;
+}
+
+/* 最近错误列表 */
+.recent-errors {
+  background: #fafafa;
+  border-radius: 6px;
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+.recent-errors-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.errors-label {
+  font-size: 0.8rem;
+  color: #6c757d;
+  font-weight: 600;
+}
+
+.errors-count {
+  font-size: 0.75rem;
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.errors-list {
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.error-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  background: white;
+  border-radius: 4px;
+  border: 1px solid #f0f0f0;
+  font-size: 0.75rem;
+}
+
+.error-stock {
+  color: #007bff;
+  font-weight: 600;
+}
+
+.error-message {
+  color: #6c757d;
+  line-height: 1.2;
+}
+
+.error-time {
+  color: #9ca3af;
+  font-size: 0.7rem;
+}
+
+.more-errors {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #6c757d;
+  font-style: italic;
+  padding: 4px;
+}
+
+/* 连接线 */
+.stage-connectors {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px 0;
+  padding: 0 20px;
+}
+
+.connector {
+  width: 100%;
+  height: 2px;
+  background: #e0e0e0;
+  position: relative;
+  margin: 0 8px;
+}
+
+.connector.completed {
+  background: #28a745;
+}
+
+.connector::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-radius: 50%;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .stage-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .stage-card {
+    padding: 16px;
+  }
+  
+  .stage-card-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .stage-status {
+    align-self: flex-end;
+  }
+  
+  .stage-connectors {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .stage-card {
+    padding: 12px;
+  }
+  
+  .stage-icon {
+    font-size: 1.5rem;
+  }
+  
+  .stage-title h6 {
+    font-size: 1rem;
+  }
+  
+  .stage-title p {
+    font-size: 0.8rem;
+  }
+  
+  .stat-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  
+  .stat-value {
+    font-size: 0.85rem;
+  }
+}
+
+/* 动画效果 */
+.stage-card {
+  animation: slideInLeft 0.5s ease-out;
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes activeGlow {
+  0%, 100% {
+    box-shadow: 0 4px 16px rgba(0, 123, 255, 0.2);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(0, 123, 255, 0.4);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* 状态特定样式 */
+.stage-card.pending .stage-progress-fill {
+  background: #6c757d;
+}
+
+.stage-card.active .stage-progress-fill {
+  background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+}
+
+.stage-card.completed .stage-progress-fill {
+  background: linear-gradient(90deg, #28a745 0%, #1e7e34 100%);
+}
+
+.stage-card.error .stage-progress-fill {
+  background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+}
+
+/* 悬停效果 */
+.stage-card:hover .stage-progress-fill::after {
+  animation-duration: 1s;
+}
+
+/* 加载状态 */
+.stage-card.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.stage-card.loading::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.stage-card.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid #007bff;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  z-index: 11;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

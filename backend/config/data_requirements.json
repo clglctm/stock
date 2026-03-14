@@ -1,0 +1,107 @@
+{
+  "magic_sort": {
+    "module_name": "神奇排序",
+    "description": "ROC和ROE计算模块",
+    "enabled": true,
+    "core_fields": {
+      "roc": [
+        "net_profit",
+        "fixed_assets", 
+        "accounts_receivable",
+        "notes_payable"
+      ],
+      "roe": [
+        "net_profit",
+        "market_cap",
+        "short_term_debt",
+        "long_term_debt"
+      ]
+    },
+    "extended_fields": [
+      "bonds_payable",
+      "cash_and_equivalents",
+      "trading_securities",
+      "non_current_liabilities"
+    ],
+    "skip_fields": [
+      "closing_price",
+      "trading_volume",
+      "realtime_data"
+    ],
+    "validation_threshold": 0.3,
+    "data_sources": [
+      "akshare_ths",
+      "akshare_balance"
+    ],
+    "fallback_strategy": "use_historical_data",
+    "performance_config": {
+      "max_concurrent": 5,
+      "retry_attempts": 3,
+      "timeout": 30
+    }
+  },
+  "technical_analysis": {
+    "module_name": "技术分析",
+    "description": "K线数据和技术指标分析模块",
+    "enabled": false,
+    "core_fields": [
+      "closing_price",
+      "trading_volume",
+      "open_price",
+      "high_price",
+      "low_price"
+    ],
+    "extended_fields": [
+      "turnover",
+      "realtime_data"
+    ],
+    "skip_fields": [
+      "net_profit",
+      "fixed_assets"
+    ],
+    "validation_threshold": 0.8,
+    "data_sources": [
+      "akshare_realtime",
+      "akshare_kline"
+    ],
+    "fallback_strategy": "skip_module",
+    "performance_config": {
+      "max_concurrent": 10,
+      "retry_attempts": 2,
+      "timeout": 15
+    }
+  },
+  "fundamental_analysis": {
+    "module_name": "基本面分析",
+    "description": "完整财务数据和行业分析模块",
+    "enabled": false,
+    "core_fields": [
+      "net_profit",
+      "revenue",
+      "market_cap",
+      "fixed_assets",
+      "accounts_receivable",
+      "notes_payable"
+    ],
+    "extended_fields": [
+      "operating_cash_flow",
+      "goodwill",
+      "eps",
+      "bps",
+      "roe",
+      "roa"
+    ],
+    "skip_fields": [],
+    "validation_threshold": 0.7,
+    "data_sources": [
+      "akshare_comprehensive",
+      "akshare_industry"
+    ],
+    "fallback_strategy": "partial_data",
+    "performance_config": {
+      "max_concurrent": 3,
+      "retry_attempts": 5,
+      "timeout": 60
+    }
+  }
+}

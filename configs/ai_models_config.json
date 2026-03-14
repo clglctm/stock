@@ -1,0 +1,159 @@
+{
+  "ai_models": {
+    "deepseek": {
+      "name": "DeepSeek Chat",
+      "provider": "DeepSeek",
+      "api_url": "https://api.deepseek.com/v1",
+      "api_key": "sk-82a91e5e3fda4dff95e51a64ff995f1d",
+      "model": "deepseek-chat",
+      "timeout": 30,
+      "retry_count": 3,
+      "enabled": true,
+      "priority": 1,
+      "description": "主要AI分析模型，提供高质量的分析报告",
+      "capabilities": [
+        "股票技术分析",
+        "基本面分析", 
+        "市场情绪分析",
+        "风险评估",
+        "投资建议"
+      ],
+      "test_prompt": "请简单介绍一下股票分析的基本方法",
+      "expected_response_keywords": ["技术分析", "基本面", "财务指标"],
+      "rate_limit": {
+        "requests_per_minute": 20,
+        "tokens_per_minute": 10000
+      },
+      "fallback_model": "qwen"
+    },
+    "qwen": {
+      "name": "QWEN3",
+      "provider": "QWEN",
+      "api_url": "http://188.188.110.4:6002/v1",
+      "api_key": "empty",
+      "model": "qwen3",
+      "timeout": 30,
+      "retry_count": 3,
+      "enabled": true,
+      "priority": 2,
+      "description": "备用AI分析模型，提供稳定的分析服务",
+      "capabilities": [
+        "股票技术分析",
+        "基本面分析",
+        "市场情绪分析", 
+        "风险评估",
+        "投资建议"
+      ],
+      "test_prompt": "请简单介绍一下股票分析的基本方法",
+      "expected_response_keywords": ["技术分析", "基本面", "财务指标"],
+      "rate_limit": {
+        "requests_per_minute": 15,
+        "tokens_per_minute": 8000
+      },
+      "fallback_model": null
+    }
+  },
+  "model_selection": {
+    "strategy": "priority_based",
+    "auto_fallback": true,
+    "health_check_interval": 300,
+    "selection_criteria": [
+      "api_availability",
+      "response_time",
+      "response_quality",
+      "error_rate"
+    ]
+  },
+  "analysis_types": {
+    "comprehensive": {
+      "name": "综合分析",
+      "description": "技术面+基本面综合分析",
+      "prompt_template": "基于以下股票数据，进行综合分析：\n技术指标：{technical_indicators}\n财务数据：{financial_data}\n市场数据：{market_data}",
+      "preferred_models": ["deepseek", "qwen"]
+    },
+    "technical": {
+      "name": "技术分析",
+      "description": "基于技术指标的分析",
+      "prompt_template": "基于以下技术指标进行股票技术分析：\n{technical_indicators}",
+      "preferred_models": ["deepseek", "qwen"]
+    },
+    "fundamental": {
+      "name": "基本面分析", 
+      "description": "基于财务数据的分析",
+      "prompt_template": "基于以下财务数据进行股票基本面分析：\n{financial_data}",
+      "preferred_models": ["deepseek", "qwen"]
+    },
+    "sentiment": {
+      "name": "市场情绪分析",
+      "description": "分析市场情绪和投资者心理",
+      "prompt_template": "基于以下市场数据进行情绪分析：\n{market_data}",
+      "preferred_models": ["deepseek", "qwen"]
+    }
+  },
+  "response_processing": {
+    "field_mapping": {
+      "qwen": {
+        "content_field": "reasoning_content",
+        "finish_field": "finish_reason",
+        "parser_class": "QwenParser"
+      },
+      "qwen3": {
+        "content_field": "reasoning_content", 
+        "finish_field": "finish_reason",
+        "parser_class": "QwenParser"
+      },
+      "deepseek": {
+        "content_field": "content",
+        "finish_field": "finish_reason", 
+        "parser_class": "DeepSeekParser"
+      },
+      "deepseek-chat": {
+        "content_field": "content",
+        "finish_field": "finish_reason",
+        "parser_class": "DeepSeekParser"
+      }
+    },
+    "content_extraction": {
+      "priority_fields": ["content", "reasoning_content", "text", "message"],
+      "fallback_fields": ["response", "result", "output"]
+    }
+  },
+  "caching": {
+    "enabled": true,
+    "ttl": 1800,
+    "max_size": 1000,
+    "cache_key_template": "{model}_{analysis_type}_{stock_code}_{timestamp}"
+  },
+  "monitoring": {
+    "metrics": [
+      "response_time",
+      "success_rate", 
+      "error_rate",
+      "token_usage",
+      "request_count"
+    ],
+    "alerts": {
+      "high_error_rate": 0.1,
+      "slow_response": 30,
+      "low_success_rate": 0.8
+    }
+  },
+  "testing": {
+    "health_check_queries": [
+      {
+        "name": "简单问候",
+        "prompt": "你好，请简单介绍一下自己",
+        "expected_keywords": ["你好", "我是", "模型"]
+      },
+      {
+        "name": "股票分析测试",
+        "prompt": "请简单分析一下股票投资的风险",
+        "expected_keywords": ["风险", "投资", "股票"]
+      }
+    ],
+    "performance_benchmarks": {
+      "max_response_time": 30,
+      "min_success_rate": 0.95
+    }
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "system_info": {
+    "name": "股票分析大师系统",
+    "version": "4.0.0",
+    "description": "基于AI驱动的专业股票分析平台",
+    "author": "陈立",
+    "created_date": "2025-01-15"
+  },
+  "system_requirements": {
+    "operating_systems": ["Darwin", "Linux", "Windows"],
+    "python": {
+      "min_version": "3.9.0",
+      "recommended_version": "3.11.0",
+      "packages": ["VPython", "pip", "venv"],
+      "install_command": {
+        "Darwin": "brew install python@3.11",
+        "Linux": "sudo apt-get install python3.11 python3.11-venv python3.11-pip",
+        "Windows": "winget install Python.Python.3.11"
+      }
+    },
+    "node": {
+      "min_version": "16.0.0",
+      "recommended_version": "18.0.0",
+      "packages": ["npm"],
+      "install_command": {
+        "Darwin": "brew install node@18",
+        "Linux": "curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash - && sudo apt-get install -y nodejs",
+        "Windows": "winget install OpenJS.NodeJS"
+      }
+    },
+    "postgresql": {
+      "version": "17",
+      "required_extensions": ["uuid-ossp", "pg_stat_statements"],
+      "connection": {
+        "host": "127.0.0.1",
+        "port": 5432,
+        "user": "chenli",
+        "password": "011235",
+        "database": "stock_analysis"
+      },
+      "install_command": {
+        "Darwin": "brew install postgresql@17 && brew services start postgresql@17",
+        "Linux": "sudo apt-get install postgresql-17 postgresql-contrib-17",
+        "Windows": "winget install PostgreSQL.PostgreSQL"
+      }
+    },
+    "system_tools": {
+      "required": ["curl", "wget", "git", "lsof", "ps"],
+      "optional": ["jq", "tree"]
+    }
+  },
+  "ai_models": {
+    "deepseek": {
+      "name": "DeepSeek",
+      "api_url": "https://api.deepseek.com/v1",
+      "api_key": "sk-82a91e5e3fda4dff95e51a64ff995f1d",
+      "model": "deepseek-chat",
+      "timeout": 30,
+      "retry_count": 3,
+      "enabled": true,
+      "priority": 1,
+      "description": "主要AI分析模型"
+    },
+    "qwen": {
+      "name": "QWEN3",
+      "api_url": "http://188.188.110.4:6002/v1",
+      "api_key": "empty",
+      "model": "qwen3",
+      "timeout": 30,
+      "retry_count": 3,
+      "enabled": true,
+      "priority": 2,
+      "description": "备用AI分析模型"
+    }
+  },
+  "services": {
+    "backend": {
+      "name": "后端API服务",
+      "port": 8000,
+      "host": "0.0.0.0",
+      "startup_timeout": 60,
+      "health_check_url": "/health",
+      "log_file": "logs/backend.log",
+      "pid_file": "logs/backend.pid",
+      "start_command": "python3 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+      "working_directory": "backend",
+      "environment_vars": {
+        "DATABASE_URL": "postgresql://chenli:011235@127.0.0.1:5432/stock_analysis",
+        "REDIS_URL": "redis://127.0.0.1:6379/0",
+        "ENVIRONMENT": "development",
+        "LOG_LEVEL": "INFO"
+      }
+    },
+    "frontend": {
+      "name": "前端应用服务",
+      "port": 3001,
+      "host": "localhost",
+            "startup_timeout": 180,
+      "health_check_url": "/",
+      "log_file": "logs/frontend.log",
+      "pid_file": "logs/frontend.pid",
+      "start_command": "npm start",
+      "working_directory": "frontend",
+      "environment_vars": {
+        "REACT_APP_API_URL": "http://127.0.0.1:8000",
+        "NODE_ENV": "development"
+      }
+    }
+  },
+  "database": {
+    "required_tables": [
+      "stocks",
+      "stock_data", 
+      "technical_analysis",
+      "ai_analysis",
+      "knn_predictions",
+      "financial_data",
+      "magic_sort",
+      "roc",
+      "roe",
+      "stock_kline_data",
+      "technical_indicators",
+      "data_source_configs",
+      "data_source_status",
+      "data_source_requests"
+    ],
+    "required_indexes": [
+      "idx_stocks_code",
+      "idx_stocks_market",
+      "idx_stocks_industry",
+      "idx_stock_data_stock_id",
+      "idx_stock_data_trade_date",
+      "idx_stock_data_stock_date",
+      "idx_technical_analysis_stock_id",
+      "idx_technical_analysis_date",
+      "idx_ai_analysis_stock_id",
+      "idx_ai_analysis_type",
+      "idx_ai_analysis_created"
+    ],
+    "required_extensions": [
+      "uuid-ossp",
+      "pg_stat_statements"
+    ],
+    "init_scripts": [
+      "backend/database/init/01_create_tables.sql",
+      "backend/database/init/02_create_financial_tables.sql"
+    ]
+  },
+  "dependencies": {
+    "backend": {
+      "requirements_file": "backend/requirements.txt",
+      "virtual_env": "backend/venv",
+      "key_packages": [
+        "fastapi",
+        "uvicorn",
+        "sqlalchemy",
+        "psycopg2-binary",
+        "pandas",
+        "numpy",
+        "akshare",
+        "scikit-learn",
+        "xgboost"
+      ]
+    },
+    "frontend": {
+      "package_file": "frontend/package.json",
+      "node_modules": "frontend/node_modules",
+      "key_packages": [
+        "react",
+        "react-dom",
+        "axios",
+        "chart.js",
+        "react-chartjs-2"
+      ]
+    }
+  },
+  "startup_sequence": [
+    {
+      "step": 1,
+      "name": "环境检测",
+      "module": "environment_checker.sh",
+      "timeout": 120,
+      "critical": true
+    },
+    {
+      "step": 2,
+      "name": "依赖管理",
+      "module": "dependency_manager.sh", 
+      "timeout": 300,
+      "critical": true
+    },
+    {
+      "step": 3,
+      "name": "数据库管理",
+      "module": "database_manager.sh",
+      "timeout": 180,
+      "critical": true
+    },
+    {
+      "step": 4,
+      "name": "AI模型配置",
+      "module": "ai_model_manager.sh",
+      "timeout": 60,
+      "critical": false
+    },
+    {
+      "step": 5,
+      "name": "服务启动",
+      "module": "service_launcher.sh",
+      "timeout": 120,
+      "critical": true
+    }
+  ],
+  "monitoring": {
+    "health_check_interval": 30,
+    "log_rotation": {
+      "max_size": "100MB",
+      "max_files": 5
+    },
+    "auto_restart": {
+      "enabled": true,
+      "max_retries": 3,
+      "retry_delay": 10
+    }
+  },
+  "browser": {
+    "auto_open": true,
+    "url": "http://127.0.0.1:3001",
+    "delay": 5
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "logs/startup.log",
+    "max_size": "50MB",
+    "max_files": 3
+  }
+}

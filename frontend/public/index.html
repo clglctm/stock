@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1890FF" />
+    <meta
+      name="description"
+      content="股票智能分析系统 - AI驱动的专业股票分析平台，为个人投资者提供智能选股、技术分析和投资建议。"
+    />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    
+    <!-- 强制启用滚动条的内联样式 -->
+    <style>
+      html, body {
+        overflow: hidden !important; /* 关闭页面级别滚动 */
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      
+      /* 关闭页面级别滚动，启用父容器滚动 */
+      .main-layout {
+        overflow: hidden !important;
+        height: 100vh !important;
+      }
+      
+      .main-content {
+        overflow-y: auto !important; /* 启用右侧内容区域滚动 */
+        overflow-x: hidden !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+      }
+      
+      /* 神奇排序布局特殊处理 */
+      .main-content.magic-sort-layout {
+        overflow-y: scroll !important; /* 强制显示垂直滚动条 */
+        overflow-x: hidden !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+      
+      /* 神奇排序页面滚动条样式 */
+      .main-content.magic-sort-layout::-webkit-scrollbar {
+        width: 12px !important;
+        height: 12px !important;
+        background: rgba(0, 0, 0, 0.1) !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      
+      .main-content.magic-sort-layout::-webkit-scrollbar-track {
+        background: rgba(79, 195, 247, 0.3) !important;
+        border-radius: 6px !important;
+        display: block !important;
+        visibility: visible !important;
+      }
+      
+      .main-content.magic-sort-layout::-webkit-scrollbar-thumb {
+        background: rgba(79, 195, 247, 0.9) !important;
+        border-radius: 6px !important;
+        border: 2px solid rgba(79, 195, 247, 0.5) !important;
+        display: block !important;
+        visibility: visible !important;
+        min-height: 20px !important;
+      }
+      
+      .main-content.magic-sort-layout::-webkit-scrollbar-thumb:hover {
+        background: rgba(79, 195, 247, 1) !important;
+      }
+      
+      /* Firefox滚动条样式 */
+      .main-content.magic-sort-layout {
+        scrollbar-width: thin !important;
+        scrollbar-color: rgba(79, 195, 247, 0.8) rgba(79, 195, 247, 0.2) !important;
+      }
+      
+      /* 确保神奇排序组件不阻止父容器滚动 */
+      .magic-sort-display {
+        overflow-y: visible !important; /* 允许内容溢出到父容器滚动 */
+        overflow-x: auto !important;
+        min-height: auto !important; /* 根据内容自动调整高度 */
+      }
+      
+      /* 滚动条样式 - 应用于右侧内容区域 */
+      .main-content::-webkit-scrollbar {
+        width: 12px !important;
+        height: 12px !important;
+      }
+      
+      .main-content::-webkit-scrollbar-track {
+        background: #1E293B !important;
+        border-radius: 6px !important;
+      }
+      
+      .main-content::-webkit-scrollbar-thumb {
+        background: #1890FF !important;
+        border-radius: 6px !important;
+        border: 2px solid #1E293B !important;
+      }
+      
+      .main-content::-webkit-scrollbar-thumb:hover {
+        background: #40A9FF !important;
+      }
+      
+      .main-content::-webkit-scrollbar-thumb:active {
+        background: #096DD9 !important;
+      }
+    </style>
+    
+    <title>股票智能分析系统</title>
+  </head>
+  <body>
+    <noscript>您需要启用JavaScript来运行此应用程序。</noscript>
+    <div id="root"></div>
+  </body>
+</html>

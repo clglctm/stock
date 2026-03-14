@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KNN API测试</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+        #result { margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>KNN批量预测API测试</h1>
+    <button onclick="testAPI()">测试加载当日预测</button>
+    <button onclick="testDirectAPI()">直接调用API</button>
+    <div id="result"></div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在测试...';
+            
+            try {
+                console.log('🔄 开始测试API调用...');
+                const response = await fetch('/api/v1/knn-batch-predict/today');
+                console.log('📡 响应状态:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('✅ 数据接收成功:', data.length, '条');
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>✅ API测试成功！</h3>
+                        <p>记录数: ${data.length}</p>
+                        <p>成功: ${data.filter(d => d.status === 'success').length}</p>
+                        <p>失败: ${data.filter(d => d.status === 'failed').length}</p>
+                        <h4>前5名股票:</h4>
+                        <ul>
+                            ${data.slice(0, 5).map(d => 
+                                `<li>${d.sequence_number}. ${d.stock_code} ${d.stock_name}: ${d.recommendation} (${(d.confidence_3day * 100).toFixed(2)}%)</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('❌ API测试失败:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ API测试失败</h3>
+                        <p>错误信息: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testDirectAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '正在直接调用API...';
+            
+            try {
+                const url = 'http://127.0.0.1:8000/api/v1/knn-batch-predict/today';
+                console.log('直接调用:', url);
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <h3>✅ 直接API调用成功！</h3>
+                        <p>记录数: ${data.length}</p>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ 直接API调用失败</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 自动运行测试
+        window.addEventListener('load', () => {
+            console.log('页面加载完成，3秒后自动测试...');
+            setTimeout(testAPI, 3000);
+        });
+    </script>
+</body>
+</html>
+

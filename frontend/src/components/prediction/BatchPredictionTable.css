@@ -1,0 +1,312 @@
+/* 批量预测结果表格样式 */
+.batch-prediction-table-container {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+  overflow: visible; /* 确保不干扰子元素的 sticky 定位 */
+}
+
+/* 表格滚动容器 */
+.table-scroll-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  max-height: 600px; /* 使用固定值替代 calc(300vh - 1000px) */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 181, 246, 0.8) rgba(100, 181, 246, 0.2);
+}
+
+/* Webkit滚动条样式 - 表格滚动区域 */
+.table-scroll-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.table-scroll-container::-webkit-scrollbar-track {
+  background: rgba(100, 181, 246, 0.2);
+  border-radius: 4px;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb {
+  background: rgba(100, 181, 246, 0.8);
+  border-radius: 4px;
+  border: 1px solid rgba(100, 181, 246, 0.5);
+  transition: background 0.3s ease;
+}
+
+.table-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 181, 246, 1);
+  border-color: rgba(100, 181, 246, 0.8);
+}
+
+/* 表格容器 */
+.table-wrapper {
+  overflow: visible; /* 让父容器处理滚动 */
+}
+
+/* 表格 */
+.batch-prediction-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.batch-prediction-table thead {
+  position: sticky;
+  top: 0;
+  background: rgba(10, 22, 40, 0.95); /* 使用深色背景确保文字可读性 */
+  backdrop-filter: blur(10px); /* 添加模糊背景效果 */
+  z-index: 10;
+}
+
+.batch-prediction-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #64b5f6;
+  border-bottom: 2px solid rgba(100, 181, 246, 0.3);
+  white-space: nowrap;
+}
+
+.batch-prediction-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.batch-prediction-table th.sortable:hover {
+  background: rgba(100, 181, 246, 0.15);
+}
+
+.batch-prediction-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.2s;
+}
+
+.batch-prediction-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* 分页组件样式 */
+.pagination-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 12px 0;
+  margin-bottom: 0;
+  gap: 16px;
+}
+
+.pagination-info {
+  color: #B0BEC5;
+  font-size: 14px;
+}
+
+.pagination-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pagination-btn {
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #E0E0E0;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 40px;
+  text-align: center;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: rgba(100, 181, 246, 0.2);
+  border-color: rgba(100, 181, 246, 0.4);
+  color: #64B5F6;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination-btn.active {
+  background: #64B5F6;
+  border-color: #64B5F6;
+  color: white;
+}
+
+.pagination-btn.active:hover {
+  background: #42A5F5;
+  border-color: #42A5F5;
+}
+
+.batch-prediction-table tbody tr.row-failed {
+  background: rgba(244, 67, 54, 0.05);
+}
+
+.batch-prediction-table td {
+  padding: 12px 16px;
+  color: #e0e0e0;
+}
+
+/* 单元格样式 */
+.cell-code {
+  font-weight: 600;
+  color: #64b5f6;
+}
+
+.cell-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-price {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.cell-prediction {
+  text-align: center;
+}
+
+.prediction-value {
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.prediction-change {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.prediction-change.positive {
+  color: #f44336;
+}
+
+.prediction-change.negative {
+  color: #4caf50;
+}
+
+.cell-recommendation {
+  text-align: center;
+}
+
+.recommendation-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cell-confidence {
+  text-align: center;
+}
+
+.confidence-bar-wrapper {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.confidence-bar-fill {
+  height: 100%;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.confidence-text {
+  font-size: 12px;
+  color: #b0bec5;
+}
+
+.cell-error {
+  text-align: center;
+  color: #f44336;
+  font-style: italic;
+}
+
+.error-icon {
+  margin-right: 8px;
+}
+
+/* 加载和空状态 */
+.batch-table-loading,
+.batch-table-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: #b0bec5;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 20px;
+  border: 4px solid rgba(100, 181, 246, 0.2);
+  border-top-color: #64b5f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.batch-table-empty p {
+  margin: 8px 0;
+}
+
+.empty-hint {
+  font-size: 13px;
+  color: #757575;
+}
+
+/* 排名列 */
+.cell-rank {
+  text-align: center;
+  font-weight: 600;
+  width: 100px;
+  min-width: 100px;
+}
+
+.rank-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rank-medal {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.rank-number {
+  color: #64b5f6;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Magic排序表头特殊标识 */
+th.sorting-by-magic {
+  color: #ffd700 !important;
+  font-weight: 700;
+}
+
+th.sorting-by-magic::before {
+  content: "⭐ ";
+}
+
+

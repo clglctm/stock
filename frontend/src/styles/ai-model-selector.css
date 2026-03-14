@@ -1,0 +1,240 @@
+/**
+ * AI模型选择器样式
+ * ================
+ * 
+ * 提供现代化的AI模型选择器视觉效果
+ */
+
+/* AI模型卡片基础样式 */
+.ai-model-card {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-model-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(147, 51, 234, 0.05));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.ai-model-card:hover::before {
+  opacity: 1;
+}
+
+.ai-model-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 32px 64px -12px rgba(59, 130, 246, 0.2);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* 选中状态样式 */
+.ai-model-card.selected {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(147, 51, 234, 0.2));
+  box-shadow: 0 25px 50px -12px rgba(59, 130, 246, 0.3);
+}
+
+.ai-model-card.selected::before {
+  opacity: 1;
+}
+
+/* DeepSeek 模型特殊样式 */
+.ai-model-card:nth-child(1) {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.1));
+}
+
+.ai-model-card:nth-child(1).selected {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(37, 99, 235, 0.25));
+  border-color: rgba(59, 130, 246, 0.6);
+}
+
+/* QWEN 模型特殊样式 */
+.ai-model-card:nth-child(2) {
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(124, 58, 237, 0.1));
+}
+
+.ai-model-card:nth-child(2).selected {
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.25), rgba(124, 58, 237, 0.25));
+  border-color: rgba(147, 51, 234, 0.6);
+}
+
+/* 状态指示器动画 */
+@keyframes status-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+.ai-model-card .status-indicator {
+  animation: status-pulse 2s ease-in-out infinite;
+}
+
+/* 连接状态颜色 */
+.status-connected {
+  color: #10b981;
+}
+
+.status-disconnected {
+  color: #ef4444;
+}
+
+.status-testing {
+  color: #f59e0b;
+}
+
+.status-unknown {
+  color: #6b7280;
+}
+
+/* 按钮样式 */
+.ai-model-card button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.ai-model-card button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.5s ease;
+}
+
+.ai-model-card button:hover::before {
+  left: 100%;
+}
+
+.ai-model-card button:active {
+  transform: scale(0.95);
+}
+
+/* 选中状态指示器 */
+.ai-model-card .selected-indicator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-left: 20px solid transparent;
+  border-top: 20px solid currentColor;
+  z-index: 10;
+}
+
+/* 加载状态覆盖层 */
+.ai-model-card .loading-overlay {
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .ai-model-card {
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1);
+  }
+  
+  .ai-model-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 15px 30px -5px rgba(59, 130, 246, 0.15);
+  }
+}
+
+/* 深色模式优化 */
+@media (prefers-color-scheme: dark) {
+  .ai-model-card {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15));
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  
+  .ai-model-card:hover {
+    border-color: rgba(59, 130, 246, 0.4);
+  }
+  
+  .ai-model-card.selected {
+    border-color: rgba(59, 130, 246, 0.6);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(147, 51, 234, 0.25));
+  }
+}
+
+/* 高对比度模式 */
+@media (prefers-contrast: high) {
+  .ai-model-card {
+    border-width: 2px;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  
+  .ai-model-card.selected {
+    border-color: rgba(59, 130, 246, 0.8);
+    background: rgba(59, 130, 246, 0.3);
+  }
+}
+
+/* 减少动画模式 */
+@media (prefers-reduced-motion: reduce) {
+  .ai-model-card {
+    transition: none;
+  }
+  
+  .ai-model-card:hover {
+    transform: none;
+  }
+  
+  .ai-model-card button::before {
+    display: none;
+  }
+  
+  .ai-model-card .status-indicator {
+    animation: none;
+  }
+}
+
+/* 焦点可访问性 */
+.ai-model-card:focus-within {
+  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline-offset: 2px;
+}
+
+.ai-model-card button:focus {
+  outline: 2px solid rgba(59, 130, 246, 0.8);
+  outline-offset: 2px;
+}
+
+/* 自定义滚动条 */
+.ai-model-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ai-model-card::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.ai-model-card::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.5);
+  border-radius: 3px;
+}
+
+.ai-model-card::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.7);
+}

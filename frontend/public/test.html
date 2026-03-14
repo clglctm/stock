@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>股票分析大师 - React测试</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+      
+      function TestApp() {
+        const [time, setTime] = useState(new Date().toLocaleString());
+        
+        useEffect(() => {
+          const timer = setInterval(() => {
+            setTime(new Date().toLocaleString());
+          }, 1000);
+          return () => clearInterval(timer);
+        }, []);
+        
+        return React.createElement('div', {
+          style: {
+            padding: '20px',
+            backgroundColor: '#1a1a2e',
+            color: 'white',
+            minHeight: '100vh',
+            fontFamily: 'Arial, sans-serif'
+          }
+        }, [
+          React.createElement('h1', { key: 'title' }, '股票分析大师系统'),
+          React.createElement('p', { key: 'status' }, 'React CDN测试 - 正常工作'),
+          React.createElement('p', { key: 'time' }, `当前时间: ${time}`),
+          React.createElement('p', { key: 'info' }, '如果你看到这个页面，说明React可以正常工作')
+        ]);
+      }
+      
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(React.createElement(TestApp));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,421 @@
+/* 增强的主题系统 */
+/* 支持多种主题模式和动态切换 */
+
+/* ===== 主题切换动画 ===== */
+* {
+  transition: background-color var(--duration-fast) var(--ease-in-out),
+              border-color var(--duration-fast) var(--ease-in-out),
+              color var(--duration-fast) var(--ease-in-out),
+              fill var(--duration-fast) var(--ease-in-out),
+              stroke var(--duration-fast) var(--ease-in-out);
+}
+
+/* ===== 深海蓝主题（默认主题） ===== */
+:root {
+  /* 主题标识 */
+  --theme-name: 'deep-blue';
+  --theme-type: 'dark';
+  
+  /* 动画和过渡变量 */
+  --duration-fast: 0.15s;
+  --duration-normal: 0.3s;
+  --duration-slow: 0.5s;
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-in: ease-in;
+
+  /* v4.0 科技增强颜色 */
+  --tech-neon-purple: #722ED1;
+  --tech-cyan: #13C2C2;
+  --tech-energy-orange: #FAAD14;
+  --tech-glow-blue: #1890FF;
+
+  /* v4.0 动画时长 */
+  --duration-typewriter: 2s;
+  --duration-counter: 1.5s;
+  --duration-tilt: 0.3s;
+
+  /* v4.0 增强阴影 */
+  --shadow-glow-blue: 0 0 30px rgba(24, 144, 255, 0.5);
+  --shadow-glow-purple: 0 0 30px rgba(114, 46, 209, 0.5);
+  --shadow-glow-cyan: 0 0 30px rgba(19, 194, 194, 0.5);
+  
+  /* 深海蓝主题配色体系 */
+  --color-primary: #1890FF;        /* 科技蓝 */
+  --color-secondary: #0A1628;      /* 深海蓝 */
+  --color-success: #52C41A;        /* 成功绿 */
+  --color-danger: #FF4D4F;         /* 优雅红 */
+  --color-warning: #FAAD14;        /* 警告橙 */
+  --color-info: #13C2C2;           /* 信息青 */
+  
+  /* 12级渐变色谱 */
+  --color-bg-primary: #0A1628;     /* 深海蓝主背景 */
+  --color-bg-secondary: #0F1B2E;   /* 深海蓝次背景 */
+  --color-bg-tertiary: #1A2332;    /* 深海蓝三级背景 */
+  --color-bg-elevated: #243447;    /* 深海蓝悬浮背景 */
+  --color-bg-overlay: rgba(10, 22, 40, 0.95); /* 深海蓝遮罩 */
+  
+  /* 渐变背景色 */
+  --gradient-primary: linear-gradient(135deg, #0A1628 0%, #0F1B2E 50%, #1A2332 100%);
+  --gradient-secondary: linear-gradient(135deg, #0F1B2E 0%, #1A2332 100%);
+  --gradient-card: linear-gradient(135deg, rgba(24, 144, 255, 0.08) 0%, rgba(114, 46, 209, 0.08) 100%);
+  
+  /* 文本颜色 */
+  --color-text: #F0F9FF;           /* 极浅蓝文本 */
+  --color-text-secondary: #BFDBFE; /* 浅蓝文本 */
+  --color-text-tertiary: #93C5FD;  /* 中蓝文本 */
+  --color-text-disabled: #6B7280;  /* 禁用文本 */
+  --color-text-inverse: #0A1628;   /* 反色文本 */
+  
+  /* 边框和分隔线 */
+  --color-border: #334155;         /* 深海蓝边框 */
+  --color-border-light: #475569;   /* 浅边框 */
+  --color-border-strong: #1E293B;  /* 强边框 */
+  
+  /* 交互状态 */
+  --color-hover: rgba(24, 144, 255, 0.15);
+  --color-active: rgba(24, 144, 255, 0.25);
+  --color-focus: rgba(24, 144, 255, 0.6);
+  --color-selected: rgba(24, 144, 255, 0.2);
+  
+  /* 语义颜色背景 */
+  --color-info-bg: rgba(24, 144, 255, 0.1);
+  --color-success-bg: rgba(82, 196, 26, 0.1);
+  --color-warning-bg: rgba(250, 173, 20, 0.1);
+  --color-error-bg: rgba(255, 77, 79, 0.1);
+  
+  /* 深海蓝阴影系统 */
+  --shadow-sm: 0 2px 4px rgba(10, 22, 40, 0.3);
+  --shadow-md: 0 4px 8px rgba(10, 22, 40, 0.4), 0 2px 4px rgba(10, 22, 40, 0.2);
+  --shadow-lg: 0 8px 16px rgba(10, 22, 40, 0.5), 0 4px 8px rgba(10, 22, 40, 0.3);
+  --shadow-xl: 0 16px 32px rgba(10, 22, 40, 0.6), 0 8px 16px rgba(10, 22, 40, 0.4);
+  
+  /* 深海蓝玻璃拟态 */
+  --glass-bg: rgba(24, 144, 255, 0.05);
+  --glass-border: rgba(24, 144, 255, 0.15);
+  --glass-shadow: 0 8px 32px rgba(10, 22, 40, 0.6);
+}
+
+/* ===== 深色主题 ===== */
+[data-theme="dark"] {
+  --theme-name: 'dark';
+  --theme-type: 'dark';
+  
+  /* 基础颜色 */
+  --color-background: #0f172a;
+  --color-surface: #1e293b;
+  --color-surface-elevated: #334155;
+  --color-surface-overlay: rgba(0, 0, 0, 0.8);
+  
+  /* 文本颜色 */
+  --color-text: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-tertiary: #94a3b8;
+  --color-text-disabled: #64748b;
+  --color-text-inverse: #0f172a;
+  
+  /* 边框和分隔线 */
+  --color-border: #334155;
+  --color-border-light: #475569;
+  --color-border-strong: #64748b;
+  
+  /* 交互状态 */
+  --color-hover: rgba(59, 130, 246, 0.2);
+  --color-active: rgba(59, 130, 246, 0.3);
+  --color-focus: rgba(59, 130, 246, 0.6);
+  --color-selected: rgba(59, 130, 246, 0.25);
+  
+  /* 语义颜色 */
+  --color-info: #60a5fa;
+  --color-info-bg: rgba(59, 130, 246, 0.1);
+  --color-success: #34d399;
+  --color-success-bg: rgba(52, 211, 153, 0.1);
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.1);
+  --color-error: #f87171;
+  --color-error-bg: rgba(248, 113, 113, 0.1);
+  
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+  
+  /* 玻璃拟态 */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* ===== 高对比度主题 ===== */
+[data-theme="high-contrast"] {
+  --theme-name: 'high-contrast';
+  --theme-type: 'high-contrast';
+  
+  /* 基础颜色 */
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-overlay: rgba(255, 255, 255, 0.95);
+  
+  /* 文本颜色 */
+  --color-text: #000000;
+  --color-text-secondary: #000000;
+  --color-text-tertiary: #000000;
+  --color-text-disabled: #666666;
+  --color-text-inverse: #ffffff;
+  
+  /* 边框和分隔线 */
+  --color-border: #000000;
+  --color-border-light: #000000;
+  --color-border-strong: #000000;
+  
+  /* 交互状态 */
+  --color-hover: #0000ff;
+  --color-active: #0000ff;
+  --color-focus: #0000ff;
+  --color-selected: #0000ff;
+  
+  /* 语义颜色 */
+  --color-info: #0000ff;
+  --color-info-bg: #ffffff;
+  --color-success: #008000;
+  --color-success-bg: #ffffff;
+  --color-warning: #ffa500;
+  --color-warning-bg: #ffffff;
+  --color-error: #ff0000;
+  --color-error-bg: #ffffff;
+  
+  /* 阴影 */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  
+  /* 玻璃拟态 */
+  --glass-bg: #ffffff;
+  --glass-border: #000000;
+  --glass-shadow: none;
+}
+
+/* ===== 护眼主题 ===== */
+[data-theme="eye-care"] {
+  --theme-name: 'eye-care';
+  --theme-type: 'light';
+  
+  /* 基础颜色 - 使用暖色调 */
+  --color-background: #fefcf3;
+  --color-surface: #faf8f0;
+  --color-surface-elevated: #f6f4ec;
+  --color-surface-overlay: rgba(254, 252, 243, 0.95);
+  
+  /* 文本颜色 - 降低对比度 */
+  --color-text: #2d3748;
+  --color-text-secondary: #4a5568;
+  --color-text-tertiary: #718096;
+  --color-text-disabled: #a0aec0;
+  --color-text-inverse: #ffffff;
+  
+  /* 边框和分隔线 */
+  --color-border: #e2e8f0;
+  --color-border-light: #f1f5f9;
+  --color-border-strong: #cbd5e0;
+  
+  /* 交互状态 */
+  --color-hover: rgba(245, 158, 11, 0.1);
+  --color-active: rgba(245, 158, 11, 0.2);
+  --color-focus: rgba(245, 158, 11, 0.5);
+  --color-selected: rgba(245, 158, 11, 0.15);
+  
+  /* 语义颜色 */
+  --color-info: #d69e2e;
+  --color-info-bg: #fffbeb;
+  --color-success: #38a169;
+  --color-success-bg: #f0fff4;
+  --color-warning: #d69e2e;
+  --color-warning-bg: #fffbeb;
+  --color-error: #e53e3e;
+  --color-error-bg: #fed7d7;
+  
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  
+  /* 玻璃拟态 */
+  --glass-bg: rgba(254, 252, 243, 0.8);
+  --glass-border: rgba(245, 158, 11, 0.2);
+  --glass-shadow: 0 8px 32px 0 rgba(245, 158, 11, 0.1);
+}
+
+/* ===== 蓝色主题 ===== */
+[data-theme="blue"] {
+  --theme-name: 'blue';
+  --theme-type: 'light';
+  
+  /* 基础颜色 */
+  --color-background: #f0f9ff;
+  --color-surface: #e0f2fe;
+  --color-surface-elevated: #bae6fd;
+  --color-surface-overlay: rgba(240, 249, 255, 0.95);
+  
+  /* 文本颜色 */
+  --color-text: #0c4a6e;
+  --color-text-secondary: #075985;
+  --color-text-tertiary: #0369a1;
+  --color-text-disabled: #7dd3fc;
+  --color-text-inverse: #ffffff;
+  
+  /* 边框和分隔线 */
+  --color-border: #7dd3fc;
+  --color-border-light: #bae6fd;
+  --color-border-strong: #0ea5e9;
+  
+  /* 交互状态 */
+  --color-hover: rgba(14, 165, 233, 0.1);
+  --color-active: rgba(14, 165, 233, 0.2);
+  --color-focus: rgba(14, 165, 233, 0.5);
+  --color-selected: rgba(14, 165, 233, 0.15);
+  
+  /* 语义颜色 */
+  --color-info: #0ea5e9;
+  --color-info-bg: #f0f9ff;
+  --color-success: #10b981;
+  --color-success-bg: #f0fdf4;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fffbeb;
+  --color-error: #ef4444;
+  --color-error-bg: #fef2f2;
+  
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px 0 rgba(14, 165, 233, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(14, 165, 233, 0.1), 0 2px 4px -1px rgba(14, 165, 233, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(14, 165, 233, 0.1), 0 4px 6px -2px rgba(14, 165, 233, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(14, 165, 233, 0.1), 0 10px 10px -5px rgba(14, 165, 233, 0.04);
+  
+  /* 玻璃拟态 */
+  --glass-bg: rgba(14, 165, 233, 0.1);
+  --glass-border: rgba(14, 165, 233, 0.2);
+  --glass-shadow: 0 8px 32px 0 rgba(14, 165, 233, 0.2);
+}
+
+/* ===== 主题切换过渡 ===== */
+.theme-transition {
+  transition: background-color var(--duration-normal) var(--ease-in-out),
+              border-color var(--duration-normal) var(--ease-in-out),
+              color var(--duration-normal) var(--ease-in-out),
+              fill var(--duration-normal) var(--ease-in-out),
+              stroke var(--duration-normal) var(--ease-in-out),
+              box-shadow var(--duration-normal) var(--ease-in-out);
+}
+
+/* ===== 主题相关工具类 ===== */
+.bg-background { background-color: var(--color-background); }
+.bg-surface { background-color: var(--color-surface); }
+.bg-surface-elevated { background-color: var(--color-surface-elevated); }
+
+.text-foreground { color: var(--color-text); }
+.text-foreground-secondary { color: var(--color-text-secondary); }
+.text-foreground-tertiary { color: var(--color-text-tertiary); }
+.text-foreground-disabled { color: var(--color-text-disabled); }
+
+.border-default { border-color: var(--color-border); }
+.border-light { border-color: var(--color-border-light); }
+.border-strong { border-color: var(--color-border-strong); }
+
+.hover\:bg-hover:hover { background-color: var(--color-hover); }
+.active\:bg-active:active { background-color: var(--color-active); }
+.focus\:bg-focus:focus { background-color: var(--color-focus); }
+
+.shadow-theme-sm { box-shadow: var(--shadow-sm); }
+.shadow-theme-md { box-shadow: var(--shadow-md); }
+.shadow-theme-lg { box-shadow: var(--shadow-lg); }
+.shadow-theme-xl { box-shadow: var(--shadow-xl); }
+
+/* ===== 主题特定的组件样式 ===== */
+[data-theme="dark"] .glass-effect {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+[data-theme="light"] .glass-effect {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+[data-theme="high-contrast"] .glass-effect {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  box-shadow: none;
+}
+
+/* ===== 系统主题检测 ===== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --theme-name: 'auto-dark';
+    --theme-type: 'dark';
+    
+    /* 继承深色主题变量 */
+    --color-background: #0f172a;
+    --color-surface: #1e293b;
+    --color-surface-elevated: #334155;
+    --color-text: #f8fafc;
+    --color-text-secondary: #cbd5e1;
+    --color-text-tertiary: #94a3b8;
+    --color-border: #334155;
+    --color-border-light: #475569;
+    --color-border-strong: #64748b;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --theme-name: 'auto-light';
+    --theme-type: 'light';
+    
+    /* 继承浅色主题变量 */
+    --color-background: #ffffff;
+    --color-surface: #f8fafc;
+    --color-surface-elevated: #ffffff;
+    --color-text: #1a202c;
+    --color-text-secondary: #4a5568;
+    --color-text-tertiary: #718096;
+    --color-border: #e2e8f0;
+    --color-border-light: #f1f5f9;
+    --color-border-strong: #cbd5e0;
+  }
+}
+
+/* ===== 减少动画支持 ===== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+  
+  .theme-transition {
+    transition: none !important;
+  }
+}
+
+/* ===== 高对比度支持 ===== */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: #000000;
+    --color-text: #000000;
+    --color-background: #ffffff;
+  }
+  
+  [data-theme="dark"] {
+    --color-border: #ffffff;
+    --color-text: #ffffff;
+    --color-background: #000000;
+  }
+}

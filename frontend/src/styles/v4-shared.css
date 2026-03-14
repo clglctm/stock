@@ -1,0 +1,622 @@
+/* ===== v4.0 UI 共享样式 =====
+ * 统一的科技感视觉语言和动画效果
+ */
+
+/* ===== 1. 动画关键帧 ===== */
+
+/* 扫描线动画 */
+@keyframes v4-scanline {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* 闪光动画 */
+@keyframes v4-shine {
+  0% {
+    transform: rotate(45deg) translateY(-100%);
+  }
+  100% {
+    transform: rotate(45deg) translateY(100%);
+  }
+}
+
+/* 脉冲动画 */
+@keyframes v4-pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* 淡入动画 */
+@keyframes v4-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 渐变文字闪烁 */
+@keyframes v4-gradient-shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* 徽章脉冲 */
+@keyframes v4-badge-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(24, 144, 255, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(24, 144, 255, 0);
+  }
+}
+
+/* 浮动动画 */
+@keyframes v4-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* 旋转动画 */
+@keyframes v4-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 波浪动画 */
+@keyframes v4-wave {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-5px);
+  }
+  75% {
+    transform: translateY(5px);
+  }
+}
+
+/* ===== 2. 玻璃拟态工具类 ===== */
+
+.v4-glass {
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border, rgba(24, 144, 255, 0.2));
+  box-shadow: var(--glass-shadow, 0 8px 32px rgba(10, 22, 40, 0.6));
+}
+
+.v4-glass-blue {
+  background: rgba(24, 144, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(24, 144, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(24, 144, 255, 0.2);
+}
+
+.v4-glass-purple {
+  background: rgba(114, 46, 209, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(114, 46, 209, 0.3);
+  box-shadow: 0 8px 32px rgba(114, 46, 209, 0.2);
+}
+
+.v4-glass-cyan {
+  background: rgba(19, 194, 194, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(19, 194, 194, 0.3);
+  box-shadow: 0 8px 32px rgba(19, 194, 194, 0.2);
+}
+
+.v4-glass-orange {
+  background: rgba(250, 173, 20, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(250, 173, 20, 0.3);
+  box-shadow: 0 8px 32px rgba(250, 173, 20, 0.2);
+}
+
+/* ===== 3. 霓虹光晕效果 ===== */
+
+.v4-glow-blue {
+  box-shadow: 0 0 20px rgba(24, 144, 255, 0.4),
+              0 0 40px rgba(24, 144, 255, 0.2);
+}
+
+.v4-glow-purple {
+  box-shadow: 0 0 20px rgba(114, 46, 209, 0.4),
+              0 0 40px rgba(114, 46, 209, 0.2);
+}
+
+.v4-glow-cyan {
+  box-shadow: 0 0 20px rgba(19, 194, 194, 0.4),
+              0 0 40px rgba(19, 194, 194, 0.2);
+}
+
+.v4-glow-orange {
+  box-shadow: 0 0 20px rgba(250, 173, 20, 0.4),
+              0 0 40px rgba(250, 173, 20, 0.2);
+}
+
+.v4-glow-green {
+  box-shadow: 0 0 20px rgba(82, 196, 26, 0.4),
+              0 0 40px rgba(82, 196, 26, 0.2);
+}
+
+.v4-glow-red {
+  box-shadow: 0 0 20px rgba(255, 77, 79, 0.4),
+              0 0 40px rgba(255, 77, 79, 0.2);
+}
+
+/* ===== 4. 渐变文字 ===== */
+
+.v4-gradient-text {
+  font-weight: 700;
+  background: linear-gradient(135deg, #1890FF 0%, #722ED1 50%, #13C2C2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+  animation: v4-gradient-shimmer 3s ease-in-out infinite;
+}
+
+.v4-gradient-text-v2 {
+  font-weight: 600;
+  background: linear-gradient(135deg, #1890FF, #722ED1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.v4-gradient-text-blue {
+  background: linear-gradient(135deg, #1890FF, #40A9FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.v4-gradient-text-purple {
+  background: linear-gradient(135deg, #722ED1, #9254DE);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.v4-gradient-text-cyan {
+  background: linear-gradient(135deg, #13C2C2, #36CFC9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.v4-gradient-text-orange {
+  background: linear-gradient(135deg, #FAAD14, #FFD666);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.v4-gradient-text-green {
+  background: linear-gradient(135deg, #52C41A, #73D13D);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.v4-gradient-text-red {
+  background: linear-gradient(135deg, #FF4D4F, #FF7875);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== 5. 颜色编码类 ===== */
+
+/* KNN预测、一般数据、设置面板 */
+.v4-color-blue {
+  --v4-primary: #1890FF;
+  --v4-secondary: #40A9FF;
+  --v4-glow: rgba(24, 144, 255, 0.4);
+  --v4-bg: rgba(24, 144, 255, 0.1);
+  --v4-border: rgba(24, 144, 255, 0.3);
+}
+
+/* LSTM预测、AI分析、集成模型 */
+.v4-color-purple {
+  --v4-primary: #722ED1;
+  --v4-secondary: #9254DE;
+  --v4-glow: rgba(114, 46, 209, 0.4);
+  --v4-bg: rgba(114, 46, 209, 0.1);
+  --v4-border: rgba(114, 46, 209, 0.3);
+}
+
+/* DQN策略、技术指标、实时数据 */
+.v4-color-cyan {
+  --v4-primary: #13C2C2;
+  --v4-secondary: #36CFC9;
+  --v4-glow: rgba(19, 194, 194, 0.4);
+  --v4-bg: rgba(19, 194, 194, 0.1);
+  --v4-border: rgba(19, 194, 194, 0.3);
+}
+
+/* 警告提示、特殊筛选、Magic Nine */
+.v4-color-orange {
+  --v4-primary: #FAAD14;
+  --v4-secondary: #FFD666;
+  --v4-glow: rgba(250, 173, 20, 0.4);
+  --v4-bg: rgba(250, 173, 20, 0.1);
+  --v4-border: rgba(250, 173, 20, 0.3);
+}
+
+/* ===== 6. 边框效果 ===== */
+
+.v4-border-blue {
+  border: 1px solid rgba(24, 144, 255, 0.3);
+  box-shadow: 0 0 10px rgba(24, 144, 255, 0.1);
+}
+
+.v4-border-purple {
+  border: 1px solid rgba(114, 46, 209, 0.3);
+  box-shadow: 0 0 10px rgba(114, 46, 209, 0.1);
+}
+
+.v4-border-cyan {
+  border: 1px solid rgba(19, 194, 194, 0.3);
+  box-shadow: 0 0 10px rgba(19, 194, 194, 0.1);
+}
+
+.v4-border-orange {
+  border: 1px solid rgba(250, 173, 20, 0.3);
+  box-shadow: 0 0 10px rgba(250, 173, 20, 0.1);
+}
+
+.v4-border-gradient {
+  position: relative;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(114, 46, 209, 0.1));
+  background-clip: padding-box;
+}
+
+.v4-border-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #1890FF, #722ED1, #13C2C2);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ===== 7. 背景效果 ===== */
+
+.v4-bg-gradient-main {
+  background: linear-gradient(135deg, #0A1628 0%, #0F1B2E 50%, #1A2332 100%);
+}
+
+.v4-bg-gradient-subtle {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(114, 46, 209, 0.1) 0%, transparent 50%);
+}
+
+.v4-bg-mesh {
+  background-color: #0A1628;
+  background-image:
+    radial-gradient(at 40% 20%, rgba(24, 144, 255, 0.1) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(114, 46, 209, 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(19, 194, 194, 0.1) 0px, transparent 50%),
+    radial-gradient(at 80% 50%, rgba(24, 144, 255, 0.05) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(114, 46, 209, 0.05) 0px, transparent 50%);
+}
+
+/* ===== 8. 动画工具类 ===== */
+
+.v4-animate-fade-in {
+  animation: v4-fade-in 0.6s ease-out forwards;
+}
+
+.v4-animate-float {
+  animation: v4-float 3s ease-in-out infinite;
+}
+
+.v4-animate-pulse {
+  animation: v4-pulse 2s ease-in-out infinite;
+}
+
+.v4-animate-rotate {
+  animation: v4-rotate 10s linear infinite;
+}
+
+.v4-animate-wave {
+  animation: v4-wave 2s ease-in-out infinite;
+}
+
+.v4-hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.v4-hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.v4-hover-glow-blue:hover {
+  box-shadow: 0 0 30px rgba(24, 144, 255, 0.5);
+  border-color: rgba(24, 144, 255, 0.4);
+}
+
+.v4-hover-glow-purple:hover {
+  box-shadow: 0 0 30px rgba(114, 46, 209, 0.5);
+  border-color: rgba(114, 46, 209, 0.4);
+}
+
+.v4-hover-glow-cyan:hover {
+  box-shadow: 0 0 30px rgba(19, 194, 194, 0.5);
+  border-color: rgba(19, 194, 194, 0.4);
+}
+
+/* ===== 9. 徽章和标签 ===== */
+
+.v4-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  animation: v4-badge-pulse 2s ease-in-out infinite;
+}
+
+.v4-badge-blue {
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.3), rgba(24, 144, 255, 0.2));
+  border: 1px solid rgba(24, 144, 255, 0.4);
+  color: #40A9FF;
+}
+
+.v4-badge-purple {
+  background: linear-gradient(135deg, rgba(114, 46, 209, 0.3), rgba(114, 46, 209, 0.2));
+  border: 1px solid rgba(114, 46, 209, 0.4);
+  color: #9254DE;
+}
+
+.v4-badge-cyan {
+  background: linear-gradient(135deg, rgba(19, 194, 194, 0.3), rgba(19, 194, 194, 0.2));
+  border: 1px solid rgba(19, 194, 194, 0.4);
+  color: #36CFC9;
+}
+
+.v4-badge-orange {
+  background: linear-gradient(135deg, rgba(250, 173, 20, 0.3), rgba(250, 173, 20, 0.2));
+  border: 1px solid rgba(250, 173, 20, 0.4);
+  color: #FFD666;
+}
+
+.v4-badge-green {
+  background: linear-gradient(135deg, rgba(82, 196, 26, 0.3), rgba(82, 196, 26, 0.2));
+  border: 1px solid rgba(82, 196, 26, 0.4);
+  color: #73D13D;
+}
+
+.v4-badge-red {
+  background: linear-gradient(135deg, rgba(255, 77, 79, 0.3), rgba(255, 77, 79, 0.2));
+  border: 1px solid rgba(255, 77, 79, 0.4);
+  color: #FF7875;
+}
+
+/* ===== 10. 滚动动画 ===== */
+
+.v4-scroll-fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease-out;
+}
+
+.v4-scroll-fade-in.v4-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.v4-stagger-1 { transition-delay: 0.1s; }
+.v4-stagger-2 { transition-delay: 0.2s; }
+.v4-stagger-3 { transition-delay: 0.3s; }
+.v4-stagger-4 { transition-delay: 0.4s; }
+.v4-stagger-5 { transition-delay: 0.5s; }
+
+/* ===== 11. 按钮样式 ===== */
+
+.v4-button-primary {
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #1890FF, #722ED1);
+  border: none;
+  border-radius: 30px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.4);
+  transition: all 0.3s ease;
+}
+
+.v4-button-primary:hover {
+  box-shadow: 0 6px 24px rgba(24, 144, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.v4-button-secondary {
+  padding: 12px 32px;
+  background: transparent;
+  border: 2px solid rgba(24, 144, 255, 0.5);
+  border-radius: 30px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.v4-button-secondary:hover {
+  background: rgba(24, 144, 255, 0.1);
+  border-color: rgba(24, 144, 255, 0.8);
+}
+
+/* ===== 12. 响应式优化 ===== */
+
+@media (max-width: 768px) {
+  .v4-particles-background {
+    display: none;
+  }
+
+  .v4-glass,
+  .v4-glass-blue,
+  .v4-glass-purple,
+  .v4-glass-cyan,
+  .v4-glass-orange {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .v4-badge-pulse {
+    animation: none;
+  }
+
+  .v4-gradient-text,
+  .v4-gradient-text-v2 {
+    animation: none;
+  }
+}
+
+/* ===== 13. 减少动画支持 ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .v4-animate-fade-in,
+  .v4-animate-float,
+  .v4-animate-pulse,
+  .v4-animate-rotate,
+  .v4-animate-wave {
+    animation: none !important;
+  }
+
+  .v4-scroll-fade-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .v4-badge-pulse {
+    animation: none !important;
+  }
+
+  .v4-hover-lift,
+  .v4-hover-glow-blue,
+  .v4-hover-glow-purple,
+  .v4-hover-glow-cyan {
+    transition: none !important;
+  }
+}
+
+/* ===== 14. 高对比度支持 ===== */
+
+@media (prefers-contrast: high) {
+  .v4-glass,
+  .v4-glass-blue,
+  .v4-glass-purple,
+  .v4-glass-cyan,
+  .v4-glass-orange {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-width: 2px;
+  }
+
+  .v4-gradient-text,
+  .v4-gradient-text-v2,
+  .v4-gradient-text-blue,
+  .v4-gradient-text-purple,
+  .v4-gradient-text-cyan,
+  .v4-gradient-text-orange,
+  .v4-gradient-text-green,
+  .v4-gradient-text-red {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+    animation: none;
+  }
+
+  .v4-glow-blue,
+  .v4-glow-purple,
+  .v4-glow-cyan,
+  .v4-glow-orange,
+  .v4-glow-green,
+  .v4-glow-red {
+    box-shadow: none;
+  }
+}
+
+/* ===== 15. 全息边框效果 ===== */
+
+.v4-holographic-border {
+  position: relative;
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.v4-holographic-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(24, 144, 255, 0.5), transparent);
+  animation: v4-scanline 3s linear infinite;
+}
+
+.v4-holographic-border-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #1890FF;
+  border-radius: 50%;
+  animation: v4-pulse 2s ease-in-out infinite;
+}
+
+.v4-holographic-border-dot-1 { top: 8px; left: 8px; animation-delay: 0s; }
+.v4-holographic-border-dot-2 { top: 8px; right: 8px; animation-delay: 0.3s; }
+.v4-holographic-border-dot-3 { bottom: 8px; left: 8px; animation-delay: 0.6s; }
+.v4-holographic-border-dot-4 { bottom: 8px; right: 8px; animation-delay: 0.9s; }

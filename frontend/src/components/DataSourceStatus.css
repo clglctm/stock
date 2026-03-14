@@ -1,0 +1,424 @@
+/* DataSourceStatus 组件样式 */
+.data-source-status {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.data-source-status:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.data-source-status-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.data-source-status-title {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #495057;
+  margin: 0;
+}
+
+.data-source-status-title svg {
+  margin-right: 8px;
+  width: 20px;
+  height: 20px;
+}
+
+.data-source-status-refresh {
+  background: none;
+  border: none;
+  color: #6c757d;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.data-source-status-refresh:hover {
+  background-color: #e9ecef;
+  color: #495057;
+}
+
+.data-source-status-refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.data-source-status-refresh svg {
+  width: 16px;
+  height: 16px;
+}
+
+.data-source-status-refresh.refreshing svg {
+  animation: spin 1s linear infinite;
+}
+
+.data-source-status-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.data-source-status-item {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 12px;
+  transition: all 0.2s ease;
+}
+
+.data-source-status-item:hover {
+  border-color: #007bff;
+  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
+}
+
+.data-source-status-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.data-source-status-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  margin: 0;
+}
+
+.data-source-status-item-status {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-source-status-item-status.online {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.data-source-status-item-status.offline {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.data-source-status-item-status.degraded {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeaa7;
+}
+
+.data-source-status-item-status.unknown {
+  background-color: #e2e3e5;
+  color: #6c757d;
+  border: 1px solid #d6d8db;
+}
+
+.data-source-status-item-status-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.data-source-status-item-status.online .data-source-status-item-status-icon {
+  background-color: #28a745;
+}
+
+.data-source-status-item-status.offline .data-source-status-item-status-icon {
+  background-color: #dc3545;
+}
+
+.data-source-status-item-status.degraded .data-source-status-item-status-icon {
+  background-color: #ffc107;
+}
+
+.data-source-status-item-status.unknown .data-source-status-item-status-icon {
+  background-color: #6c757d;
+}
+
+.data-source-status-item-details {
+  font-size: 12px;
+  color: #6c757d;
+  line-height: 1.4;
+}
+
+.data-source-status-item-details strong {
+  color: #495057;
+}
+
+.data-source-status-item-details .time-range {
+  display: block;
+  margin-top: 4px;
+  font-family: 'Courier New', monospace;
+  background-color: #f8f9fa;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid #e9ecef;
+}
+
+.data-source-status-item-details .last-check {
+  display: block;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.data-source-status-suggestions {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.data-source-status-suggestions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.data-source-status-suggestions-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.data-source-status-suggestions-title svg {
+  margin-right: 6px;
+  width: 16px;
+  height: 16px;
+}
+
+.data-source-status-suggestions-toggle {
+  background: none;
+  border: none;
+  color: #6c757d;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  font-size: 12px;
+}
+
+.data-source-status-suggestions-toggle:hover {
+  background-color: #e9ecef;
+  color: #495057;
+}
+
+.data-source-status-suggestions-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.data-source-status-suggestion-item {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.data-source-status-suggestion-item:hover {
+  background-color: #e9ecef;
+  border-color: #007bff;
+}
+
+.data-source-status-suggestion-item-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 2px;
+}
+
+.data-source-status-suggestion-item-range {
+  font-size: 11px;
+  color: #6c757d;
+  font-family: 'Courier New', monospace;
+  margin-bottom: 2px;
+}
+
+.data-source-status-suggestion-item-description {
+  font-size: 10px;
+  color: #6c757d;
+  line-height: 1.3;
+}
+
+.data-source-status-error {
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 12px;
+}
+
+.data-source-status-error-message {
+  color: #721c24;
+  font-size: 14px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+.data-source-status-error-message svg {
+  margin-right: 8px;
+  width: 16px;
+  height: 16px;
+}
+
+.data-source-status-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: #6c757d;
+}
+
+.data-source-status-loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #e9ecef;
+  border-top: 2px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 8px;
+}
+
+.data-source-status-loading-text {
+  font-size: 14px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .data-source-status-content {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .data-source-status-suggestions-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-source-status {
+    padding: 12px;
+    margin: 12px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .data-source-status-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .data-source-status-title {
+    font-size: 14px;
+  }
+  
+  .data-source-status-item {
+    padding: 8px;
+  }
+  
+  .data-source-status-suggestions {
+    padding: 8px;
+  }
+}
+
+/* 动画 */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 主题适配 */
+.data-source-status.dark-theme {
+  background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+  border-color: #4a5568;
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-title {
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-item {
+  background: #2d3748;
+  border-color: #4a5568;
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-item:hover {
+  border-color: #63b3ed;
+}
+
+.data-source-status.dark-theme .data-source-status-item-name {
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-item-details {
+  color: #a0aec0;
+}
+
+.data-source-status.dark-theme .data-source-status-item-details strong {
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-suggestions {
+  background: #2d3748;
+  border-color: #4a5568;
+}
+
+.data-source-status.dark-theme .data-source-status-suggestions-title {
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-suggestion-item {
+  background: #4a5568;
+  border-color: #718096;
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-suggestion-item:hover {
+  background-color: #718096;
+  border-color: #63b3ed;
+}
+
+.data-source-status.dark-theme .data-source-status-suggestion-item-name {
+  color: #e2e8f0;
+}
+
+.data-source-status.dark-theme .data-source-status-suggestion-item-range {
+  color: #a0aec0;
+}
+
+.data-source-status.dark-theme .data-source-status-suggestion-item-description {
+  color: #a0aec0;
+}

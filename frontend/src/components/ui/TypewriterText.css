@@ -1,0 +1,25 @@
+.typewriter-text {
+  display: inline;
+  font-family: 'Courier New', monospace;
+}
+
+.typewriter-cursor {
+  display: inline-block;
+  animation: typewriter-cursor-blink 1s step-end infinite;
+  color: var(--tech-glow-blue, #1890FF);
+  font-weight: bold;
+  margin-left: 2px;
+}
+
+@keyframes typewriter-cursor-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.typewriter-complete .typewriter-cursor {
+  display: none;
+}

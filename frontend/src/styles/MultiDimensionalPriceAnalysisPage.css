@@ -1,0 +1,705 @@
+/**
+ * 多维价格分析页面样式
+ * ============
+ * 
+ * 重新设计：两栏布局，充分利用右侧空间
+ * 
+ * 作者: 股票分析大师团队
+ * 版本: v2.0
+ * 创建时间: 2025-01-28
+ * 更新时间: 2025-01-28
+ */
+
+.multi-dimensional-price-analysis-page {
+  display: flex !important;
+  min-height: 100vh;
+  width: 100%;
+  overflow-y: auto;
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  color: var(--text-color-light, #ffffff);
+  position: relative;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+/* ===== 左侧控制面板 ===== */
+.control-panel {
+  width: 320px !important;
+  min-width: 320px !important;
+  max-width: 320px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  position: relative !important;
+  z-index: 10 !important;
+  flex-shrink: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.panel-header {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--primary-color, #4d9fff);
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 0.875rem;
+}
+
+.panel-content {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-group label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.stock-input {
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-color-light, #ffffff);
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.stock-input:focus {
+  outline: none;
+  border-color: var(--primary-color, #4d9fff);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(77, 159, 255, 0.1);
+}
+
+.stock-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.options-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.checkbox-label:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--primary-color, #4d9fff);
+}
+
+.checkbox-label span {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.8);
+  user-select: none;
+}
+
+.btn-primary {
+  padding: 14px 20px;
+  background: var(--primary-color, #4d9fff);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-color-hover, #3d8fef);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(77, 159, 255, 0.3);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-analyze {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.btn-secondary {
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-color-light, #ffffff);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-message {
+  padding: 12px;
+  background: rgba(255, 0, 0, 0.15);
+  border: 1px solid rgba(255, 0, 0, 0.3);
+  border-radius: 6px;
+  color: #ff6b6b;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* ===== 右侧结果展示区域 ===== */
+.results-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  font-size: 1.5rem;
+  margin: 0 0 10px 0;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.empty-state p {
+  font-size: 1rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.results-header {
+  padding: 20px 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  flex-shrink: 0;
+}
+
+.decision-dashboard {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  padding: 30px;
+}
+
+@media (max-width: 1200px) {
+  .decision-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+.decision-chart-card,
+.summary-card,
+.narrative-card,
+.risk-warning-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-header h3,
+.card-header h4 {
+  margin: 0;
+  color: var(--primary-color, #4d9fff);
+}
+
+.card-subtitle {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+}
+
+.card-badge {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(77, 159, 255, 0.15);
+  color: var(--primary-color, #4d9fff);
+}
+
+.chart-empty {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.decision-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.metric-card {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric-label {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.metric-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  color: #f8fafc;
+}
+
+.metric-desc {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.metric-card.risk-low {
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.metric-card.risk-medium {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.metric-card.risk-high {
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+.decision-insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  padding: 0 30px;
+  margin-bottom: 20px;
+}
+
+.summary-card ul {
+  list-style: disc;
+  padding-left: 20px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+}
+
+.action-card p {
+  margin-bottom: 16px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.copy-button {
+  margin-top: 8px;
+}
+
+.copy-feedback {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 0.85rem;
+  color: var(--primary-color, #4d9fff);
+}
+
+.narrative-card {
+  margin: 0 30px 20px;
+}
+
+.narrative-card .card-header {
+  margin-bottom: 12px;
+}
+
+.narrative-card p {
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.narrative-card ul {
+  padding-left: 20px;
+}
+
+.risk-warning-card {
+  margin: 0 30px 20px;
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+.risk-warning-card ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #fecaca;
+}
+
+.results-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.results-info h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--primary-color, #4d9fff);
+}
+
+.info-text {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0 30px;
+  flex-shrink: 0;
+}
+
+.tab-button {
+  padding: 14px 24px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: all 0.3s;
+  margin-bottom: -2px;
+  position: relative;
+}
+
+.tab-button:hover {
+  color: var(--text-color-light, #ffffff);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-button.active {
+  color: var(--primary-color, #4d9fff);
+  border-bottom-color: var(--primary-color, #4d9fff);
+}
+
+.tab-content {
+  flex: none;
+  overflow: visible;
+  padding: 30px;
+  padding-bottom: 60px;
+}
+
+/* ===== 概览内容 ===== */
+.overview-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 24px;
+}
+
+.info-card {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s;
+}
+
+.info-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(77, 159, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.info-card h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 1.25rem;
+  color: var(--primary-color, #4d9fff);
+}
+
+.info-card p {
+  margin: 10px 0;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ===== 支撑阻力位表格 ===== */
+.pivot-content h3,
+.cycles-content h3,
+.patterns-content h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+  color: var(--primary-color, #4d9fff);
+}
+
+.pivot-table-container {
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pivot-table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1000px;
+}
+
+.pivot-table-container th,
+.pivot-table-container td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pivot-table-container th {
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  color: var(--primary-color, #4d9fff);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.pivot-table-container tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pivot-table-container tr:last-child td {
+  border-bottom: none;
+}
+
+/* ===== 周期检测卡片 ===== */
+.cycles-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.cycle-card {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s;
+}
+
+.cycle-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(77, 159, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.cycle-card h4 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1.125rem;
+  color: var(--primary-color, #4d9fff);
+}
+
+.cycle-card p {
+  margin: 8px 0;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ===== 形态识别卡片 ===== */
+.patterns-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.pattern-card {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s;
+}
+
+.pattern-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(77, 159, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.pattern-card h4 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1.125rem;
+  color: var(--primary-color, #4d9fff);
+}
+
+.pattern-card p {
+  margin: 8px 0;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ===== 滚动条样式 ===== */
+.control-panel::-webkit-scrollbar,
+.tab-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.control-panel::-webkit-scrollbar-track,
+.tab-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.control-panel::-webkit-scrollbar-thumb,
+.tab-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.control-panel::-webkit-scrollbar-thumb:hover,
+.tab-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Firefox 滚动条 */
+.control-panel,
+.tab-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
+}
+
+/* ===== 响应式设计 ===== */
+@media (max-width: 1200px) {
+  .control-panel {
+    width: 280px;
+    min-width: 280px;
+  }
+  
+  .overview-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .multi-dimensional-price-analysis-page {
+    flex-direction: column;
+  }
+  
+  .control-panel {
+    width: 100%;
+    min-width: 100%;
+    max-height: 50vh;
+  }
+  
+  .results-panel {
+    flex: 1;
+  }
+}

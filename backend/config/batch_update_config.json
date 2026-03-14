@@ -1,0 +1,30 @@
+{
+  "default_batch_size": 10,
+  "max_batch_size": 50,
+  "min_batch_size": 1,
+  "max_concurrent_tasks": 3,
+  "max_concurrent_stocks": 5,
+  "task_timeout": 3600,
+  "stock_timeout": 30,
+  "api_timeout": 30,
+  "max_retry_count": 3,
+  "retry_delay_base": 2,
+  "retry_delay_max": 60,
+  "cache_duration_financial": 3600,
+  "cache_duration_market": 300,
+  "cache_duration_basic": 86400,
+  "enable_performance_monitoring": true,
+  "monitor_interval": 5,
+  "max_history_size": 1000,
+  "error_threshold": 50,
+  "resource_limit_threshold": 80,
+  "data_source_priority": [
+    "akshare",
+    "alpha_vantage",
+    "yahoo"
+  ],
+  "data_source_timeout": 30,
+  "data_source_retry_count": 3,
+  "db_connection_pool_size": 10,
+  "db_query_timeout": 30
+}
