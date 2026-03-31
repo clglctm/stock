@@ -63,10 +63,46 @@ class FeatureEngineeringService:
             'price_features': True,
             'technical_features': True,
             'volume_features': True,
+            # 方案 E: 外部特征引入
+            'external_features': True,  # 是否引入外部特征（大盘指数、市场情绪等）
+            'market_index_codes': ['1A0001', '399001'],  # 大盘指数代码列表
             'lookback_window': 10,  # 滑动窗口大小
-            'ma_periods': [5, 10, 20],
+            # MA 周期
+            'ma_periods': [5, 10, 20, 60],
+            # EMA 周期
+            'ema_periods': [12, 26, 50],
+            # RSI 周期
             'rsi_period': 6,
-            'macd_params': {'fast': 12, 'slow': 26, 'signal': 9}
+            # MACD 参数
+            'macd_params': {'fast': 12, 'slow': 26, 'signal': 9},
+            # 布林带周期
+            'bb_period': 20,
+            # ATR 周期
+            'atr_period': 14,
+            # Williams %R 周期
+            'williams_period': 14,
+            # CCI 周期
+            'cci_period': 20,
+            # ROC 周期
+            'roc_periods': [5, 10, 20],
+            # 动量周期
+            'momentum_periods': [5, 10, 20],
+            # 价格位置周期
+            'position_periods': [20, 60, 120],
+            # 通道突破周期
+            'breakout_periods': [20, 60],
+            # 波动率周期
+            'vol_periods': [10, 20, 30],
+            # 成交量 MA 周期
+            'volume_ma_periods': [5, 10, 20],
+            # 成交量位置周期
+            'volume_position_periods': [20, 60],
+            # OBV MA 周期
+            'obv_ma_periods': [5, 10],
+            # 方案 C: 多尺度特征融合（日线 + 周线 + 月线）
+            'multi_scale_features': True,  # 【优化】启用多尺度特征
+            'weekly_lookback': 50,  # 周线回溯周期（50 周≈1 年）
+            'monthly_lookback': 24,  # 月线回溯周期（24 月≈2 年）
         }
         logger.info(f"特征工程服务初始化完成 (并行={self.enable_parallel}, 工作线程={self.max_workers})")
     
@@ -121,7 +157,7 @@ class FeatureEngineeringService:
         db: Session = None
     ) -> pd.DataFrame:
         """
-        提取股票特征（支持智能降级）
+        提取股票特征
         
         Args:
             stock_code: 股票代码
@@ -142,15 +178,26 @@ class FeatureEngineeringService:
             # 获取历史K线数据
             kline_data = await self._get_kline_data(stock_code, lookback_days + 50, db)
             
-            # 计算最小数据要求（动态调整）
-            min_data_requirement = self._calculate_minimum_data_requirement(lookback_days)
             
-            if len(kline_data) < min_data_requirement:
-                logger.warning(f"数据不足，启用智能降级: 需要{min_data_requirement}天，实际{len(kline_data)}天")
-                # 使用智能降级策略
-                return await self._extract_features_with_fallback(
-                    stock_code, kline_data, lookback_days, feature_config
+            # 方案 C: 获取多周期数据（如果启用多尺度特征）
+            multi_scale_enabled = feature_config.get('multi_scale_features', False)
+            weekly_data = []
+            monthly_data = []
+            
+            if multi_scale_enabled and db is not None:
+                logger.info("启用多尺度特征：获取周线和月线数据")
+                multi_period_data = await self._get_multi_period_kline_data(
+                    stock_code, 
+                    periods=['weekly', 'monthly'],
+                    lookback_days=lookback_days,
+                    db=db
                 )
+                weekly_data = multi_period_data.get('weekly', [])
+                monthly_data = multi_period_data.get('monthly', [])
+
+            # 数据不足时直接抛出异常
+            if len(kline_data) < 30:
+                raise ValueError(f"数据不足：{len(kline_data)}天，需要至少 30 天")
             
             # 转换为DataFrame
             df = pd.DataFrame(kline_data)
@@ -164,26 +211,40 @@ class FeatureEngineeringService:
             if initial_len > filtered_len:
                 logger.warning(f"过滤掉{initial_len - filtered_len}条close价格为0的数据")
             
-            if len(df) < min_data_requirement:
-                logger.warning(f"过滤后数据不足，启用智能降级: 需要{min_data_requirement}天，实际{len(df)}天")
-                return await self._extract_features_with_fallback(
-                    stock_code, kline_data, lookback_days, feature_config
-                )
-            
-            # 获取自适应特征配置
-            adaptive_config = self._get_adaptive_feature_config(len(df), feature_config)
+            if len(df) < 30:
+                raise ValueError(f"数据不足：{len(df)}天，需要至少 30 天")
             
             # 提取各类特征
             features_df = df.copy()
             
-            if adaptive_config.get('price_features', True):
-                features_df = self._calculate_price_features(features_df, adaptive_config)
+            if feature_config.get('price_features', True):
+                features_df = self._calculate_price_features(features_df, feature_config)
             
-            if adaptive_config.get('technical_features', True):
-                features_df = self._calculate_technical_features(features_df, adaptive_config)
+            if feature_config.get('technical_features', True):
+                features_df = self._calculate_technical_features(features_df, feature_config)
             
-            if adaptive_config.get('volume_features', True):
-                features_df = self._calculate_volume_features(features_df, adaptive_config)
+            if feature_config.get('volume_features', True):
+                features_df = self._calculate_volume_features(features_df, feature_config)
+
+            # 方案 C: 计算多尺度特征（日线 + 周线 + 月线融合）
+            if multi_scale_enabled and db is not None:
+                # 转换为 DataFrame
+                weekly_df = pd.DataFrame(weekly_data) if weekly_data else None
+                monthly_df = pd.DataFrame(monthly_data) if monthly_data else None
+                
+                if weekly_df is not None and len(weekly_df) > 0:
+                    weekly_df['trade_date'] = pd.to_datetime(weekly_df['trade_date'])
+                if monthly_df is not None and len(monthly_df) > 0:
+                    monthly_df['trade_date'] = pd.to_datetime(monthly_df['trade_date'])
+                
+                features_df = self._calculate_multi_scale_features(
+                    features_df, weekly_df, monthly_df
+                )
+
+
+            # 方案 E: 外部特征引入（大盘指数、市场情绪等）
+            if feature_config.get('external_features', True) and db is not None:
+                features_df = await self._calculate_external_features(features_df, feature_config, db)
             
             # 智能NaN处理：保留最新数据，只对训练集进行dropna
             # 先保存最新数据（即使有NaN）
@@ -193,34 +254,37 @@ class FeatureEngineeringService:
             # 删除关键字段有NaN的行（价格、成交量等）
             critical_columns = ['close', 'high', 'low', 'open', 'volume']
             available_critical = [col for col in critical_columns if col in features_df.columns]
-            training_df = features_df.dropna(subset=available_critical)
+            training_df = features_df.dropna(subset=available_critical).reset_index(drop=True)
             
             # 删除滚动特征不足的行，而不是删除所有包含NaN的行
             max_window = 30  # 最大滚动窗口
             if len(training_df) > max_window:
-                training_df = training_df.iloc[max_window:].copy()
+                training_df = training_df.iloc[max_window:].reset_index(drop=True)
                 logger.info(f"删除前{max_window}行以确保滚动特征有效性")
             
-            # 对于剩余的NaN，使用中位数填充
+            # 对于剩余的 NaN，逐列使用中位数填充（避免列数不匹配问题）
             numeric_columns = training_df.select_dtypes(include=[np.number]).columns
             non_rolling_columns = [col for col in numeric_columns if 'rolling' not in col.lower()]
-            if len(non_rolling_columns) > 0:
-                training_df[non_rolling_columns] = training_df[non_rolling_columns].fillna(
-                    training_df[non_rolling_columns].median()
-                )
+            for col in non_rolling_columns:
+                if col in training_df.columns:
+                    median_val = training_df[col].median()
+                    # 处理 Series 或标量的情况
+                    try:
+                        is_nan = bool(pd.isna(median_val)) if np.isscalar(median_val) else median_val.empty
+                        is_inf = bool(np.isinf(median_val)) if np.isscalar(median_val) else False
+                        if is_nan or is_inf:
+                            median_val = 0  # 如果中位数也是 NaN 或无穷，使用 0 填充
+                    except (ValueError, TypeError):
+                        median_val = 0  # 任何异常情况下使用 0 填充
+                    training_df[col] = training_df[col].fillna(median_val)
             
             # 最终清理：删除仍有NaN的行
             training_df = training_df.dropna()
             
-            # 如果训练数据太少，使用降级策略
+            # 数据不足时抛出异常，不再使用降级策略
             if len(training_df) < 20:
-                logger.warning(f"训练数据不足({len(training_df)}行)，使用降级特征计算")
-                features_df = await self._extract_features_with_fallback(
-                    stock_code, kline_data, lookback_days, adaptive_config
-                )
-            else:
-                # 只保留最近lookback_days天的训练数据
-                features_df = training_df.tail(lookback_days).reset_index(drop=True)
+                raise ValueError(f"数据不足：{len(training_df)}天，需要至少 20 天")
+            features_df = training_df.reset_index(drop=True)
             
             logger.info(f"特征提取完成: {stock_code}, 特征维度: {features_df.shape}")
             return features_df
@@ -229,107 +293,7 @@ class FeatureEngineeringService:
             logger.error(f"提取特征失败 {stock_code}: {e}")
             raise
     
-    def _calculate_minimum_data_requirement(self, lookback_days: int) -> int:
-        """
-        计算最小数据要求（动态调整）
-        
-        Args:
-            lookback_days: 期望的回溯天数
-            
-        Returns:
-            最小数据要求天数
-        """
-        # 基础要求：至少需要20天数据
-        base_requirement = 20
-        
-        # 根据期望天数动态调整
-        if lookback_days <= 30:
-            return max(base_requirement, lookback_days)
-        elif lookback_days <= 60:
-            return max(base_requirement, lookback_days // 2)
-        else:
-            return max(base_requirement, 50)
     
-    def _get_adaptive_feature_config(self, data_count: int, base_config: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        根据数据量获取自适应特征配置
-        
-        Args:
-            data_count: 可用数据量
-            base_config: 基础配置
-            
-        Returns:
-            自适应特征配置
-        """
-        config = base_config.copy()
-        
-        if data_count < 30:
-            # 数据不足30天，使用基础特征
-            config.update({
-                'ma_periods': [5],  # 只计算5日均线
-                'rsi_period': 6,    # RSI保持6天
-                'macd_params': {'fast': 6, 'slow': 12, 'signal': 3},  # 缩短MACD周期
-                'lookback_window': 5  # 缩短滑动窗口
-            })
-            logger.info(f"使用基础特征配置: 数据量={data_count}天")
-        elif data_count < 50:
-            # 数据30-50天，使用标准特征
-            config.update({
-                'ma_periods': [5, 10],  # 计算5日和10日均线
-                'rsi_period': 6,
-                'macd_params': {'fast': 8, 'slow': 16, 'signal': 4},
-                'lookback_window': 8
-            })
-            logger.info(f"使用标准特征配置: 数据量={data_count}天")
-        else:
-            # 数据充足，使用完整特征
-            logger.info(f"使用完整特征配置: 数据量={data_count}天")
-        
-        return config
-    
-    async def _extract_features_with_fallback(
-        self,
-        stock_code: str,
-        kline_data: List[Dict[str, Any]],
-        lookback_days: int,
-        feature_config: Dict[str, Any]
-    ) -> pd.DataFrame:
-        """
-        使用降级策略提取特征
-        
-        Args:
-            stock_code: 股票代码
-            kline_data: K线数据
-            lookback_days: 期望回溯天数
-            feature_config: 特征配置
-            
-        Returns:
-            降级特征DataFrame
-        """
-        try:
-            logger.info(f"使用降级策略提取特征: {stock_code}, 数据量={len(kline_data)}天")
-            
-            # 转换为DataFrame
-            df = pd.DataFrame(kline_data)
-            df['trade_date'] = pd.to_datetime(df['trade_date'])
-            df = df.sort_values('trade_date').reset_index(drop=True)
-            
-            # 使用基础特征配置
-            fallback_config = self._get_adaptive_feature_config(len(kline_data), feature_config)
-            
-            # 只计算基础价格特征
-            features_df = self._calculate_basic_features(df, fallback_config)
-            
-            # 删除包含NaN的行
-            features_df = features_df.dropna()
-            
-            # 返回所有可用数据
-            logger.info(f"降级特征提取完成: {stock_code}, 特征维度: {features_df.shape}")
-            return features_df
-            
-        except Exception as e:
-            logger.error(f"降级特征提取失败 {stock_code}: {e}")
-            raise
     
     async def _get_kline_data(
         self,
@@ -464,162 +428,691 @@ class FeatureEngineeringService:
             logger.error(f"获取指数数据失败 {index_code}: {e}")
             raise
     
-    def _calculate_basic_features(
+
+    async def _get_multi_period_kline_data(
         self,
-        df: pd.DataFrame,
-        config: Dict[str, Any]
+        stock_code: str,
+        periods: List[str],
+        lookback_days: int,
+        db: Session
+    ) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        方案 C: 获取多周期 K 线数据（日线、周线、月线）
+        
+        Args:
+            stock_code: 股票代码
+            periods: 周期列表，如 ['daily', 'weekly', 'monthly']
+            lookback_days: 回溯天数
+            db: 数据库会话
+            
+        Returns:
+            字典：{period: kline_data_list}
+        """
+        result = {}
+        
+        for period in periods:
+            try:
+                if period == 'daily':
+                    days = lookback_days
+                elif period == 'weekly':
+                    days = lookback_days * 7
+                elif period == 'monthly':
+                    days = lookback_days * 30
+                else:
+                    logger.warning(f"未知周期：{period}，跳过")
+                    continue
+                
+                cache_data = await kline_cache_service.get_kline_data(stock_code, days, db, period=period)
+                
+                if cache_data:
+                    logger.info(f"✅ {period}缓存命中：{stock_code}, 数据量：{len(cache_data)}")
+                    result[period] = cache_data
+                else:
+                    end_date = datetime.now().date()
+                    start_date = end_date - timedelta(days=days)
+                    
+                    query = text("""
+                        SELECT trade_date, open_price, close_price, high_price, low_price, volume, turnover
+                        FROM stock_kline_data
+                        WHERE stock_code = :stock_code
+                        AND period = :period
+                        AND trade_date >= :start_date
+                        AND trade_date <= :end_date
+                        ORDER BY trade_date ASC
+                        LIMIT :limit
+                    """)
+                    
+                    result_db = db.execute(query, {
+                        'stock_code': stock_code,
+                        'period': period,
+                        'start_date': start_date,
+                        'end_date': end_date,
+                        'limit': days * 2
+                    })
+                    
+                    kline_data = []
+                    for row in result_db.fetchall():
+                        close_price = float(row[2]) if row[2] else 0
+                        kline_data.append({
+                            'trade_date': row[0].strftime('%Y-%m-%d'),
+                            'open': float(row[1]) if row[1] else 0,
+                            'close': close_price,
+                            'high': float(row[3]) if row[3] else 0,
+                            'low': float(row[4]) if row[4] else 0,
+                            'volume': int(row[5]) if row[5] else 0,
+                            'turnover': float(row[6]) if row[6] else 0
+                        })
+                    
+                    logger.info(f"获取{period}K 线数据成功：{stock_code}, 数据量：{len(kline_data)}")
+                    result[period] = kline_data
+                    
+            except Exception as e:
+                logger.error(f"获取{period}K 线数据失败 {stock_code}: {e}")
+                result[period] = []
+        
+        return result
+
+
+    def _calculate_multi_scale_features(
+        self,
+        daily_df: pd.DataFrame,
+        weekly_df: Optional[pd.DataFrame] = None,
+        monthly_df: Optional[pd.DataFrame] = None
     ) -> pd.DataFrame:
-        """计算基础特征（数据不足时的降级方案）"""
+        """
+        方案 C: 计算多尺度特征（日线 + 周线 + 月线融合）
+        
+        原理：同时使用不同时间粒度的数据，捕捉多周期趋势
+        
+        Args:
+            daily_df: 日线数据 DataFrame
+            weekly_df: 周线数据 DataFrame（可选）
+            monthly_df: 月线数据 DataFrame（可选）
+            
+        Returns:
+            添加了多尺度特征的 DataFrame
+        """
         try:
-            logger.info("计算基础特征（降级模式）")
+            if daily_df is None or len(daily_df) == 0:
+                logger.warning("日线数据为空，跳过月线特征计算")
+                return daily_df
             
-            # 1. 基础价格特征（不需要历史数据）
-            df['amplitude'] = (df['high'] - df['low']) / df['close']
-            df['price_change'] = df['close'].pct_change(1)
+            df = daily_df.copy()
             
-            # 2. 简单的移动平均（使用较短周期）
-            ma_period = min(5, len(df) // 4)  # 动态调整MA周期
-            if ma_period >= 2:
-                df[f'ma_{ma_period}'] = df['close'].rolling(window=ma_period).mean()
-                df[f'ma_{ma_period}_ratio'] = df['close'] / df[f'ma_{ma_period}'] - 1
+            # 周线特征
+            if weekly_df is not None and len(weekly_df) > 0:
+                weekly_df = weekly_df.copy()
+                weekly_df['trade_date'] = pd.to_datetime(weekly_df['trade_date'])
+                weekly_df = weekly_df.sort_values('trade_date').reset_index(drop=True)
+                
+                weekly_df['weekly_return_1w'] = weekly_df['close'].pct_change(1)
+                weekly_df['weekly_return_2w'] = weekly_df['close'].pct_change(2)
+                weekly_df['weekly_return_4w'] = weekly_df['close'].pct_change(4)
+                weekly_df['weekly_ma5'] = weekly_df['close'].rolling(window=5).mean()
+                weekly_df['weekly_ma10'] = weekly_df['close'].rolling(window=10).mean()
+                weekly_df['weekly_momentum'] = weekly_df['close'] / weekly_df['close'].shift(4) - 1
+                weekly_df['weekly_volatility'] = weekly_df['close'].pct_change().rolling(window=4).std()
+                
+                weekly_feature_cols = ['trade_date', 'weekly_return_1w', 'weekly_return_2w', 
+                                       'weekly_return_4w', 'weekly_ma5', 'weekly_ma10',
+                                       'weekly_momentum', 'weekly_volatility']
+                
+                weekly_df_merged = weekly_df[weekly_feature_cols].copy()
+                for col in weekly_feature_cols:
+                    if col != 'trade_date':
+                        weekly_df_merged[f'weekly_{col}'] = weekly_df_merged[col]
+                
+                merge_cols = ['trade_date'] + [f'weekly_{col}' for col in weekly_feature_cols if col != 'trade_date']
+                df = df.merge(weekly_df_merged[merge_cols], on='trade_date', how='left')
+                
+                weekly_cols = [f'weekly_{col}' for col in weekly_feature_cols if col != 'trade_date']
+                df[weekly_cols] = df[weekly_cols].ffill().bfill()
+                logger.info(f"添加周线特征：{len(weekly_cols)}个指标")
             
-            # 3. 基础成交量特征
-            if 'volume' in df.columns:
-                df['volume_ratio'] = df['volume'] / df['volume'].rolling(window=ma_period).mean()
+            # 月线特征
+            if monthly_df is not None and len(monthly_df) > 0:
+                monthly_df = monthly_df.copy()
+                monthly_df['trade_date'] = pd.to_datetime(monthly_df['trade_date'])
+                monthly_df = monthly_df.sort_values('trade_date').reset_index(drop=True)
+                
+                monthly_df['monthly_return_1m'] = monthly_df['close'].pct_change(1)
+                monthly_df['monthly_return_3m'] = monthly_df['close'].pct_change(3)
+                monthly_df['monthly_return_6m'] = monthly_df['close'].pct_change(6)
+                monthly_df['monthly_ma5'] = monthly_df['close'].rolling(window=5).mean()
+                monthly_df['monthly_ma10'] = monthly_df['close'].rolling(window=10).mean()
+                monthly_df['monthly_momentum'] = monthly_df['close'] / monthly_df['close'].shift(3) - 1
+                monthly_df['monthly_volatility'] = monthly_df['close'].pct_change().rolling(window=3).std()
+                
+                monthly_feature_cols = ['trade_date', 'monthly_return_1m', 'monthly_return_3m',
+                                        'monthly_return_6m', 'monthly_ma5', 'monthly_ma10',
+                                        'monthly_momentum', 'monthly_volatility']
+                
+                monthly_df_merged = monthly_df[monthly_feature_cols].copy()
+                for col in monthly_feature_cols:
+                    if col != 'trade_date':
+                        monthly_df_merged[f'monthly_{col}'] = monthly_df_merged[col]
+                
+                merge_cols = ['trade_date'] + [f'monthly_{col}' for col in monthly_feature_cols if col != 'trade_date']
+                df = df.merge(monthly_df_merged[merge_cols], on='trade_date', how='left')
+                
+                monthly_cols = [f'monthly_{col}' for col in monthly_feature_cols if col != 'trade_date']
+                df[monthly_cols] = df[monthly_cols].ffill().bfill()
+                logger.info(f"添加月线特征：{len(monthly_cols)}个指标")
             
-            # 4. 价格位置（使用可用数据）
-            window_size = min(10, len(df) // 2)
-            if window_size >= 3:
-                df['price_position'] = (df['close'] - df['close'].rolling(window=window_size).min()) / \
-                                     (df['close'].rolling(window=window_size).max() - df['close'].rolling(window=window_size).min())
+            # 跨周期比率特征
+            if 'weekly_ma5' in df.columns and 'close' in df.columns:
+                df['daily_weekly_ratio'] = df['close'] / (df['weekly_ma5'] + 1e-10)
             
-            logger.info(f"基础特征计算完成，添加特征数: 约{len([col for col in df.columns if col not in ['trade_date', 'open', 'close', 'high', 'low', 'volume', 'turnover']])}")
+            if 'monthly_ma5' in df.columns and 'weekly_ma5' in df.columns:
+                df['weekly_monthly_ratio'] = df['weekly_ma5'] / (df['monthly_ma5'] + 1e-10)
+            
+            # 填充 NaN 值
+            multi_scale_cols = [col for col in df.columns if any(
+                prefix in col for prefix in ['weekly_', 'monthly_', 'daily_weekly_', 'weekly_monthly_']
+            )]
+            
+            if multi_scale_cols:
+                df[multi_scale_cols] = df[multi_scale_cols].ffill().bfill()
+                df[multi_scale_cols] = df[multi_scale_cols].fillna(df[multi_scale_cols].median())
+            
+            logger.info(f"多尺度特征计算完成，新增 {len(multi_scale_cols)} 个跨周期特征")
             return df
             
         except Exception as e:
-            logger.error(f"计算基础特征失败: {e}")
-            raise
-    
+            logger.error(f"计算多尺度特征失败：{e}")
+            logger.warning("多尺度特征计算失败，降级为仅使用日线特征")
+            return daily_df if daily_df is not None else pd.DataFrame()
+
     def _calculate_price_features(
         self,
         df: pd.DataFrame,
         config: Dict[str, Any]
     ) -> pd.DataFrame:
-        """计算价格相关特征"""
+        """
+        计算价格相关特征（增强版）
+
+        包含以下指标：
+        1. 收益率特征
+        2. 价格动量
+        3. 波动率特征
+        4. 价格位置
+        5. 振幅和缺口
+        6. 价格形态
+        """
         try:
+            close = df['close']
+            high = df['high']
+            low = df['low']
+            open_price = df['open']
+
+            # 使用字典收集所有新列，最后一次性 concat 避免 DataFrame 碎片化
+            new_columns = {}
+
             # 1. 收益率特征
-            df['return_1d'] = df['close'].pct_change(1)
-            df['return_3d'] = df['close'].pct_change(3)
-            df['return_5d'] = df['close'].pct_change(5)
-            df['return_10d'] = df['close'].pct_change(10)
-            
+            return_periods = [1, 3, 5, 10, 20]
+            for period in return_periods:
+                new_columns[f'return_{period}d'] = close.pct_change(period)
+
+            # 对数收益率（更稳定）
+            new_columns['log_return_1d'] = np.log(close / close.shift(1))
+            new_columns['log_return_5d'] = np.log(close / close.shift(5))
+
             # 2. 价格动量
-            df['price_momentum_5'] = df['close'] / df['close'].shift(5) - 1
-            df['price_momentum_10'] = df['close'] / df['close'].shift(10) - 1
-            
+            momentum_periods = [5, 10, 20, 60]
+            for period in momentum_periods:
+                new_columns[f'price_momentum_{period}'] = close / close.shift(period) - 1
+
             # 3. 波动率特征（滚动标准差）
-            df['volatility_5'] = df['return_1d'].rolling(window=5).std()
-            df['volatility_10'] = df['return_1d'].rolling(window=10).std()
-            df['volatility_20'] = df['return_1d'].rolling(window=20).std()
-            
+            vol_periods = [5, 10, 20, 30]
+            vol_results = {}
+            for period in vol_periods:
+                vol_results[f'volatility_{period}'] = close.pct_change().rolling(window=period).std()
+            new_columns.update(vol_results)
+
+            # 波动率比率（短期/长期）
+            new_columns['volatility_ratio_5_20'] = vol_results['volatility_5'] / (vol_results['volatility_20'] + 1e-10)
+
             # 4. 价格位置（当前价格在区间中的位置）
-            df['price_position_10'] = (df['close'] - df['close'].rolling(window=10).min()) / \
-                                     (df['close'].rolling(window=10).max() - df['close'].rolling(window=10).min())
-            df['price_position_20'] = (df['close'] - df['close'].rolling(window=20).min()) / \
-                                     (df['close'].rolling(window=20).max() - df['close'].rolling(window=20).min())
-            
-            # 5. 振幅
-            df['amplitude'] = (df['high'] - df['low']) / df['close']
-            df['amplitude_ma5'] = df['amplitude'].rolling(window=5).mean()
-            
-            logger.debug(f"价格特征计算完成，添加特征数: 13")
+            position_periods = [10, 20, 60, 120]
+            for period in position_periods:
+                highest = close.rolling(window=period).max()
+                lowest = close.rolling(window=period).min()
+                new_columns[f'price_position_{period}'] = (close - lowest) / (highest - lowest + 1e-10)
+
+            # 5. 振幅特征
+            amplitude = (high - low) / close
+            new_columns['amplitude'] = amplitude
+            new_columns['amplitude_ma5'] = pd.Series(amplitude).rolling(window=5).mean()
+            new_columns['amplitude_ma10'] = pd.Series(amplitude).rolling(window=10).mean()
+
+            # 6. 缺口特征
+            gap = open_price / close.shift(1) - 1
+            new_columns['gap'] = gap
+            new_columns['gap_abs'] = abs(gap)
+            new_columns['gap_direction'] = np.sign(gap)
+
+            # 7. K 线形态特征
+            new_columns['body_size'] = abs(close - open_price) / close
+            new_columns['upper_shadow'] = (high - close.clip(lower=open_price)) / close
+            new_columns['lower_shadow'] = (low.clip(upper=open_price) - open_price) / close
+            new_columns['is_bullish'] = (close > open_price).astype(int)
+
+            # 8. 价格相对强度
+            new_columns['high_low_ratio'] = (close - low) / (high - low + 1e-10)
+
+            # 9. 累计收益率
+            new_columns['cum_return_5d'] = close.pct_change(5).rolling(window=5).mean()
+            new_columns['cum_return_10d'] = close.pct_change(10).rolling(window=10).mean()
+
+            # 一次性添加所有新列
+            if new_columns:
+                df = pd.concat([df, pd.DataFrame(new_columns)], axis=1)
+
+            # 重置索引以确保索引连续
+            df = df.reset_index(drop=True)
+
+            logger.debug(f"价格特征计算完成，添加特征数：{len([c for c in df.columns if 'return' in c or 'momentum' in c or 'volatility' in c or 'price' in c or 'amplitude' in c or 'gap' in c or 'body' in c or 'shadow' in c])}")
             return df
             
         except Exception as e:
-            logger.error(f"计算价格特征失败: {e}")
+            logger.error(f"计算价格特征失败：{e}")
             raise
-    
+
     def _calculate_technical_features(
         self,
         df: pd.DataFrame,
         config: Dict[str, Any]
     ) -> pd.DataFrame:
-        """计算技术指标特征"""
+        """
+        计算技术指标特征（增强版）
+
+        包含以下指标：
+        1. 趋势指标：MA、EMA、MACD
+        2. 动量指标：RSI、KDJ、Williams %R、ROC、CCI
+        3. 波动率指标：布林带、ATR
+        4. 压力支撑指标：价格位置、通道突破
+        """
         try:
-            # 1. 移动平均线
-            ma_periods = config.get('ma_periods', [5, 10, 20])
+            close = df['close']
+            high = df['high']
+            low = df['low']
+            volume = df['volume']
+
+            # 使用字典收集所有新列，最后一次性 concat 避免 DataFrame 碎片化
+            new_columns = {}
+
+            # ==================== 趋势指标 ====================
+            # 1. 移动平均线 (MA)
+            ma_periods = config.get('ma_periods', [5, 10, 20, 60])
+            ma_results = {}
             for period in ma_periods:
-                df[f'ma_{period}'] = df['close'].rolling(window=period).mean()
-                df[f'ma_{period}_ratio'] = df['close'] / df[f'ma_{period}'] - 1
-            
-            # 2. RSI指标
+                ma_results[period] = close.rolling(window=period).mean()
+                new_columns[f'ma_{period}'] = ma_results[period]
+                new_columns[f'ma_{period}_ratio'] = close / ma_results[period] - 1
+
+            # 2. 指数移动平均线 (EMA)
+            ema_periods = [12, 26, 50]
+            ema_results = {}
+            for period in ema_periods:
+                ema_results[period] = close.ewm(span=period, adjust=False).mean()
+                new_columns[f'ema_{period}'] = ema_results[period]
+
+            # EMA 交叉信号
+            new_columns['ema_ratio'] = ema_results[12] / ema_results[26] - 1
+
+            # 3. MACD 指标
+            macd_params = config.get('macd_params', {'fast': 12, 'slow': 26, 'signal': 9})
+            ema_fast = close.ewm(span=macd_params['fast'], adjust=False).mean()
+            ema_slow = close.ewm(span=macd_params['slow'], adjust=False).mean()
+            macd = ema_fast - ema_slow
+            new_columns['macd'] = macd
+            macd_signal = macd.ewm(span=macd_params['signal'], adjust=False).mean()
+            new_columns['macd_signal'] = macd_signal
+            new_columns['macd_hist'] = macd - macd_signal
+            new_columns['macd_direction'] = np.sign(macd.diff())
+
+            # ==================== 动量指标 ====================
+            # 4. RSI 指标
             rsi_period = config.get('rsi_period', 6)
-            delta = df['close'].diff()
+            delta = close.diff()
             gain = (delta.where(delta > 0, 0)).rolling(window=rsi_period).mean()
             loss = (-delta.where(delta < 0, 0)).rolling(window=rsi_period).mean()
-            rs = gain / loss
-            df['rsi'] = 100 - (100 / (1 + rs))
-            
-            # 3. MACD指标
-            macd_params = config.get('macd_params', {'fast': 12, 'slow': 26, 'signal': 9})
-            ema_fast = df['close'].ewm(span=macd_params['fast'], adjust=False).mean()
-            ema_slow = df['close'].ewm(span=macd_params['slow'], adjust=False).mean()
-            df['macd'] = ema_fast - ema_slow
-            df['macd_signal'] = df['macd'].ewm(span=macd_params['signal'], adjust=False).mean()
-            df['macd_hist'] = df['macd'] - df['macd_signal']
-            
-            # 4. 布林带
-            df['bb_middle'] = df['close'].rolling(window=20).mean()
-            bb_std = df['close'].rolling(window=20).std()
-            df['bb_upper'] = df['bb_middle'] + 2 * bb_std
-            df['bb_lower'] = df['bb_middle'] - 2 * bb_std
-            df['bb_position'] = (df['close'] - df['bb_lower']) / (df['bb_upper'] - df['bb_lower'])
-            
-            # 5. KDJ指标
-            low_9 = df['low'].rolling(window=9).min()
-            high_9 = df['high'].rolling(window=9).max()
-            rsv = (df['close'] - low_9) / (high_9 - low_9) * 100
-            df['kdj_k'] = rsv.ewm(alpha=1/3, adjust=False).mean()
-            df['kdj_d'] = df['kdj_k'].ewm(alpha=1/3, adjust=False).mean()
-            df['kdj_j'] = 3 * df['kdj_k'] - 2 * df['kdj_d']
-            
-            logger.debug(f"技术指标特征计算完成")
+            rs = gain / (loss + 1e-10)
+            rsi = 100 - (100 / (1 + rs))
+            new_columns['rsi'] = rsi
+            new_columns['rsi_change'] = rsi.diff()
+
+            # 5. KDJ 指标
+            low_9 = low.rolling(window=9).min()
+            high_9 = high.rolling(window=9).max()
+            rsv = (close - low_9) / (high_9 - low_9 + 1e-10) * 100
+            kdj_k = rsv.ewm(alpha=1/3, adjust=False).mean()
+            kdj_d = kdj_k.ewm(alpha=1/3, adjust=False).mean()
+            new_columns['kdj_k'] = kdj_k
+            new_columns['kdj_d'] = kdj_d
+            new_columns['kdj_j'] = 3 * kdj_k - 2 * kdj_d
+
+            # 6. Williams %R 指标
+            williams_period = 14
+            highest_high = high.rolling(window=williams_period).max()
+            lowest_low = low.rolling(window=williams_period).min()
+            new_columns['williams_r'] = -100 * (highest_high - close) / (highest_high - lowest_low + 1e-10)
+
+            # 7. ROC (Rate of Change) 变化率指标
+            roc_periods = [5, 10, 20]
+            for period in roc_periods:
+                new_columns[f'roc_{period}'] = (close - close.shift(period)) / (close.shift(period) + 1e-10) * 100
+
+            # 8. CCI (Commodity Channel Index) 商品通道指数
+            cci_period = 20
+            tp = (high + low + close) / 3
+            ma_tp = tp.rolling(window=cci_period).mean()
+            mad_tp = tp.rolling(window=cci_period).apply(lambda x: np.mean(np.abs(x - x.mean())))
+            new_columns['cci'] = (tp - ma_tp) / (0.015 * mad_tp + 1e-10)
+
+            # ==================== 波动率指标 ====================
+            # 9. 布林带
+            bb_period = 20
+            bb_middle = close.rolling(window=bb_period).mean()
+            bb_std = close.rolling(window=bb_period).std()
+            bb_upper = bb_middle + 2 * bb_std
+            bb_lower = bb_middle - 2 * bb_std
+            new_columns['bb_middle'] = bb_middle
+            new_columns['bb_upper'] = bb_upper
+            new_columns['bb_lower'] = bb_lower
+            new_columns['bb_position'] = (close - bb_lower) / (bb_upper - bb_lower + 1e-10)
+            bb_width = (bb_upper - bb_lower) / bb_middle
+            new_columns['bb_width'] = bb_width
+            new_columns['bb_squeeze'] = (bb_width < bb_width.rolling(window=20).quantile(0.1)).astype(int)
+
+            # 10. ATR (Average True Range) 平均真实波幅
+            atr_period = 14
+            tr1 = high - low
+            tr2 = abs(high - close.shift(1))
+            tr3 = abs(low - close.shift(1))
+            tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
+            atr = tr.rolling(window=atr_period).mean()
+            new_columns['atr'] = atr
+            new_columns['atr_ratio'] = atr / close
+
+            # 11. 历史波动率
+            vol_periods = [10, 20, 30]
+            for period in vol_periods:
+                new_columns[f'volatility_{period}'] = close.pct_change().rolling(window=period).std()
+
+            # ==================== 压力支撑指标 ====================
+            # 12. 价格位置指标
+            position_periods = [20, 60, 120]
+            for period in position_periods:
+                highest = high.rolling(window=period).max()
+                lowest = low.rolling(window=period).min()
+                new_columns[f'price_position_{period}'] = (close - lowest) / (highest - lowest + 1e-10)
+
+            # 13. 通道突破信号
+            breakout_periods = [20, 60]
+            for period in breakout_periods:
+                highest = high.rolling(window=period).max()
+                lowest = low.rolling(window=period).min()
+                new_columns[f'breakout_{period}'] = (close >= highest).astype(int) - (close <= lowest).astype(int)
+
+            # 14. 价格动量
+            momentum_periods = [5, 10, 20]
+            for period in momentum_periods:
+                new_columns[f'momentum_{period}'] = close - close.shift(period)
+                new_columns[f'momentum_ratio_{period}'] = close.pct_change(period)
+
+            # 一次性添加所有新列
+            if new_columns:
+                df = pd.concat([df, pd.DataFrame(new_columns)], axis=1)
+
+            # 重置索引以确保索引连续
+            df = df.reset_index(drop=True)
+
+            logger.debug(f"技术指标特征计算完成，共{len([c for c in df.columns if 'ma' in c or 'ema' in c or 'rsi' in c or 'macd' in c or 'kdj' in c or 'bb' in c or 'atr' in c or 'volatility' in c or 'momentum' in c])}个指标")
             return df
-            
+
         except Exception as e:
-            logger.error(f"计算技术指标特征失败: {e}")
+            logger.error(f"计算技术指标特征失败：{e}")
             raise
-    
+
     def _calculate_volume_features(
         self,
         df: pd.DataFrame,
         config: Dict[str, Any]
     ) -> pd.DataFrame:
-        """计算成交量相关特征"""
+        """
+        计算成交量相关特征（增强版）
+
+        包含以下指标：
+        1. 成交量变化率
+        2. 成交量移动平均
+        3. 量价关系
+        4. 成交额特征
+        5. OBV 能量潮
+        6. 成交量相对位置
+        """
         try:
+            close = df['close']
+            volume = df['volume']
+            turnover = df['turnover']
+
+            # 使用字典收集所有新列，最后一次性 concat 避免 DataFrame 碎片化
+            new_columns = {}
+
             # 1. 成交量变化率
-            df['volume_change'] = df['volume'].pct_change(1)
-            df['volume_change_3d'] = df['volume'].pct_change(3)
-            
+            new_columns['volume_change'] = volume.pct_change(1)
+            new_columns['volume_change_3d'] = volume.pct_change(3)
+            new_columns['volume_change_5d'] = volume.pct_change(5)
+
             # 2. 成交量移动平均
-            df['volume_ma5'] = df['volume'].rolling(window=5).mean()
-            df['volume_ma10'] = df['volume'].rolling(window=10).mean()
-            df['volume_ratio'] = df['volume'] / df['volume_ma5']
-            
+            volume_ma_periods = [5, 10, 20]
+            volume_ma_results = {}
+            for period in volume_ma_periods:
+                volume_ma_results[period] = volume.rolling(window=period).mean()
+                new_columns[f'volume_ma{period}'] = volume_ma_results[period]
+
+            # 使用已计算的 volume_ma_results，避免依赖未存在的 df 列
+            new_columns['volume_ratio'] = volume / volume_ma_results[5]
+            new_columns['volume_ratio_ma10'] = volume / volume_ma_results[10]
+
             # 3. 量价关系
-            df['price_volume_corr'] = df['close'].rolling(window=10).corr(df['volume'])
-            
+            new_columns['price_volume_corr'] = close.rolling(window=10).corr(volume)
+
+            # 量价配合信号
+            price_up = close.diff() > 0
+            volume_up = volume.diff() > 0
+            new_columns['volume_price_sync'] = (price_up == volume_up).astype(int)
+
             # 4. 成交额特征
-            df['turnover_change'] = df['turnover'].pct_change(1)
-            df['turnover_ma5'] = df['turnover'].rolling(window=5).mean()
-            
-            logger.debug(f"成交量特征计算完成")
+            turnover_ma_results = {}
+            new_columns['turnover_change'] = turnover.pct_change(1)
+            new_columns['turnover_change_3d'] = turnover.pct_change(3)
+            turnover_ma_results[5] = turnover.rolling(window=5).mean()
+            turnover_ma_results[10] = turnover.rolling(window=10).mean()
+            new_columns['turnover_ma5'] = turnover_ma_results[5]
+            new_columns['turnover_ma10'] = turnover_ma_results[10]
+            new_columns['turnover_ratio'] = turnover / turnover_ma_results[5]
+
+            # 5. OBV 能量潮 (On-Balance Volume)
+            direction = np.sign(close.diff())
+            obv = (volume * direction).cumsum()
+            new_columns['obv'] = obv
+            new_columns['obv_ma5'] = pd.Series(obv).rolling(window=5).mean()
+            new_columns['obv_ma10'] = pd.Series(obv).rolling(window=10).mean()
+            new_columns['obv_change'] = pd.Series(obv).pct_change(1)
+
+            # 6. 成交量相对位置
+            vol_positions = {}
+            vol_periods = [20, 60]
+            for period in vol_periods:
+                vol_max = volume.rolling(window=period).max()
+                vol_min = volume.rolling(window=period).min()
+                vol_positions[f'volume_position_{period}'] = (volume - vol_min) / (vol_max - vol_min + 1e-10)
+            new_columns.update(vol_positions)
+
+            # 7. 成交量突破信号
+            volume_breakouts = {}
+            for period in [5, 10, 20]:
+                vol_max = volume.rolling(window=period).max()
+                volume_breakouts[f'volume_breakout_{period}'] = (volume >= vol_max).astype(int)
+            new_columns.update(volume_breakouts)
+
+            # 8. 量比指标（使用已计算的 volume_ma_results）
+            new_columns['volume_ratio_5d'] = volume / volume_ma_results[5]
+            new_columns['volume_ratio_10d'] = volume / volume_ma_results[10]
+
+            # 9. 换手率相关特征
+            estimated_volume_shares = turnover / (close + 1e-10)
+            new_columns['turnover_velocity'] = estimated_volume_shares.diff()
+
+            # 10. 成交量波动率
+            new_columns['volume_volatility'] = volume.pct_change().rolling(window=10).std()
+
+            # 一次性添加所有新列，避免 DataFrame 碎片化
+            if new_columns:
+                df = pd.concat([df, pd.DataFrame(new_columns)], axis=1)
+
+            # 重置索引以确保索引连续
+            df = df.reset_index(drop=True)
+
+            logger.debug(f"成交量特征计算完成，共{len([c for c in df.columns if 'volume' in c or 'turnover' in c or 'obv' in c])}个指标")
             return df
-            
+
         except Exception as e:
-            logger.error(f"计算成交量特征失败: {e}")
+            logger.error(f"计算成交量特征失败：{e}")
             raise
-    
+
+    async def _calculate_external_features(
+        self,
+        df: pd.DataFrame,
+        config: Dict[str, Any],
+        db: Session
+    ) -> pd.DataFrame:
+        """
+        计算外部特征（方案 E：外部特征引入）
+
+        包含以下指标：
+        1. 大盘指数收益率（上证指数、深证成指等）
+        2. 个股相对大盘的超额收益
+        3. 市场情绪指标（涨跌家数比、换手率等）
+        4. 北向资金流向（如有数据）
+
+        Args:
+            df: 股票特征 DataFrame
+            config: 特征配置
+            db: 数据库会话
+
+        Returns:
+            添加了外部特征的 DataFrame
+        """
+        try:
+            if not config.get('external_features', True):
+                logger.debug("外部特征已禁用")
+                return df
+
+            # 获取配置的大盘指数代码列表
+            market_index_codes = config.get('market_index_codes', ['1A0001', '399001'])
+            lookback_window = config.get('lookback_window', 10)
+
+            # 获取日期范围用于同步指数数据
+            if 'trade_date' not in df.columns or len(df) == 0:
+                logger.warning("DataFrame 为空或缺少 trade_date 列，跳过外部特征计算")
+                return df
+
+            min_date = df['trade_date'].min()
+            max_date = df['trade_date'].max()
+
+            # 为每个大盘指数计算特征
+            for index_code in market_index_codes:
+                logger.info(f"计算外部特征：获取指数 {index_code} 数据")
+
+                # 获取指数数据
+                index_data = await self._get_market_index_data(index_code, lookback_window + 50, db)
+
+                if not index_data or len(index_data) == 0:
+                    logger.warning(f"无法获取指数 {index_code} 数据，跳过该指数")
+                    continue
+
+                # 转换为 DataFrame
+                index_df = pd.DataFrame(index_data)
+                index_df['trade_date'] = pd.to_datetime(index_df['trade_date'])
+                index_df = index_df.sort_values('trade_date').reset_index(drop=True)
+
+                # 计算指数收益率
+                index_df[f'index_return_1d_{index_code}'] = index_df['close'].pct_change(1)
+                index_df[f'index_return_3d_{index_code}'] = index_df['close'].pct_change(3)
+                index_df[f'index_return_5d_{index_code}'] = index_df['close'].pct_change(5)
+
+                # 指数动量
+                index_df[f'index_momentum_{index_code}'] = index_df['close'] / index_df['close'].shift(5) - 1
+
+                # 指数波动率
+                index_df[f'index_volatility_{index_code}'] = index_df['close'].pct_change().rolling(window=5).std()
+
+                # 将指数特征合并到股票数据
+                # 使用 trade_date 作为键进行左连接
+                df = df.merge(
+                    index_df[['trade_date', f'index_return_1d_{index_code}',
+                              f'index_return_3d_{index_code}', f'index_return_5d_{index_code}',
+                              f'index_momentum_{index_code}', f'index_volatility_{index_code}']],
+                    on='trade_date',
+                    how='left'
+                )
+
+                logger.info(f"已添加指数 {index_code} 的特征")
+
+            # 计算相对强弱指标（个股相对于大盘的表现）
+            for index_code in market_index_codes:
+                return_col = f'index_return_1d_{index_code}'
+                if return_col in df.columns:
+                    # 超额收益 = 个股收益 - 指数收益
+                    if 'return_1d' in df.columns:
+                        df[f'excess_return_{index_code}'] = df['return_1d'] - df[return_col]
+
+                    # 相对强度 = 个股价格 / 指数价格
+                    if 'close' in df.columns and 'close' in index_df.columns:
+                        # 重新获取指数 close 用于计算
+                        index_close_map = index_df.set_index('trade_date')['close']
+                        df[f'relative_strength_{index_code}'] = df.apply(
+                            lambda row: row['close'] / index_close_map.get(row['trade_date'], np.nan)
+                            if pd.notna(row['trade_date']) else np.nan,
+                            axis=1
+                        )
+
+            # 市场情绪代理指标（使用全市场成交量/个股成交量的比率）
+            # 这里简化处理，使用指数成交量作为市场情绪代理
+            for index_code in market_index_codes:
+                if 'volume' in df.columns:
+                    # 获取指数成交量
+                    index_volume_map = index_df.set_index('trade_date')['volume'] if 'volume' in index_df.columns else None
+                    if index_volume_map is not None:
+                        df[f'market_volume_{index_code}'] = df.apply(
+                            lambda row: index_volume_map.get(row['trade_date'], np.nan)
+                            if pd.notna(row['trade_date']) else np.nan,
+                            axis=1
+                        )
+                        # 量比（个股成交量/市场成交量）
+                        df[f'volume_ratio_market_{index_code}'] = df['volume'] / (df[f'market_volume_{index_code}'] + 1e-10)
+
+            # 填充 NaN 值（使用向前填充，然后使用中位数）
+            external_feature_cols = [col for col in df.columns if any(
+                prefix in col for prefix in ['index_', 'excess_', 'relative_', 'market_volume_', 'volume_ratio_market_']
+            )]
+
+            if external_feature_cols:
+                df[external_feature_cols] = df[external_feature_cols].ffill().bfill()
+                # 如果还有 NaN，使用中位数填充
+                df[external_feature_cols] = df[external_feature_cols].fillna(df[external_feature_cols].median())
+
+            logger.info(f"外部特征计算完成，新增 {len(external_feature_cols)} 个外部特征")
+            return df
+
+        except Exception as e:
+            logger.error(f"计算外部特征失败：{e}")
+            # 降级处理：返回原始 DataFrame，不添加外部特征
+            logger.warning("外部特征计算失败，降级为不使用外部特征")
+            return df
+
     def normalize_features(
         self,
         features: pd.DataFrame,
@@ -695,14 +1188,9 @@ class FeatureEngineeringService:
             kline_data = await self._get_kline_data(stock_code, lookback_days + 50, db)
 
             # 计算最小数据要求
-            min_data_requirement = self._calculate_minimum_data_requirement(lookback_days)
-
-            if len(kline_data) < min_data_requirement:
-                logger.warning(f"数据不足，降级为串行计算: 需要{min_data_requirement}天，实际{len(kline_data)}天")
-                return await self._extract_features_with_fallback(
-                    stock_code, kline_data, lookback_days, feature_config
-                )
-
+            # 数据不足时直接抛出异常
+            if len(kline_data) < 30:
+                raise ValueError(f"数据不足：{len(kline_data)}天，需要至少 30 天")
             # 转换为DataFrame
             df = pd.DataFrame(kline_data)
             df['trade_date'] = pd.to_datetime(df['trade_date'])
@@ -715,21 +1203,15 @@ class FeatureEngineeringService:
             if initial_len > filtered_len:
                 logger.warning(f"过滤掉{initial_len - filtered_len}条close价格为0的数据")
 
-            if len(df) < min_data_requirement:
-                logger.warning(f"过滤后数据不足，降级为串行计算: 需要{min_data_requirement}天，实际{len(df)}天")
-                return await self._extract_features_with_fallback(
-                    stock_code, kline_data, lookback_days, feature_config
-                )
-
-            # 获取自适应特征配置
-            adaptive_config = self._get_adaptive_feature_config(len(df), feature_config)
+            if len(df) < 30:
+                raise ValueError(f"数据不足：{len(df)}天，需要至少 30 天")
 
             # 使用线程池并行计算各类特征
             with concurrent.futures.ThreadPoolExecutor(max_workers=self.max_workers) as executor:
                 # 提交特征计算任务
-                future_price = executor.submit(self._calculate_price_features, df.copy(), adaptive_config)
-                future_technical = executor.submit(self._calculate_technical_features, df.copy(), adaptive_config)
-                future_volume = executor.submit(self._calculate_volume_features, df.copy(), adaptive_config)
+                future_price = executor.submit(self._calculate_price_features, df.copy(), feature_config)
+                future_technical = executor.submit(self._calculate_technical_features, df.copy(), feature_config)
+                future_volume = executor.submit(self._calculate_volume_features, df.copy(), feature_config)
 
                 # 合并结果
                 df_price = future_price.result()
@@ -746,6 +1228,11 @@ class FeatureEngineeringService:
 
             vol_cols = [col for col in df_volume.columns if col not in features_df.columns]
             features_df[vol_cols] = df_volume[vol_cols]
+
+            # 方案 E: 外部特征引入（大盘指数、市场情绪等）
+            if feature_config.get('external_features', True) and db is not None:
+                features_df = await self._calculate_external_features(features_df, feature_config, db)
+
 
             # 智能NaN处理：保留最新数据，只对训练集进行dropna
             latest_price = float(features_df['close'].iloc[-1])
@@ -773,15 +1260,10 @@ class FeatureEngineeringService:
             # 最终清理：删除仍有NaN的行
             training_df = training_df.dropna()
 
-            # 如果训练数据太少，使用降级策略
+            # 数据不足时抛出异常，不再使用降级策略
             if len(training_df) < 20:
-                logger.warning(f"训练数据不足({len(training_df)}行)，使用降级特征计算")
-                features_df = await self._extract_features_with_fallback(
-                    stock_code, kline_data, lookback_days, adaptive_config
-                )
-            else:
-                # 只保留最近lookback_days天的训练数据
-                features_df = training_df.tail(lookback_days).reset_index(drop=True)
+                raise ValueError(f"数据不足：{len(training_df)}天，需要至少 20 天")
+            features_df = training_df.reset_index(drop=True)
 
             logger.info(f"并行特征提取完成: {stock_code}, 特征维度: {features_df.shape}")
             return features_df
