@@ -164,7 +164,7 @@ DEFAULT_KNN_PARAMS = {
 cd backend && source venv/bin/activate
 
 # 测试单股（约 3-5 分钟）
-python scripts/lstm_knn_backtest.py --stocks 000001,000007 --horizons 1,3,5 --verbose
+python scripts/lstm_knn_backtest.py --stocks 000001,000007 --horizons 1,2,3 --verbose
 ```
 
 ### 第二阶段：10 股回测
@@ -173,7 +173,7 @@ python scripts/lstm_knn_backtest.py --stocks 000001,000007 --horizons 1,3,5 --ve
 
 ```bash
 # 10 股回测（约 15-20 分钟）
-python scripts/lstm_knn_backtest.py --limit 10 --horizons 1,3,5 --verbose
+python scripts/lstm_knn_backtest.py --limit 10 --horizons 1,2,3 --verbose
 ```
 
 ### 第三阶段：全量回测
@@ -182,7 +182,7 @@ python scripts/lstm_knn_backtest.py --limit 10 --horizons 1,3,5 --verbose
 
 ```bash
 # 全量回测（约 2-3 小时）
-python scripts/lstm_knn_backtest.py --horizons 1,3,5 --output backtest_results.json
+python scripts/lstm_knn_backtest.py --horizons 1,2,3 --output backtest_results.json
 ```
 
 ---

@@ -105,7 +105,9 @@ default_feature_config = {
 
 ### 预测准确率实测（2026-03-31 21:42 更新）
 
-**3 只股票回测结果**:
+> **注**: 系统预测周期已调整为 **1 天/2 天/3 天**，回测数据待更新。以下保留历史 1/3/5 天数据供参考。
+
+**3 只股票回测结果** (历史数据，1/3/5 天):
 
 | 股票 | Horizon | RMSE | MAE | 方向准确率 | 训练时长 |
 |-----|---------|------|-----|-----------|---------|
@@ -119,10 +121,12 @@ default_feature_config = {
 | 000012 | 3 天 | 0.0171 | 0.0117 | 43.6% | 52 秒 |
 | 000012 | 5 天 | 0.0171 | 0.0114 | 40.9% | 44 秒 |
 
-**平均方向准确率**:
+**平均方向准确率** (历史数据):
 - 1 天：49.7%（2/3 股票 >50%）
 - 3 天：50.6%（2/3 股票 >50%）
 - 5 天：44.9%
+
+**当前配置**: 预测周期 **1 天/2 天/3 天**
 
 **总训练时间**: 324 秒（3 只股票×3 周期 = 9 个模型）
 
@@ -136,7 +140,7 @@ default_feature_config = {
 cd backend && source venv/bin/activate
 
 # 测试 3 只股票，验证训练时间和准确率
-python scripts/lstm_knn_backtest.py --stocks 000001,000007,000012 --horizons 1,3,5 --verbose
+python scripts/lstm_knn_backtest.py --stocks 000001,000007,000012 --horizons 1,2,3 --verbose
 ```
 
 **预期结果**:
@@ -147,7 +151,7 @@ python scripts/lstm_knn_backtest.py --stocks 000001,000007,000012 --horizons 1,3
 
 ```bash
 # 10 股回测
-python scripts/lstm_knn_backtest.py --limit 10 --horizons 1,3,5 --verbose
+python scripts/lstm_knn_backtest.py --limit 10 --horizons 1,2,3 --verbose
 ```
 
 ---
