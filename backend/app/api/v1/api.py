@@ -31,8 +31,6 @@ from app.api.v1 import hot_stocks
 from app.api.v1 import market_sentiment
 # 导入股票基本信息API
 from app.api.v1 import stock_basic_info
-# 导入KNN预测API
-from app.api.v1 import knn_prediction
 # 导入增强KNN预测API
 from app.api.v1 import knn_enhanced
 # 导入KNN批量预测API
@@ -150,9 +148,6 @@ api_router.include_router(ai_stock_selection_router, prefix="/ai-stock-selection
 # 股票基本信息API（新增）
 api_router.include_router(stock_basic_info.router, tags=["股票基本信息"])
 
-# KNN预测API（新增）
-api_router.include_router(knn_prediction.router, prefix="/knn-prediction", tags=["KNN价格预测"])
-
 # 增强KNN预测API（v2.0）
 api_router.include_router(knn_enhanced.router, prefix="/knn-enhanced", tags=["增强KNN预测"])
 
@@ -202,14 +197,6 @@ api_router.include_router(monthly_trading_day_probability.router, prefix="/month
 # 多维价格分析API（新增）
 api_router.include_router(multi_dimensional_price_analysis.router, prefix="/multi-dimensional-analysis", tags=["多维价格分析"])
 
-# KNN预测准确率API（新增）
-from app.api.v1 import knn_accuracy
-api_router.include_router(knn_accuracy.router, tags=["KNN预测准确率"])
-
-# KNN预测验证API（新增）
-from app.api.v1 import knn_validation
-api_router.include_router(knn_validation.router, tags=["KNN预测验证"])
-
 # KNN回测API（新增）
 from app.api.v1 import knn_backtest
 api_router.include_router(knn_backtest.router, tags=["KNN回测"])
@@ -227,6 +214,18 @@ api_router.include_router(lstm_training.router, prefix="/lstm-knn", tags=["LSTM-
 api_router.include_router(lstm_prediction.router, prefix="/lstm-knn", tags=["LSTM-KNN预测"])
 api_router.include_router(lstm_evaluation.router, prefix="/lstm-knn", tags=["LSTM-KNN评估"])
 api_router.include_router(lstm_batch.router, prefix="/lstm-knn", tags=["LSTM-KNN批量"])
+
+# LSTM 专家系统 API（第 2 周新实现）
+from app.api.v1.lstm_new import training as lstm_new_training, prediction as lstm_new_prediction, models as lstm_new_models
+api_router.include_router(lstm_new_training.router, prefix="/lstm-new", tags=["LSTM 专家 - 训练"])
+api_router.include_router(lstm_new_prediction.router, prefix="/lstm-new", tags=["LSTM 专家 - 预测"])
+api_router.include_router(lstm_new_models.router, prefix="/lstm-new", tags=["LSTM 专家 - 模型管理"])
+
+# KNN 新系统 API（v3.0 重构版）
+from app.api.v1.knn_new import prediction as knn_new_prediction, training as knn_new_training, models as knn_new_models
+api_router.include_router(knn_new_prediction.router, prefix="/knn-new", tags=["KNN 新系统 - 预测"])
+api_router.include_router(knn_new_training.router, prefix="/knn-new", tags=["KNN 新系统 - 训练"])
+api_router.include_router(knn_new_models.router, prefix="/knn-new", tags=["KNN 新系统 - 模型管理"])
 
 # 个股分析专家API（新增）
 api_router.include_router(stock_expert_analysis.router, prefix="/stock-expert-analysis", tags=["个股分析专家"])
