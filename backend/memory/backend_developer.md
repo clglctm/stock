@@ -112,12 +112,31 @@ from app.api.v1.knn_new import prediction as knn_new_prediction
 api_router.include_router(knn_new_prediction.router, prefix="/knn-new", tags=["KNN 新系统"])
 ```
 
+## 已完成工作
+
+### 旧系统下线准备（2026-04-03）
+
+**文档创建**: `backend/docs/legacy_system_removal_plan.md`
+
+**待删除文件统计**:
+- 旧 KNN 服务文件：~30 个
+- 旧 LSTM-KNN 服务文件：~10 个
+- 旧 API 路由文件：~6 个
+- 旧模型文件：~3 个
+
+**保留文件评估**:
+- `knn/advanced/lightweight_knn.py` - 与新系统重叠，待评估
+- `knn/ann/faiss_enhanced.py` - 与新系统重叠，待评估
+- `knn/distance_metrics/mahalanobis_enhanced.py` - 与新系统重叠，待评估
+
 ## 待办事项
 
-1. [ ] 旧系统文件清单确认
-2. [ ] 旧系统下线计划制定
-3. [ ] 数据库迁移脚本准备
-4. [ ] DQN 系统重构支持
+1. [ ] 代码审查（2026-04-04 ~ 2026-04-05）
+2. [ ] 备份旧代码（2026-04-06）
+3. [ ] 删除旧文件（2026-04-07）
+4. [ ] 清理导入引用（2026-04-08）
+5. [ ] 验证测试（2026-04-09）
+6. [ ] DQN 系统重构支持
 
 ## 相关文档
 
