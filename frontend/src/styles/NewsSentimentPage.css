@@ -1,0 +1,811 @@
+/**
+ * 新闻情感分析页面样式 v2.0
+ * =========================
+ * 现代化UI设计 - 玻璃拟态风格
+ * 配色方案：利好=红色，利空=绿色（中国股市习惯）
+ */
+
+/* ==================== 基础布局 ==================== */
+
+.news-sentiment-page {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #0A1628 0%, #0F1B2E 50%, #1A2332 100%);
+  min-height: 100vh;
+}
+
+/* ==================== 页面头部 ==================== */
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(24, 144, 255, 0.15);
+}
+
+.page-header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+  background: linear-gradient(135deg, #1890FF 0%, #722ED1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 1px;
+}
+
+.back-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(114, 46, 209, 0.1));
+  border: 1px solid rgba(24, 144, 255, 0.25);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.back-button:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.2), rgba(114, 46, 209, 0.2));
+  border-color: rgba(24, 144, 255, 0.4);
+  box-shadow: 0 8px 24px rgba(24, 144, 255, 0.25);
+}
+
+/* ==================== 筛选区域 ==================== */
+
+.filter-section {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.05), rgba(114, 46, 209, 0.03));
+  border: 1px solid rgba(24, 144, 255, 0.12);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  margin-bottom: 28px;
+}
+
+.filter-group {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-group label {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.5px;
+}
+
+.filter-group input,
+.filter-group select {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.filter-group input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+  outline: none;
+  border-color: #1890FF;
+  box-shadow: 0 0 0 4px rgba(24, 144, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.filter-group select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231890FF' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+}
+
+.filter-group select option {
+  background: #1A2332;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 抓取按钮 */
+.fetch-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 32px;
+  background: linear-gradient(135deg, #1890FF 0%, #722ED1 100%);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(24, 144, 255, 0.35);
+  white-space: nowrap;
+}
+
+.fetch-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(24, 144, 255, 0.5);
+}
+
+.fetch-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==================== 情感统计区域 ==================== */
+
+.sentiment-stats {
+  margin-bottom: 28px;
+}
+
+.sentiment-stats h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sentiment-stats h2::before {
+  content: '';
+  width: 4px;
+  height: 20px;
+  background: linear-gradient(180deg, #1890FF, #722ED1);
+  border-radius: 2px;
+}
+
+/* 统计卡片网格 */
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  position: relative;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* 卡片顶部装饰线 */
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+}
+
+/* 利好卡片 - 红色 */
+.stat-card.stat-positive::before {
+  background: linear-gradient(90deg, #EF4444, #DC2626);
+}
+.stat-card.stat-positive .stat-value {
+  color: #EF4444;
+}
+.stat-card.stat-positive:hover {
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 12px 32px rgba(239, 68, 68, 0.15);
+}
+
+/* 利空卡片 - 绿色 */
+.stat-card.stat-negative::before {
+  background: linear-gradient(90deg, #22C55E, #16A34A);
+}
+.stat-card.stat-negative .stat-value {
+  color: #22C55E;
+}
+.stat-card.stat-negative:hover {
+  border-color: rgba(34, 197, 94, 0.3);
+  box-shadow: 0 12px 32px rgba(34, 197, 94, 0.15);
+}
+
+/* 中性卡片 - 灰色 */
+.stat-card.stat-neutral::before {
+  background: linear-gradient(90deg, #9CA3AF, #6B7280);
+}
+.stat-card.stat-neutral .stat-value {
+  color: #9CA3AF;
+}
+
+/* 总计卡片 - 蓝色 */
+.stat-card.stat-total::before {
+  background: linear-gradient(90deg, #1890FF, #722ED1);
+}
+.stat-card.stat-total .stat-value {
+  background: linear-gradient(135deg, #1890FF, #722ED1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-card.stat-total:hover {
+  border-color: rgba(24, 144, 255, 0.3);
+  box-shadow: 0 12px 32px rgba(24, 144, 255, 0.2);
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* ==================== 比例显示区域 ==================== */
+
+.sentiment-ratio {
+  display: flex;
+  gap: 24px;
+  padding: 20px 24px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+}
+
+.ratio-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ratio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ratio-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.ratio-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ratio-value.positive {
+  color: #EF4444;
+}
+.ratio-value.negative {
+  color: #22C55E;
+}
+.ratio-value.neutral {
+  color: #9CA3AF;
+}
+
+/* 进度条 */
+.ratio-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ratio-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.ratio-fill.positive {
+  background: linear-gradient(90deg, #EF4444, #DC2626);
+}
+.ratio-fill.negative {
+  background: linear-gradient(90deg, #22C55E, #16A34A);
+}
+.ratio-fill.neutral {
+  background: linear-gradient(90deg, #9CA3AF, #6B7280);
+}
+
+/* ==================== 图表区域 ==================== */
+
+.charts-section {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.chart-container {
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  min-height: 320px;
+  transition: all 0.3s ease;
+}
+
+.chart-container:hover {
+  border-color: rgba(24, 144, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.chart-container h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-container h3::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  background: linear-gradient(180deg, #1890FF, #722ED1);
+  border-radius: 2px;
+}
+
+/* ==================== 新闻列表区域 ==================== */
+
+.news-list-section {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.news-list-section h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.news-list-section h3::before {
+  content: '';
+  width: 4px;
+  height: 20px;
+  background: linear-gradient(180deg, #1890FF, #722ED1);
+  border-radius: 2px;
+}
+
+.news-container {
+  max-height: 700px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+/* 自定义滚动条 */
+.news-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.news-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 3px;
+}
+
+.news-container::-webkit-scrollbar-thumb {
+  background: rgba(24, 144, 255, 0.3);
+  border-radius: 3px;
+}
+
+.news-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 144, 255, 0.5);
+}
+
+/* ==================== 新闻卡片 ==================== */
+
+.news-item {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+}
+
+.news-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateX(4px);
+}
+
+/* 利好 - 红色 */
+.news-item.sentiment-positive {
+  border-left-color: #EF4444;
+}
+.news-item.sentiment-positive:hover {
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.1);
+}
+
+/* 利空 - 绿色 */
+.news-item.sentiment-negative {
+  border-left-color: #22C55E;
+}
+.news-item.sentiment-negative:hover {
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.1);
+}
+
+/* 中性 - 灰色 */
+.news-item.sentiment-neutral {
+  border-left-color: #9CA3AF;
+}
+
+/* 新闻头部 */
+.news-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.news-source {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 5px 12px;
+  background: rgba(24, 144, 255, 0.1);
+  border-radius: 20px;
+  border: 1px solid rgba(24, 144, 255, 0.2);
+}
+
+/* 情感标签徽章 */
+.sentiment-label {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.sentiment-positive .sentiment-label {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.sentiment-negative .sentiment-label {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22C55E;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.sentiment-neutral .sentiment-label {
+  background: rgba(156, 163, 175, 0.15);
+  color: #9CA3AF;
+  border: 1px solid rgba(156, 163, 175, 0.3);
+}
+
+/* 情感分数和置信度 */
+.sentiment-score,
+.confidence {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+/* LLM 分析徽章 */
+.llm-badge {
+  padding: 4px 10px;
+  background: linear-gradient(135deg, rgba(114, 46, 209, 0.2), rgba(24, 144, 255, 0.2));
+  border: 1px solid rgba(114, 46, 209, 0.3);
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #A78BFA;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 新闻标题 */
+.news-title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.5;
+}
+
+/* 影响程度和持续时长 */
+.news-impact {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.impact-tag {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.impact-tag.impact-high {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.impact-tag.impact-medium {
+  background: rgba(250, 173, 20, 0.15);
+  color: #FAAD14;
+  border: 1px solid rgba(250, 173, 20, 0.3);
+}
+
+.impact-tag.impact-low {
+  background: rgba(24, 144, 255, 0.15);
+  color: #1890FF;
+  border: 1px solid rgba(24, 144, 255, 0.3);
+}
+
+.duration-tag {
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* 关键因素标签 */
+.key-factors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.factors-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-right: 4px;
+}
+
+.factor-tag {
+  padding: 5px 14px;
+  background: rgba(24, 144, 255, 0.08);
+  border: 1px solid rgba(24, 144, 255, 0.2);
+  border-radius: 16px;
+  font-size: 12px;
+  color: #60A5FA;
+  transition: all 0.2s ease;
+}
+
+.factor-tag:hover {
+  background: rgba(24, 144, 255, 0.15);
+  border-color: rgba(24, 144, 255, 0.4);
+}
+
+/* 新闻元数据 */
+.news-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 12px;
+}
+
+.stock-code,
+.publish-time {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 4px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 新闻内容 */
+.news-content {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+}
+
+.news-content p {
+  margin: 0;
+}
+
+/* 分析理由 */
+.reasoning {
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, rgba(114, 46, 209, 0.08), rgba(24, 144, 255, 0.05));
+  border-left: 3px solid rgba(114, 46, 209, 0.4);
+  border-radius: 0 12px 12px 0;
+}
+
+.reasoning-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+  margin-right: 8px;
+}
+
+.reasoning-text {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.6;
+}
+
+/* ==================== 状态提示 ==================== */
+
+.loading-state,
+.no-data-message {
+  text-align: center;
+  padding: 60px 20px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.error-message {
+  padding: 16px 20px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+  color: #EF4444;
+  margin-top: 16px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==================== 响应式设计 ==================== */
+
+@media (max-width: 1200px) {
+  .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .charts-section {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-section {
+    flex-wrap: wrap;
+  }
+
+  .filter-group input,
+  .filter-group select {
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 768px) {
+  .news-sentiment-page {
+    padding: 16px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .page-header h1 {
+    font-size: 24px;
+  }
+
+  .filter-section {
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .filter-group {
+    width: 100%;
+  }
+
+  .filter-group input,
+  .filter-group select {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .fetch-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .stats-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-value {
+    font-size: 28px;
+  }
+
+  .sentiment-ratio {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .news-item {
+    padding: 16px;
+  }
+
+  .news-header {
+    gap: 8px;
+  }
+
+  .news-title {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 36px;
+  }
+}

@@ -10,7 +10,7 @@ KNN批量预测数据模型
 创建时间: 2025-10-13
 """
 
-from sqlalchemy import Column, Integer, String, Date, DECIMAL, JSON, TIMESTAMP, Text, CheckConstraint, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Date, DECIMAL, JSON, TIMESTAMP, Text, CheckConstraint, UniqueConstraint, Boolean
 from app.core.database import Base
 from datetime import datetime, date
 from typing import Dict, Any, Optional
@@ -55,7 +55,8 @@ class KNNBatchPrediction(Base):
     
     # 关联的详细预测记录
     prediction_ids = Column(JSON, comment="关联的knn_enhanced_predictions表记录ID")
-    
+
+
     # 已移除回测与验证字段（实际价格/涨跌幅、验证状态/时间）
     
     # 时间戳
@@ -141,9 +142,9 @@ class KNNBatchPrediction(Base):
             # 状态
             'status': self.status,
             'error_message': self.error_message,
-            
+
             # 预测ID（用于查看详情）
-            'prediction_ids': self.prediction_ids if self.prediction_ids else {}
+            'prediction_ids': self.prediction_ids if self.prediction_ids else {},
         }
     
     @staticmethod
@@ -151,17 +152,18 @@ class KNNBatchPrediction(Base):
         batch_date: date,
         stock_code: str,
         stock_name: str,
-        prediction_result: Dict[str, Any]
+        prediction_result: Dict[str, Any],
+        
     ) -> 'KNNBatchPrediction':
         """
         从预测结果创建KNNBatchPrediction记录
-        
+
         Args:
             batch_date: 批次日期
             stock_code: 股票代码
             stock_name: 股票名称
             prediction_result: 预测结果字典（来自前端BatchPredictionResult）
-            
+
         Returns:
             KNNBatchPrediction: 新的批量预测记录
         """

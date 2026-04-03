@@ -164,7 +164,7 @@ class SortResultsService {
       const result: ApiResponse<SortResultsResponse> = await response.json();
       
       if (!result.success) {
-        throw new Error(result.message || '获取排序结果失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取排序结果失败');
       }
 
       // 缓存结果
@@ -220,7 +220,7 @@ class SortResultsService {
       const result: ApiResponse<SortStatisticsResponse> = await response.json();
       
       if (!result.success) {
-        throw new Error(result.message || '获取排序统计信息失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取排序统计信息失败');
       }
 
       // 缓存结果

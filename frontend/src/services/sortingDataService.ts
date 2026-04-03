@@ -69,7 +69,6 @@ class SortingDataService {
           return {
             success: true,
             data: cached.data,
-            message: '从缓存获取数据'
           };
         }
       }
@@ -104,13 +103,12 @@ class SortingDataService {
       return {
         success: true,
         data: result.data,
-        message: '获取排序数据成功'
       };
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error.message : '获取排序数据失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }
@@ -164,13 +162,12 @@ class SortingDataService {
 
       return {
         success: true,
-        message: '排序数据刷新成功'
       };
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error.message : '刷新排序数据失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }

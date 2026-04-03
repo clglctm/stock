@@ -72,6 +72,9 @@ class StockTradingEnv(gym.Env):
         self.future_prices_cache = {}  # 缓存未来价格 {step_index: {"1day": price, "3day": price, "5day": price}}
         self.episode_balances = []  # 当前 episode 每步总资产（用于多目标奖励的波动率与回撤）
         
+        # 阶段一优化：数据预加载标志
+        self._data_loaded = False  # 标记数据是否已预加载
+        
         # 定义动作和观察空间（状态维度由 state_builder 决定，无 state_builder 时用默认维度）
         state_dim = state_builder.get_state_dimension() if state_builder else STATE_DIMENSION
         self.action_space = spaces.Discrete(ACTION_SPACE_SIZE)  # 0: 卖出, 1: 持有, 2: 买入

@@ -25,13 +25,30 @@ logger = logging.getLogger(__name__)
 
 class PerformanceOptimizer:
     """性能优化器"""
-    
+
     def __init__(self):
         self.logger = logging.getLogger(__name__)
-        
+
         # 性能配置
         self.max_concurrent_tasks = 5  # 最大并发任务数
-        self.semaphore = asyncio.Semaphore(self.max_concurrent_tasks)
+        self._semaphore: Optional[asyncio.Semaphore] = None  # 惰性初始化
+        self._event_loop_id: Optional[int] = None  # 记录事件循环ID
+
+    def _ensure_initialized(self) -> None:
+        """确保异步原语已初始化（惰性初始化），支持跨事件循环"""
+        try:
+            current_loop = asyncio.get_running_loop()
+            current_loop_id = id(current_loop)
+        except RuntimeError:
+            current_loop_id = None
+
+        # 如果事件循环变化，需要重新初始化异步原语
+        if self._event_loop_id != current_loop_id:
+            self._semaphore = None
+            self._event_loop_id = current_loop_id
+
+        if self._semaphore is None:
+            self._semaphore = asyncio.Semaphore(self.max_concurrent_tasks)
         
         # 内存配置
         self.max_memory_percent = 80  # 最大内存使用率
@@ -49,18 +66,23 @@ class PerformanceOptimizer:
     ) -> List[Any]:
         """
         在并发限制下执行任务
-        
+
         Args:
             tasks: 任务列表
             max_concurrent: 最大并发数
-        
+
         Returns:
             执行结果列表
         """
         if max_concurrent is None:
             max_concurrent = self.max_concurrent_tasks
-        
-        semaphore = asyncio.Semaphore(max_concurrent)
+
+        # 确保初始化，如果需要不同的并发数则创建新的
+        if max_concurrent == self.max_concurrent_tasks:
+            self._ensure_initialized()
+            semaphore = self._semaphore
+        else:
+            semaphore = asyncio.Semaphore(max_concurrent)
         
         async def bounded_task(task):
             async with semaphore:

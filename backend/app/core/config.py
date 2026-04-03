@@ -7,8 +7,7 @@ class Settings(BaseSettings):
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
     
-    # 数据库配置
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://chenli:password@localhost:5432/stock_analysis")
+    # 数据库配置 - 已迁移至 database_manager，不再使用 DATABASE_URL
     
     # Redis配置
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://localhost:6379")
@@ -17,11 +16,11 @@ class Settings(BaseSettings):
     BACKEND_CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001", "http://localhost:3002", "http://127.0.0.1:3002", "http://localhost:8000", "http://127.0.0.1:8000"]
     
     # AI服务配置
-    DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "sk-82a91e5e3fda4dff95e51a64ff995f1d")
+    DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
     DEEPSEEK_API_URL: str = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com/v1")
     DEEPSEEK_MODEL: str = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
     
-    QWEN_API_KEY: str = os.getenv("QWEN_API_KEY", "sk-test-key")
+    QWEN_API_KEY: str = os.getenv("QWEN_API_KEY", "")
     QWEN_API_URL: str = os.getenv("QWEN_API_URL", "http://36.213.69.43:8000/v1")
     QWEN_MODEL: str = os.getenv("QWEN_MODEL", "llm")
     
@@ -40,7 +39,7 @@ class Settings(BaseSettings):
     FUSION_CONFIDENCE_THRESHOLD: float = float(os.getenv("FUSION_CONFIDENCE_THRESHOLD", "0.7"))
     
     # 安全配置
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "your-secret-key-here-change-in-production")
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "")
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     

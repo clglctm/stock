@@ -1,9 +1,9 @@
 /**
  * 股票搜索选择组件
  * ================
- * 
+ *
  * 提供可搜索的股票代码/名称选择功能
- * 
+ *
  * 作者: 股票分析大师团队
  * 版本: v1.0
  * 创建时间: 2025-10-27
@@ -35,7 +35,7 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
   onMatch,
   placeholder = '输入股票代码或名称',
   label = '',
-  type
+  type,
 }) => {
   const [options, setOptions] = useState<StockOption[]>([]);
   const [filteredOptions, setFilteredOptions] = useState<StockOption[]>([]);
@@ -56,7 +56,10 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
   // 点击外部关闭下拉框
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -80,7 +83,7 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
 
     setIsLoading(true);
     try {
-      const result = await stockService.searchStocks({ q: query, limit: 20 });
+      const result = await stockService.searchStocks({ q: query, limit: 10 });
       setOptions(result.stocks);
       setFilteredOptions(result.stocks);
     } catch (error) {
@@ -97,7 +100,7 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
     const newValue = e.target.value;
     setSearchValue(newValue);
     onChange(newValue);
-    
+
     setIsOpen(true);
 
     // 清除之前的定时器
@@ -105,34 +108,34 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
       clearTimeout(searchTimeoutRef.current);
     }
 
-    // 设置新的定时器
+    // 设置新的定时器（150ms 延迟）
     searchTimeoutRef.current = setTimeout(() => {
       handleSearch(newValue);
-    }, 300);
+    }, 150);
   };
 
   // 选择股票
   const handleSelectStock = (stock: StockOption) => {
     const selectedValue = type === 'code' ? stock.code : stock.name;
     const matchedValue = type === 'code' ? stock.name : stock.code;
-    
+
     console.log('选择股票:', { stock, type, selectedValue, matchedValue });
-    
+
     // 更新输入框的值
     setSearchValue(selectedValue);
-    
+
     // 如果有匹配回调，触发它（这会更新完整表单）
     if (onMatch) {
       console.log('触发 onMatch 回调:', { code: stock.code, name: stock.name });
       onMatch({
         code: stock.code,
-        name: stock.name
+        name: stock.name,
       });
     } else {
       // 没有匹配回调时，才调用 onChange
       onChange(selectedValue);
     }
-    
+
     setIsOpen(false);
   };
 
@@ -146,13 +149,13 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
   };
 
   return (
-    <div className="stock-search-select" ref={wrapperRef}>
-      {label && <label className="select-label">{label}</label>}
-      <div className="select-container">
-        <div className="input-wrapper">
+    <div className='stock-search-select' ref={wrapperRef}>
+      {label && <label className='select-label'>{label}</label>}
+      <div className='select-container'>
+        <div className='input-wrapper'>
           <input
-            type="text"
-            className="search-input"
+            type='text'
+            className='search-input'
             placeholder={placeholder}
             value={searchValue}
             onChange={handleInputChange}
@@ -160,31 +163,33 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
           />
           {searchValue && (
             <button
-              className="clear-button"
+              className='clear-button'
               onClick={handleClear}
-              type="button"
+              type='button'
             >
               ✕
             </button>
           )}
         </div>
-        
+
         {isOpen && (options.length > 0 || isLoading) && (
-          <div className="dropdown-menu">
+          <div className='dropdown-menu'>
             {isLoading ? (
-              <div className="dropdown-item">搜索中...</div>
+              <div className='dropdown-item'>搜索中...</div>
             ) : options.length === 0 ? (
-              <div className="dropdown-item">未找到匹配的股票</div>
+              <div className='dropdown-item'>未找到匹配的股票</div>
             ) : (
               options.map((stock, index) => (
                 <div
                   key={index}
-                  className="dropdown-item"
+                  className='dropdown-item'
                   onClick={() => handleSelectStock(stock)}
                 >
-                  <span className="stock-code">{stock.code}</span>
-                  <span className="stock-name">{stock.name}</span>
-                  {stock.market && <span className="stock-market">{stock.market}</span>}
+                  <span className='stock-code'>{stock.code}</span>
+                  <span className='stock-name'>{stock.name}</span>
+                  {stock.market && (
+                    <span className='stock-market'>{stock.market}</span>
+                  )}
                 </div>
               ))
             )}
@@ -196,4 +201,3 @@ const StockSearchSelect: React.FC<StockSearchSelectProps> = ({
 };
 
 export default StockSearchSelect;
-

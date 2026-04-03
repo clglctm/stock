@@ -25,6 +25,12 @@ from app.services.knn.distance_metrics.mahalanobis import (
     MahalanobisKNNRegressor,
     create_mahalanobis_knn
 )
+from app.services.knn.distance_metrics.mahalanobis_enhanced import (
+    MahalanobisDistanceEnhanced,
+    MahalanobisKNNEnhanced,
+    create_mahalanobis_knn_enhanced,
+    benchmark_mahalanobis_enhanced
+)
 from app.services.knn.distance_metrics.pearson import (
     PearsonDistance,
     PearsonKNNRegressor,
@@ -44,10 +50,15 @@ __all__ = [
     'WeightedKNeighborsRegressor',
     'AdaptiveWeightOptimizer',
     'create_weighted_knn_regressor',
-    # 新增
+    # 马氏距离
     'MahalanobisDistance',
     'MahalanobisKNNRegressor',
     'create_mahalanobis_knn',
+    'MahalanobisDistanceEnhanced',
+    'MahalanobisKNNEnhanced',
+    'create_mahalanobis_knn_enhanced',
+    'benchmark_mahalanobis_enhanced',
+    # Pearson 和自适应
     'PearsonDistance',
     'PearsonKNNRegressor',
     'create_pearson_knn',

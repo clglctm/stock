@@ -98,14 +98,17 @@ class KNNBatchPredictService:
             batch_date = date.today()
             logger.info(f"开始批量预测: batch_date={batch_date}, force={force}")
             
-            # 初始化进度
+            # 初始化进度（is_running 将在获取股票列表后设为 True，total 也在那时更新）
             self.prediction_progress = {
-                'is_running': True,
+                'is_running': False,  # 修复 1: 初始为 False，避免 shell 脚本过早打印进度
                 'total': 0,
                 'current': 0,
                 'current_stock': '',
                 'success_count': 0,
                 'failed_count': 0,
+                'skipped_count': 0,
+                'saved_count': 0,
+                'filtered_count': 0,
                 'start_time': datetime.now().isoformat()
             }
             
@@ -117,6 +120,10 @@ class KNNBatchPredictService:
                 
                 if existing_count > 0:
                     logger.info(f"当日批量预测已存在{existing_count}条记录，跳过执行")
+                    # 更新进度显示
+                    self.prediction_progress['total'] = existing_count
+                    self.prediction_progress['is_running'] = False
+                    self.prediction_progress['success_count'] = existing_count
                     return {
                         'total': existing_count,
                         'success': existing_count,
@@ -137,12 +144,14 @@ class KNNBatchPredictService:
                 
                 logger.info(f"强制模式：清空knn_batch_predict表所有历史数据，删除{deleted}条记录（共{total_before}条）")
             
-            # 获取stock_kline_data表中的所有股票列表
-            from app.models.stock import StockKlineData
-            
-            # 查询stock_kline_data表中所有不重复的股票代码
-            stock_codes_query = independent_db.query(StockKlineData.stock_code).distinct().all()
-            stock_codes = [row[0] for row in stock_codes_query]
+            # 获取 stocks 表中的股票列表（权威来源，包含所有有效 A 股）
+            from app.models.stock import Stock
+
+            # 查询 stocks 表中所有股票代码
+            stock_list = independent_db.query(Stock.code, Stock.name).all()
+            stock_codes = [stock.code for stock in stock_list]
+
+            logger.info(f"从 stocks 表获取到{len(stock_codes)}只股票")
 
             # 跳过无意义的指数代码（用户指定）
             # 支持多种写法：如 sh000001 / sz399001 / 399001 / 1A0001 / 1B0300 等
@@ -167,17 +176,19 @@ class KNNBatchPredictService:
             stock_codes = [c for c in stock_codes if normalize_base(c) not in skip_index_set]
             skipped_count = before_count - len(stock_codes)
             if skipped_count > 0:
-                logger.info(f"根据配置跳过{skipped_count}个指数代码的预测（已排除: {', '.join(sorted(list(skip_index_set)))}）")
+                logger.info(f"根据配置跳过{skipped_count}个指数代码的预测（已排除：{', '.join(sorted(list(skip_index_set)))}）")
+            else:
+                logger.info(f"指数代码过滤完成：保留{len(stock_codes)}只股票")
 
             # 性能优化：股票筛选（只预测高价值股票）
             try:
                 from app.core.performance_config import performance_config
                 top_n = performance_config.top_n_stocks
                 if top_n is not None and top_n > 0 and len(stock_codes) > top_n:
-                    # 按MagicSort分数筛选前N只股票
-                    logger.info(f"启用股票筛选: 从{len(stock_codes)}只筛选前{top_n}只")
+                    # 按 MagicSort 分数筛选前 N 只股票
+                    logger.info(f"启用股票筛选：从{len(stock_codes)}只筛选前{top_n}只")
 
-                    # 查询MagicSort分数
+                    # 查询 MagicSort 分数
                     magic_sort_list = independent_db.query(MagicSort).filter(
                         MagicSort.stock_code.in_(stock_codes)
                     ).order_by(MagicSort.magic_score.asc()).limit(top_n).all()
@@ -186,28 +197,32 @@ class KNNBatchPredictService:
                     filtered_count = len(stock_codes) - len(filtered_codes)
 
                     stock_codes = filtered_codes
-                    logger.info(f"股票筛选完成: 保留{len(stock_codes)}只，跳过{filtered_count}只（基于MagicSort分数）")
+                    logger.info(f"股票筛选完成：保留{len(stock_codes)}只，跳过{filtered_count}只（基于 MagicSort 分数）")
             except Exception as e:
-                logger.debug(f"股票筛选跳过: {e}")
+                logger.debug(f"股票筛选跳过：{e}")
 
             if not stock_codes:
-                logger.warning("stock_kline_data表中没有股票数据")
+                logger.warning("stocks 表中没有股票数据")
                 return {
                     'total': 0,
                     'success': 0,
                     'failed': 0,
                     'batch_date': batch_date.isoformat(),
-                    'error': 'stock_kline_data表中没有股票数据'
+                    'error': 'stocks 表中没有股票数据'
                 }
             
-            logger.info(f"从stock_kline_data表获取到{len(stock_codes)}只股票，开始KNN集成学习算法预测")
-            
+            self.prediction_progress["total"] = len(stock_codes)  # 立即更新总数，让 shell 脚本能正确显示进度
+            self.prediction_progress['is_running'] = True  # 修复 1: 股票列表获取完成，开始预测
+            logger.info(f"从 stocks 表获取到{len(stock_codes)}只股票，开始 KNN 集成学习算法预测")
+            print(f"[KNN] 初始化中（{len(stock_codes)}只股票）...")
+
             # 批量查询股票名称映射（优化性能，减少数据库查询）
             from app.models.stock import Stock
-            
+
             # 1. 批量查询stocks表，构建股票名称映射字典
             stock_name_map = {}
             try:
+                print(f"[KNN] 正在查询股票名称...")
                 stock_list = independent_db.query(Stock.code, Stock.name).filter(
                     Stock.code.in_(stock_codes)
                 ).all()
@@ -283,6 +298,10 @@ class KNNBatchPredictService:
             try:
                 cache_stats_before = kline_cache_service.get_cache_stats()
                 logger.info(f"预加载K线数据前缓存状态: {cache_stats_before}")
+                print(f"[KNN] 正在预加载K线数据（{len(stock_codes)}只股票，预计需要30-60秒）...")
+
+                import time
+                preload_start = time.time()
 
                 # 预加载所有股票的K线数据（取最长预测天数）
                 # _accurate_check_sample_count 需要 800 天数据，设置 1000 天提供缓冲
@@ -293,14 +312,37 @@ class KNNBatchPredictService:
                     db=independent_db
                 )
 
+                preload_elapsed = time.time() - preload_start
                 cache_stats_after = kline_cache_service.get_cache_stats()
                 logger.info(f"预加载K线数据后缓存状态: {cache_stats_after}")
+                print(f"[KNN] K线数据预加载完成（耗时{preload_elapsed:.1f}秒）")
             except Exception as e:
                 logger.warning(f"预加载K线数据失败: {e}，将逐个查询")
-            
+                print(f"[KNN] K线数据预加载失败: {e}")
+
+            # 预加载交易日历（避免在处理第一只股票时因网络请求卡住）
+            try:
+                from app.utils.trading_calendar import get_trading_calendar
+                print(f"[KNN] 正在预加载交易日历...")
+                logger.info("预加载交易日历...")
+                calendar = get_trading_calendar()
+                if calendar is not None:
+                    logger.info(f"交易日历预加载成功，共{len(calendar)}个交易日")
+                    print(f"[KNN] 交易日历预加载完成")
+                else:
+                    logger.warning("交易日历预加载失败，将在处理股票时逐个获取")
+                    print(f"[KNN] 交易日历预加载失败")
+            except Exception as e:
+                logger.warning(f"预加载交易日历失败: {e}，将在处理股票时逐个获取")
+                print(f"[KNN] 交易日历预加载失败: {e}")
+
             # 更新总数
             self.prediction_progress['total'] = len(magic_stocks)
-            
+
+            # 日志输出：开始预测
+            logger.info(f"开始 KNN 批量预测：总共{len(magic_stocks)}只股票")
+            print(f"[KNN] 股票列表构建完成：总共{len(magic_stocks)}只股票，开始预测...")
+
             # 智能优先级并发预测
             results = await self._predict_with_priority(magic_stocks, independent_db)
 
@@ -562,8 +604,8 @@ class KNNBatchPredictService:
                                 # 检查股票的最新交易日期是否满足条件
                                 if stock_latest_date != latest_trading_day and stock_latest_date != previous_trading_day:
                                     logger.warning(
-                                        f"跳过股票{stock.stock_code}: 最新数据日期{stock_latest_date} "
-                                        f"不是最新交易日{latest_trading_day}或前一个交易日{previous_trading_day}"
+                                        f"股票{stock.stock_code}数据新鲜度检查不通过：最新数据日期={stock_latest_date}, "
+                                        f"最新交易日={latest_trading_day}, 前一个交易日={previous_trading_day}"
                                     )
                                     self.prediction_progress['current'] += 1
                                     self.prediction_progress['failed_count'] += 1
@@ -572,7 +614,7 @@ class KNNBatchPredictService:
                                         'stock_name': stock.stock_name,
                                         'status': 'skipped',
                                         'error_message': (
-                                            f"最新数据日期{stock_latest_date}不是最新交易日{latest_trading_day} "
+                                            f"股票最新交易日期 ({stock_latest_date}) 不等于最新交易日 ({latest_trading_day}) "
                                             f"或前一个交易日{previous_trading_day}"
                                         )
                                     }
@@ -605,30 +647,25 @@ class KNNBatchPredictService:
                         sample_thresholds = knn_algorithm_config.get_sample_thresholds()
                         minimum_samples = sample_thresholds['minimum_samples']
                         
-                        # 对1天、2天、3天预测分别进行准确的样本数检查
-                        sample_counts = []
-                        for days in [1, 2, 3]:
-                            sample_count = await check_service._accurate_check_sample_count(
-                                stock.stock_code, days, check_db
-                            )
-                            sample_counts.append(sample_count)
-                        
-                        # 检查是否有任何预测天数的样本数不足
-                        insufficient_days = [days for days, count in zip([1, 2, 3], sample_counts) if count < minimum_samples]
-                        if insufficient_days:
-                            logger.warning(f"跳过股票{stock.stock_code}: 训练样本不足 "
-                                         f"(1天={sample_counts[0]}, 2天={sample_counts[1]}, 3天={sample_counts[2]}, "
-                                         f"需要至少={minimum_samples})")
-                            # 更新失败计数
+                        # 【性能优化】合并样本检查：只检查 3 天预测的样本数（最严格条件）
+                        # 原理：3 天预测需要的回溯天数最多，如果 3 天样本充足，则 1 天、2 天也一定充足
+                        # 这样可以减少 2/3 的样本检查开销（从 3 次降到 1 次）
+                        sample_count = await check_service._accurate_check_sample_count(
+                            stock.stock_code, 3, check_db  # 使用最大预测天数 3 天
+                        )
+
+                        if sample_count < minimum_samples:
+                            # 静默跳过，只更新计数
                             self.prediction_progress['current'] += 1
-                            self.prediction_progress['failed_count'] += 1
-                            # 直接返回，不进入预测流程，不保存记录
+                            self.prediction_progress['skipped_count'] = self.prediction_progress.get('skipped_count', 0) + 1
                             return {
                                 'stock_code': stock.stock_code,
                                 'stock_name': stock.stock_name,
                                 'status': 'skipped',
-                                'error_message': f"训练样本不足: 1天={sample_counts[0]}, 2天={sample_counts[1]}, 3天={sample_counts[2]}, 需要至少={minimum_samples}"
+                                'skip_reason': '训练样本不足'
                             }
+
+                        logger.debug(f"样本检查通过：{stock.stock_code}, 可用样本={sample_count}")
                     finally:
                         # 确保检查用的数据库会话被正确关闭
                         try:
@@ -764,19 +801,16 @@ class KNNBatchPredictService:
                 except Exception as e:
                     # 检查是否是样本不足异常
                     if isinstance(e, InsufficientSampleError):
-                        logger.warning(f"跳过股票{stock.stock_code}: 训练样本不足 ({e.actual_samples}条)")
-                        error_result = {
+                        # 静默跳过，只更新计数
+                        self.prediction_progress['current'] += 1
+                        self.prediction_progress['skipped_count'] = self.prediction_progress.get('skipped_count', 0) + 1
+                        # 样本不足的股票不保存到数据库
+                        return {
                             'stock_code': stock.stock_code,
                             'stock_name': stock.stock_name,
-                            'status': 'skipped',  # 标记为跳过
-                            'error_message': f"训练样本不足: 仅{e.actual_samples}条，需要至少{e.required_samples}条"
+                            'status': 'skipped',
+                            'skip_reason': '训练样本不足'
                         }
-                        # 修正层：样本不足的股票不保存到数据库
-                        # 更新失败计数（skipped也计入failed_count）
-                        self.prediction_progress['current'] += 1
-                        self.prediction_progress['failed_count'] += 1
-                        # 直接返回，不保存记录
-                        return error_result
                     else:
                         logger.error(f"预测股票{stock.stock_code}失败: {e}")
                         error_result = {

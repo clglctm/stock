@@ -16,10 +16,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { V4PageWrapper, HolographicCard } from '../components/ui';
 import lstmKnnService from '../services/lstmKnnService';
-import {
-  BatchRunResponse,
-  StrongSignal,
-} from '../types/lstmKnn';
+import { BatchRunResponse, StrongSignal } from '../types/lstmKnn';
 import StrongSignalTable from '../components/lstmKnn/StrongSignalTable';
 import '../styles/v4-shared.css';
 
@@ -28,7 +25,10 @@ interface Props {
   onSettingsClick?: () => void;
 }
 
-const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) => {
+const LstmKnnHybridPage: React.FC<Props> = ({
+  onBackToMain,
+  onSettingsClick,
+}) => {
   const [isRunning, setIsRunning] = useState(false);
   const [runStats, setRunStats] = useState<BatchRunResponse | null>(null);
   const [signals, setSignals] = useState<StrongSignal[]>([]);
@@ -47,7 +47,9 @@ const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) =
       } else {
         setSignals([]);
         setSignalsBatchTime(null);
-        setError(response.error || '获取强烈买入信号失败');
+        setError(
+          (response.error as unknown as string) || '获取强烈买入信号失败'
+        );
       }
     } catch (err) {
       setSignals([]);
@@ -71,7 +73,7 @@ const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) =
         setRunStats(response.data);
       } else {
         setRunStats(null);
-        setError(response.error || '批量预测执行失败');
+        setError((response.error as unknown as string) || '批量预测执行失败');
       }
     } catch (err) {
       setRunStats(null);
@@ -85,54 +87,64 @@ const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) =
   const statsCards = useMemo(() => {
     if (!runStats) return null;
     return (
-      <div className="v4-stats-row">
+      <div className='v4-stats-row'>
         <HolographicCard
-          icon="📊"
-          title="股票总数"
+          icon='📊'
+          title='股票总数'
           description={`${runStats.total_stocks} 只`}
-          glowColor="blue"
-          variant="default"
-        />
+          glowColor='blue'
+          variant='default'
+        >
+          <div className='v4-stat-value'>{runStats.total_stocks}</div>
+        </HolographicCard>
         <HolographicCard
-          icon="✅"
-          title="已完成"
+          icon='✅'
+          title='已完成'
           description={`${runStats.completed} 只`}
-          glowColor="green"
-          variant="default"
-        />
+          glowColor='purple'
+          variant='default'
+        >
+          <div className='v4-stat-value'>{runStats.completed}</div>
+        </HolographicCard>
         <HolographicCard
-          icon="❌"
-          title="失败"
+          icon='❌'
+          title='失败'
           description={`${runStats.failures} 只`}
-          glowColor="red"
-          variant="default"
-        />
+          glowColor='orange'
+          variant='default'
+        >
+          <div className='v4-stat-value'>{runStats.failures}</div>
+        </HolographicCard>
         <HolographicCard
-          icon="🎯"
-          title="强烈买入信号"
+          icon='🎯'
+          title='强烈买入信号'
           description={`${runStats.strong_signals} 个`}
-          glowColor="purple"
-          variant="default"
-        />
+          glowColor='purple'
+          variant='default'
+        >
+          <div className='v4-stat-value'>{runStats.strong_signals}</div>
+        </HolographicCard>
         <HolographicCard
-          icon="⏱️"
-          title="耗时"
+          icon='⏱️'
+          title='耗时'
           description={`${runStats.duration_seconds} 秒`}
-          glowColor="cyan"
-          variant="default"
-        />
+          glowColor='cyan'
+          variant='default'
+        >
+          <div className='v4-stat-value'>{runStats.duration_seconds}</div>
+        </HolographicCard>
       </div>
     );
   }, [runStats]);
 
   return (
     <V4PageWrapper
-      title="LSTM-KNN 混合模型"
-      subtitle="深度学习与机器学习的强强联合，发现最具潜力的买入信号"
+      title='LSTM-KNN 混合模型'
+      subtitle='深度学习与机器学习的强强联合，发现最具潜力的买入信号'
       showParticles={true}
       particleCount={35}
-      backgroundColor="mesh"
-      contentClassName="v4-lstm-content"
+      backgroundColor='mesh'
+      contentClassName='v4-lstm-content'
     >
       <style>{`
         .v4-lstm-content {
@@ -209,9 +221,9 @@ const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) =
       `}</style>
 
       {/* 页面头部 */}
-      <div className="v4-header-actions">
+      <div className='v4-header-actions'>
         <button
-          className="v4-run-btn"
+          className='v4-run-btn'
           onClick={handleRunBatch}
           disabled={isRunning}
         >
@@ -219,7 +231,7 @@ const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) =
         </button>
         {onSettingsClick && (
           <button
-            className="v4-header-btn v4-glass-blue"
+            className='v4-header-btn v4-glass-blue'
             onClick={onSettingsClick}
           >
             ⚙️ 系统设置
@@ -229,8 +241,8 @@ const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) =
 
       {/* 错误提示 */}
       {error && (
-        <div className="v4-error-banner v4-glass-orange">
-          <span className="v4-error-icon">❌</span>
+        <div className='v4-error-banner v4-glass-orange'>
+          <span className='v4-error-icon'>❌</span>
           <span>{error}</span>
         </div>
       )}
@@ -239,52 +251,75 @@ const LstmKnnHybridPage: React.FC<Props> = ({ onBackToMain, onSettingsClick }) =
       {statsCards}
 
       {/* 主要内容区域 */}
-      <div className="v4-content-flow">
+      <div className='v4-content-flow'>
         {/* 数据流连接线 */}
-        <div className="v4-flow-line">
-          <svg width="100%" height="2">
+        <div className='v4-flow-line'>
+          <svg width='100%' height='2'>
             <defs>
-              <linearGradient id="flow-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(114, 46, 209, 0.2)" />
-                <stop offset="100%" stopColor="rgba(114, 46, 209, 0.6)" />
+              <linearGradient
+                id='flow-gradient'
+                x1='0%'
+                y1='0%'
+                x2='100%'
+                y2='0%'
+              >
+                <stop offset='0%' stopColor='rgba(114, 46, 209, 0.2)' />
+                <stop offset='100%' stopColor='rgba(114, 46, 209, 0.6)' />
               </linearGradient>
             </defs>
-            <rect x="0" y="0.5" width="100%" height="1" fill="url(#flow-gradient)" />
+            <rect
+              x='0'
+              y='0.5'
+              width='100%'
+              height='1'
+              fill='url(#flow-gradient)'
+            />
           </svg>
         </div>
 
         {/* 批量执行结果 */}
         {runStats && (
-          <div className="v4-section">
-            <div className="v4-section-header">
-              <h2 className="v4-section-title v4-gradient-text-purple">📈 批量执行结果</h2>
-              <span className="v4-run-info">
+          <div className='v4-section'>
+            <div className='v4-section-header'>
+              <h2 className='v4-section-title v4-gradient-text-purple'>
+                📈 批量执行结果
+              </h2>
+              <span className='v4-run-info'>
                 批次时间：{new Date(runStats.batch_time).toLocaleString()}
               </span>
             </div>
             <HolographicCard
-              icon="⏱️"
-              title="批次时间"
+              icon='⏱️'
+              title='批次时间'
               description={new Date(runStats.batch_time).toLocaleString()}
-              glowColor="cyan"
-              variant="default"
-              className="v4-run-time-card"
-            />
+              glowColor='cyan'
+              variant='default'
+              className='v4-run-time-card'
+            >
+              <div className='v4-stat-value'>{runStats.duration_seconds}秒</div>
+            </HolographicCard>
           </div>
         )}
 
         {/* 强烈买入信号 */}
-        <div className="v4-section">
-          <div className="v4-section-header">
-            <h2 className="v4-section-title v4-gradient-text-purple">🎯 强烈买入信号</h2>
+        <div className='v4-section'>
+          <div className='v4-section-header'>
+            <h2 className='v4-section-title v4-gradient-text-purple'>
+              🎯 强烈买入信号
+            </h2>
             {signalsBatchTime && (
-              <div className="v4-run-info">
+              <div className='v4-run-info'>
                 <span>股票数量：{signals.length}</span>
-                <span>最新批次：{new Date(signalsBatchTime).toLocaleString()}</span>
+                <span>
+                  最新批次：{new Date(signalsBatchTime).toLocaleString()}
+                </span>
               </div>
             )}
           </div>
-          <StrongSignalTable signals={signals} isLoading={loadingSignals || isRunning} />
+          <StrongSignalTable
+            signals={signals}
+            isLoading={loadingSignals || isRunning}
+          />
         </div>
       </div>
     </V4PageWrapper>

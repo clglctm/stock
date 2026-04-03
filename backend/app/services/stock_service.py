@@ -204,31 +204,44 @@ class StockDataService:
             return []
     
     async def _search_from_database(
-        self, 
-        db: Session, 
-        query: str, 
-        keywords: List[str], 
+        self,
+        db: Session,
+        query: str,
+        keywords: List[str],
         limit: int
     ) -> List[Dict[str, Any]]:
         """从数据库搜索股票"""
         try:
             # 构建搜索条件
             conditions = []
-            
-            # 精确匹配股票代码
-            if validate_stock_code(normalize_stock_code(query)):
-                conditions.append(Stock.code == normalize_stock_code(query))
-            
-            # 模糊匹配股票名称
-            for keyword in keywords:
-                conditions.append(Stock.name.like(f"%{keyword}%"))
-            
+
+            # 数字输入：只匹配股票代码（避免名称匹配产生不相关结果）
+            if query.isdigit():
+                normalized = normalize_stock_code(query)
+                logger.info(f"数字搜索: query={query}, normalized={normalized}, len={len(query)}")
+                # 完整代码匹配（仅限6位数字的A股代码）
+                if len(normalized) == 6 and normalized.isdigit():
+                    conditions.append(Stock.code == normalized)
+                    logger.info(f"完整代码匹配: {normalized}")
+                # 部分代码匹配（支持输入部分代码，如"000"、"600"）
+                elif len(query) <= 6:
+                    conditions.append(Stock.code.like(f"{query}%"))
+                    logger.info(f"部分代码匹配: {query}%")
+            else:
+                # 非数字输入：匹配股票名称
+                logger.info(f"名称搜索: keywords={keywords}")
+                for keyword in keywords:
+                    conditions.append(Stock.name.like(f"%{keyword}%"))
+
             if not conditions:
+                logger.warning(f"搜索条件为空: query={query}")
                 return []
-            
+
+            logger.info(f"执行搜索: 条件数={len(conditions)}, limit={limit}")
             # 执行查询
             stocks = db.query(Stock).filter(or_(*conditions)).limit(limit).all()
-            
+
+            logger.info(f"搜索结果数: {len(stocks)}")
             results = []
             for stock in stocks:
                 results.append({
@@ -238,9 +251,9 @@ class StockDataService:
                     "industry": stock.industry,
                     "id": stock.id
                 })
-            
+
             return results
-            
+
         except Exception as e:
             logger.error(f"数据库搜索失败: {e}")
             return []

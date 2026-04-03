@@ -48,64 +48,72 @@ const PredictionPanel: React.FC = () => {
     if (response.success && response.data) {
       setResult(response.data);
     } else {
-      setError(response.error || '预测失败');
+      setError((response.error as unknown as string) || '预测失败');
     }
   }, [stockCode, period, selectedVersion, lookaheadDays]);
 
   return (
-    <div className="panel-section">
+    <div className='panel-section'>
       <h2>📈 模型预测</h2>
-      {error && <div className="error-message">{error}</div>}
-      <div className="form-row-horizontal">
-        <div className="form-item">
+      {error && <div className='error-message'>{error}</div>}
+      <div className='form-row-horizontal'>
+        <div className='form-item'>
           <label>股票代码</label>
-          <StockSearchInput value={stockCode} onChange={setStockCode} allowTextInput />
+          <StockSearchInput
+            value={stockCode}
+            onChange={setStockCode}
+            allowTextInput
+          />
         </div>
-        <div className="form-item">
+        <div className='form-item'>
           <label>数据周期</label>
-          <select value={period} onChange={(e) => setPeriod(e.target.value)}>
-            <option value="daily">日线</option>
-            <option value="weekly">周线</option>
-            <option value="monthly">月线</option>
+          <select value={period} onChange={e => setPeriod(e.target.value)}>
+            <option value='daily'>日线</option>
+            <option value='weekly'>周线</option>
+            <option value='monthly'>月线</option>
           </select>
         </div>
-        <div className="form-item">
+        <div className='form-item'>
           <label>预测天数</label>
           <input
-            type="number"
+            type='number'
             min={1}
             max={30}
             value={lookaheadDays}
-            onChange={(e) => setLookaheadDays(Number(e.target.value))}
+            onChange={e => setLookaheadDays(Number(e.target.value))}
           />
         </div>
       </div>
-      <div className="form-row-horizontal">
-        <div className="form-item">
+      <div className='form-row-horizontal'>
+        <div className='form-item'>
           <label>模型版本</label>
           <select
             value={selectedVersion}
-            onChange={(e) => setSelectedVersion(e.target.value)}
+            onChange={e => setSelectedVersion(e.target.value)}
           >
-            {models.map((model) => (
+            {models.map(model => (
               <option key={model.id} value={model.version}>
                 {model.version} ({model.status})
               </option>
             ))}
-            {!models.length && <option value="">无可用模型</option>}
+            {!models.length && <option value=''>无可用模型</option>}
           </select>
         </div>
-        <div className="form-item">
+        <div className='form-item'>
           <label>&nbsp;</label>
-          <button className="btn btn-primary" onClick={handlePredict} disabled={loading}>
+          <button
+            className='btn btn-primary'
+            onClick={handlePredict}
+            disabled={loading}
+          >
             {loading ? '预测中...' : '执行预测'}
           </button>
         </div>
       </div>
       {result && (
-        <div className="panel-section predictive-result">
+        <div className='panel-section predictive-result'>
           <h3>预测结果</h3>
-          <table className="data-table">
+          <table className='data-table'>
             <tbody>
               <tr>
                 <th>模型版本</th>
@@ -140,4 +148,3 @@ const PredictionPanel: React.FC = () => {
 };
 
 export default PredictionPanel;
-

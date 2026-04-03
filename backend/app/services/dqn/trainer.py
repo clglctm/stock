@@ -68,13 +68,20 @@ def _configure_pytorch_threads():
     os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
     
-    # 设置PyTorch线程数
+    # 设置 PyTorch 线程数
+    # 注意：set_num_interop_threads 只能在 PyTorch 并行工作开始前调用一次
+    # 如果已经设置过或并行工作已启动，会抛出异常，这是正常的
     try:
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
-        logger.info("PyTorch线程数已设置为1，避免多线程崩溃")
+        logger.info("PyTorch 线程数已设置为 1，避免多线程崩溃")
     except Exception as e:
-        logger.warning(f"设置PyTorch线程数失败: {e}")
+        # 如果是因为已经设置过或并行工作已启动，忽略此警告
+        error_msg = str(e)
+        if "after parallel work has started" in error_msg or "set_num_interop_threads" in error_msg:
+            logger.debug(f"PyTorch 线程数已配置过，跳过设置：{e}")
+        else:
+            logger.warning(f"设置 PyTorch 线程数失败：{e}")
 
 
 class TrainingCallback(BaseCallback):

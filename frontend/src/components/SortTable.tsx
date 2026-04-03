@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import DOMPurify from 'dompurify';
 import { SortResult, SortType } from '../services/sortResultsService';
 
 interface SortTableProps {
@@ -9,7 +10,14 @@ interface SortTableProps {
   searchQuery?: string;
 }
 
-type SortField = 'sequence_number' | 'stock_code' | 'stock_name' | 'value' | 'roc_value' | 'roe_value' | 'magic_score';
+type SortField =
+  | 'sequence_number'
+  | 'stock_code'
+  | 'stock_name'
+  | 'value'
+  | 'roc_value'
+  | 'roe_value'
+  | 'magic_score';
 type SortDirection = 'asc' | 'desc';
 type AlignType = 'left' | 'center' | 'right';
 
@@ -30,7 +38,7 @@ const SortTable: React.FC<SortTableProps> = ({
     const checkScreenSize = () => {
       setIsMobile(window.innerWidth < 768);
     };
-    
+
     checkScreenSize();
   }, []);
 
@@ -49,27 +57,36 @@ const SortTable: React.FC<SortTableProps> = ({
   }, []);
 
   // 处理排序
-  const handleSort = useCallback((field: SortField) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
-  }, [sortField, sortDirection]);
+  const handleSort = useCallback(
+    (field: SortField) => {
+      if (sortField === field) {
+        setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+      } else {
+        setSortField(field);
+        setSortDirection('asc');
+      }
+    },
+    [sortField, sortDirection]
+  );
 
   // 处理股票选择
-  const handleStockClick = useCallback((stock: SortResult) => {
-    setSelectedStock(stock.stock_code);
-    onStockSelect(stock);
-  }, [onStockSelect]);
+  const handleStockClick = useCallback(
+    (stock: SortResult) => {
+      setSelectedStock(stock.stock_code);
+      onStockSelect(stock);
+    },
+    [onStockSelect]
+  );
 
   // 处理股票双击
-  const handleStockDoubleClick = useCallback((stock: SortResult) => {
-    if (onStockDoubleClick) {
-      onStockDoubleClick(stock);
-    }
-  }, [onStockDoubleClick]);
+  const handleStockDoubleClick = useCallback(
+    (stock: SortResult) => {
+      if (onStockDoubleClick) {
+        onStockDoubleClick(stock);
+      }
+    },
+    [onStockDoubleClick]
+  );
 
   // 排序数据
   const sortedData = useMemo(() => {
@@ -111,7 +128,7 @@ const SortTable: React.FC<SortTableProps> = ({
       }
 
       if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return sortDirection === 'asc' 
+        return sortDirection === 'asc'
           ? aValue.localeCompare(bValue)
           : bValue.localeCompare(aValue);
       }
@@ -189,7 +206,7 @@ const SortTable: React.FC<SortTableProps> = ({
   // 格式化值显示
   const formatValue = (value: any, field: SortField) => {
     if (value === null || value === undefined) return '-';
-    
+
     switch (field) {
       case 'roc_value':
       case 'roe_value':
@@ -215,22 +232,33 @@ const SortTable: React.FC<SortTableProps> = ({
   };
 
   // 移动端记录卡片组件
-  const MobileRecordCard: React.FC<{ item: SortResult; index: number }> = ({ item, index }) => {
+  const MobileRecordCard: React.FC<{ item: SortResult; index: number }> = ({
+    item,
+    index,
+  }) => {
     const getValueLabel = () => {
       switch (sortType) {
-        case 'magicSort': return '神奇得分';
-        case 'roc': return 'ROC值';
-        case 'roe': return 'ROE值';
-        default: return '数值';
+        case 'magicSort':
+          return '神奇得分';
+        case 'roc':
+          return 'ROC值';
+        case 'roe':
+          return 'ROE值';
+        default:
+          return '数值';
       }
     };
 
     const getValue = () => {
       switch (sortType) {
-        case 'magicSort': return item.magic_score;
-        case 'roc': return item.roc_value;
-        case 'roe': return item.roe_value;
-        default: return item.value;
+        case 'magicSort':
+          return item.magic_score;
+        case 'roc':
+          return item.roc_value;
+        case 'roe':
+          return item.roe_value;
+        default:
+          return item.value;
       }
     };
 
@@ -243,46 +271,69 @@ const SortTable: React.FC<SortTableProps> = ({
     };
 
     return (
-      <div 
+      <div
         className={`mobile-record-card ${selectedStock === item.stock_code ? 'selected' : ''}`}
         onClick={() => handleStockClick(item)}
       >
-        <div className="mobile-record-header">
-          <div className="mobile-rank">#{item.sequence_number || index + 1}</div>
-          <div className="mobile-stock-info">
-            <div className="mobile-stock-code">{item.stock_code}</div>
-            <div className="mobile-stock-name">{item.stock_name}</div>
+        <div className='mobile-record-header'>
+          <div className='mobile-rank'>
+            #{item.sequence_number || index + 1}
+          </div>
+          <div className='mobile-stock-info'>
+            <div className='mobile-stock-code'>{item.stock_code}</div>
+            <div className='mobile-stock-name'>{item.stock_name}</div>
           </div>
         </div>
-        <div className="mobile-record-value">
-          <span className="mobile-value-label">{getValueLabel()}:</span>
-          <span className="mobile-value">{formatMobileValue(getValue())}</span>
+        <div className='mobile-record-value'>
+          <span className='mobile-value-label'>{getValueLabel()}:</span>
+          <span className='mobile-value'>{formatMobileValue(getValue())}</span>
         </div>
       </div>
     );
   };
 
-  // 高亮搜索关键词
+  // 高亮搜索关键词（先净化文本以防止XSS）
   const highlightSearch = (text: string, query: string) => {
     if (!query.trim()) return text;
-    
+
+    // 先净化文本，防止XSS攻击
+    const sanitizedText = DOMPurify.sanitize(text, {
+      ALLOWED_TAGS: [], // 高亮前不允许任何标签
+      ALLOWED_ATTR: [],
+      ALLOW_DATA_ATTR: false,
+    });
+
     const regex = new RegExp(`(${query})`, 'gi');
-    return text.replace(regex, '<mark>$1</mark>');
+    const highlighted = sanitizedText.replace(regex, '<mark>$1</mark>');
+
+    // 高亮后再次净化，只允许 mark 标签
+    return DOMPurify.sanitize(highlighted, {
+      ALLOWED_TAGS: ['mark'],
+      ALLOWED_ATTR: [],
+      ALLOW_DATA_ATTR: false,
+    });
   };
 
   // 移动端布局
   if (isMobile) {
     return (
-      <div className="mobile-table-container">
-        <div className="mobile-table-header">
-          <h4 className="mobile-table-title">
-            {sortType === 'magicSort' ? '神奇排序' : 
-             sortType === 'roc' ? 'ROC排序' : 'ROE排序'}
+      <div className='mobile-table-container'>
+        <div className='mobile-table-header'>
+          <h4 className='mobile-table-title'>
+            {sortType === 'magicSort'
+              ? '神奇排序'
+              : sortType === 'roc'
+                ? 'ROC排序'
+                : 'ROE排序'}
           </h4>
         </div>
-        <div className="mobile-records-list">
+        <div className='mobile-records-list'>
           {sortedData.map((item, index) => (
-            <MobileRecordCard key={`${item.stock_code}-${index}`} item={item} index={index} />
+            <MobileRecordCard
+              key={`${item.stock_code}-${index}`}
+              item={item}
+              index={index}
+            />
           ))}
         </div>
       </div>
@@ -291,9 +342,9 @@ const SortTable: React.FC<SortTableProps> = ({
 
   // 桌面端布局
   return (
-    <div className="sort-table-container">
-      <table className="sort-table">
-        <thead className="table-header">
+    <div className='sort-table-container'>
+      <table className='sort-table'>
+        <thead className='table-header'>
           <tr>
             {columns.map(column => (
               <th
@@ -302,15 +353,15 @@ const SortTable: React.FC<SortTableProps> = ({
                 className={column.sortable ? 'sortable' : ''}
                 onClick={() => column.sortable && handleSort(column.key)}
               >
-                <div className="th-content">
+                <div className='th-content'>
                   <span>{column.label}</span>
                   {column.sortable && (
-                    <span className="sort-indicator">
-                      {sortField === column.key ? (
-                        sortDirection === 'asc' ? '↑' : '↓'
-                      ) : (
-                        '↕'
-                      )}
+                    <span className='sort-indicator'>
+                      {sortField === column.key
+                        ? sortDirection === 'asc'
+                          ? '↑'
+                          : '↓'
+                        : '↕'}
                     </span>
                   )}
                 </div>
@@ -325,15 +376,16 @@ const SortTable: React.FC<SortTableProps> = ({
               className={`table-row ${selectedStock === item.stock_code ? 'selected' : ''}`}
               onClick={() => handleStockClick(item)}
               onDoubleClick={() => handleStockDoubleClick(item)}
-              style={{ 
+              style={{
                 cursor: 'pointer',
                 transition: 'background-color 0.2s ease',
-                userSelect: 'none'
+                userSelect: 'none',
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+              onMouseEnter={e => {
+                e.currentTarget.style.backgroundColor =
+                  'rgba(255, 255, 255, 0.05)';
               }}
-              onMouseLeave={(e) => {
+              onMouseLeave={e => {
                 e.currentTarget.style.backgroundColor = 'transparent';
               }}
             >
@@ -353,19 +405,29 @@ const SortTable: React.FC<SortTableProps> = ({
                     key={column.key}
                     className={`table-cell ${column.key === 'stock_code' ? 'stock-code-cell' : ''} ${column.key === 'stock_name' ? 'stock-name-cell' : ''} ${column.key.includes('value') || column.key === 'magic_score' ? 'value-cell' : ''} ${column.key === 'sequence_number' ? 'rank-cell' : ''}`}
                     style={{ width: column.width, textAlign: column.align }}
-                    title={column.key === 'stock_name' ? String(cellValue || '') : undefined}
+                    title={
+                      column.key === 'stock_name'
+                        ? String(cellValue || '')
+                        : undefined
+                    }
                   >
                     {column.key === 'stock_name' && searchQuery ? (
-                      <span 
-                        dangerouslySetInnerHTML={{ 
-                          __html: highlightSearch(truncateText(String(item.stock_name || ''), 6), searchQuery), 
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: highlightSearch(
+                            truncateText(String(item.stock_name || ''), 6),
+                            searchQuery
+                          ),
                         }}
                         title={String(item.stock_name || '')}
                       />
                     ) : column.key === 'stock_code' && searchQuery ? (
-                      <span 
-                        dangerouslySetInnerHTML={{ 
-                          __html: highlightSearch(displayFullText(String(item.stock_code || '')), searchQuery), 
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: highlightSearch(
+                            displayFullText(String(item.stock_code || '')),
+                            searchQuery
+                          ),
                         }}
                       />
                     ) : (

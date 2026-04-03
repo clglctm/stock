@@ -85,8 +85,23 @@ class BatchUpdateStats:
         self.last_update_time = 0
         self.update_interval = 5  # 每5秒更新一次
         self.batch_size = 10  # 每10个股票更新一次
-        self._lock = asyncio.Lock()
+        self._lock: Optional[asyncio.Lock] = None  # 惰性初始化
+        self._event_loop_id: Optional[int] = None  # 事件循环ID跟踪
         self.service_instance = None  # 引用SingleStockUpdateService实例以调用检查方法
+
+    def _get_lock(self) -> asyncio.Lock:
+        """获取锁（惰性初始化，支持跨事件循环）"""
+        try:
+            current_loop = asyncio.get_running_loop()
+            current_loop_id = id(current_loop)
+        except RuntimeError:
+            current_loop_id = None
+
+        if self._lock is None or self._event_loop_id != current_loop_id:
+            self._lock = asyncio.Lock()
+            self._event_loop_id = current_loop_id
+
+        return self._lock
         
     def set_service_instance(self, service_instance):
         """设置服务实例引用，用于检查数据完整性"""
@@ -113,7 +128,7 @@ class BatchUpdateStats:
         
     async def update_on_complete(self, stock_code: str, success: bool, data_count: int, period: str = "daily", skip_reason: Optional[str] = None, incremental_count: int = 0):
         """股票处理完成时更新统计并推送进度"""
-        async with self._lock:
+        async with self._get_lock():
             self.processed_count += 1
             if skip_reason:
                 # 跳过的情况（无需更新，视为成功）
@@ -210,7 +225,22 @@ class SingleStockUpdateService:
         # 请求限流配置
         self.min_request_interval = 0.3  # 最小请求间隔（秒）
         self.last_request_time = 0  # 上次请求时间
-        self.request_lock = asyncio.Lock()  # 请求锁
+        self._request_lock: Optional[asyncio.Lock] = None  # 惰性初始化
+        self._event_loop_id: Optional[int] = None  # 事件循环ID跟踪
+
+    def _get_request_lock(self) -> asyncio.Lock:
+        """获取请求锁（惰性初始化，支持跨事件循环）"""
+        try:
+            current_loop = asyncio.get_running_loop()
+            current_loop_id = id(current_loop)
+        except RuntimeError:
+            current_loop_id = None
+
+        if self._request_lock is None or self._event_loop_id != current_loop_id:
+            self._request_lock = asyncio.Lock()
+            self._event_loop_id = current_loop_id
+
+        return self._request_lock
     
     def _classify_error(self, error: Exception) -> DataFetchErrorType:
         """根据异常类型分类错误"""
@@ -445,7 +475,7 @@ class SingleStockUpdateService:
     
     async def _wait_for_rate_limit(self):
         """等待以满足请求限流要求"""
-        async with self.request_lock:
+        async with self._get_request_lock():
             current_time = time.time()
             time_since_last_request = current_time - self.last_request_time
             if time_since_last_request < self.min_request_interval:

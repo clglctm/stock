@@ -1,19 +1,26 @@
 /**
  * 虚拟滚动编辑器组件
  * =====================
- * 
+ *
  * 功能特性：
  * - 虚拟滚动技术处理大量内容
  * - 动态内容高度支持
  * - 流式内容增量更新
  * - 性能优化和内存管理
- * 
+ *
  * 作者: 股票分析大师团队
  * 版本: v1.0
  * 创建时间: 2025-01-14
  */
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from 'react';
+import DOMPurify from 'dompurify';
 import './VirtualScrollEditor.css';
 
 interface VirtualScrollEditorProps {
@@ -45,7 +52,11 @@ interface VirtualScrollItemProps {
 }
 
 // 虚拟滚动项目组件
-const VirtualScrollItem: React.FC<VirtualScrollItemProps> = ({ index, style, data }) => {
+const VirtualScrollItem: React.FC<VirtualScrollItemProps> = ({
+  index,
+  style,
+  data,
+}) => {
   const { items, onItemClick } = data;
   const item = items[index];
 
@@ -57,8 +68,8 @@ const VirtualScrollItem: React.FC<VirtualScrollItemProps> = ({ index, style, dat
 
   if (!item) {
     return (
-      <div style={style} className="virtual-scroll-item loading">
-        <div className="loading-placeholder">加载中...</div>
+      <div style={style} className='virtual-scroll-item loading'>
+        <div className='loading-placeholder'>加载中...</div>
       </div>
     );
   }
@@ -69,25 +80,49 @@ const VirtualScrollItem: React.FC<VirtualScrollItemProps> = ({ index, style, dat
       className={`virtual-scroll-item ${item.type}`}
       onClick={handleClick}
     >
-      <div className="item-content">
+      <div className='item-content'>
         {item.type === 'markdown' ? (
           <div
-            className="markdown-content"
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(item.content) }}
+            className='markdown-content'
+            dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(renderMarkdown(item.content), {
+                ALLOWED_TAGS: [
+                  'div',
+                  'p',
+                  'h1',
+                  'h2',
+                  'h3',
+                  'h4',
+                  'h5',
+                  'h6',
+                  'ul',
+                  'ol',
+                  'li',
+                  'strong',
+                  'em',
+                  'blockquote',
+                  'pre',
+                  'code',
+                  'a',
+                ],
+                ALLOWED_ATTR: ['class', 'className', 'href', 'target'],
+                ALLOW_DATA_ATTR: false,
+              }),
+            }}
           />
         ) : item.type === 'code' ? (
-          <pre className="code-content">
+          <pre className='code-content'>
             <code>{item.content}</code>
           </pre>
         ) : (
-          <div className="text-content">{item.content}</div>
+          <div className='text-content'>{item.content}</div>
         )}
       </div>
-      <div className="item-meta">
-        <span className="timestamp">
+      <div className='item-meta'>
+        <span className='timestamp'>
           {new Date(item.timestamp).toLocaleTimeString()}
         </span>
-        <span className="item-type">{item.type}</span>
+        <span className='item-type'>{item.type}</span>
       </div>
     </div>
   );
@@ -117,9 +152,17 @@ const parseContent = (content: string): ContentItem[] => {
 
   for (const line of lines) {
     // 检测内容类型
-    if (line.startsWith('#') || line.startsWith('##') || line.startsWith('###')) {
+    if (
+      line.startsWith('#') ||
+      line.startsWith('##') ||
+      line.startsWith('###')
+    ) {
       currentType = 'markdown';
-    } else if (line.startsWith('```') || line.includes('function') || line.includes('class')) {
+    } else if (
+      line.startsWith('```') ||
+      line.includes('function') ||
+      line.includes('class')
+    ) {
       currentType = 'code';
     } else {
       currentType = 'text';
@@ -161,7 +204,7 @@ const estimateHeight = (content: string, type: ContentItem['type']): number => {
   const baseHeight = 40; // 基础高度
   const lineHeight = 20; // 行高
   const lines = content.split('\n').length;
-  
+
   switch (type) {
     case 'code':
       return baseHeight + lines * lineHeight * 1.2;
@@ -208,16 +251,19 @@ const VirtualScrollEditor: React.FC<VirtualScrollEditorProps> = ({
 
   // 处理流式缓冲区
   useEffect(() => {
-    if (streamingBuffer.length > 1000) { // 每1000字符更新一次
+    if (streamingBuffer.length > 1000) {
+      // 每1000字符更新一次
       const newItems = parseContent(streamingBuffer);
       setItems(prevItems => {
         // 合并新项目，避免重复
         const existingIds = new Set(prevItems.map(item => item.id));
-        const uniqueNewItems = newItems.filter(item => !existingIds.has(item.id));
+        const uniqueNewItems = newItems.filter(
+          item => !existingIds.has(item.id)
+        );
         return [...prevItems, ...uniqueNewItems];
       });
       setStreamingBuffer('');
-      
+
       // 自动滚动到底部
       if (autoScrollRef.current && listRef.current) {
         setTimeout(() => {
@@ -261,60 +307,64 @@ const VirtualScrollEditor: React.FC<VirtualScrollEditorProps> = ({
   }, []);
 
   // 处理滚动事件
-  const handleScroll = useCallback(({ scrollOffset, scrollDirection }: any) => {
-    // 检测是否接近底部
-    const isNearBottom = scrollOffset > (items.length * itemHeight) - height - 100;
-    autoScrollRef.current = isNearBottom;
-  }, [items.length, itemHeight, height]);
+  const handleScroll = useCallback(
+    ({ scrollOffset, scrollDirection }: any) => {
+      // 检测是否接近底部
+      const isNearBottom =
+        scrollOffset > items.length * itemHeight - height - 100;
+      autoScrollRef.current = isNearBottom;
+    },
+    [items.length, itemHeight, height]
+  );
 
   // 项目数据
-  const itemData = useMemo(() => ({
-    items,
-    onItemClick: handleItemClick,
-  }), [items, handleItemClick]);
+  const itemData = useMemo(
+    () => ({
+      items,
+      onItemClick: handleItemClick,
+    }),
+    [items, handleItemClick]
+  );
 
   // 渲染函数
-  const renderItem = useCallback(({ index, style }: { index: number; style: React.CSSProperties }) => {
-    return (
-      <VirtualScrollItem
-        index={index}
-        style={style}
-        data={itemData}
-      />
-    );
-  }, [itemData]);
+  const renderItem = useCallback(
+    ({ index, style }: { index: number; style: React.CSSProperties }) => {
+      return <VirtualScrollItem index={index} style={style} data={itemData} />;
+    },
+    [itemData]
+  );
 
   return (
     <div className={`virtual-scroll-editor ${className}`}>
       {/* 工具栏 */}
-      <div className="virtual-scroll-toolbar">
-        <div className="toolbar-left">
-          <span className="item-count">项目数: {items.length}</span>
+      <div className='virtual-scroll-toolbar'>
+        <div className='toolbar-left'>
+          <span className='item-count'>项目数: {items.length}</span>
           {isStreaming && (
-            <span className="streaming-indicator">
-              <span className="streaming-dot" />
+            <span className='streaming-indicator'>
+              <span className='streaming-dot' />
               流式更新中...
             </span>
           )}
         </div>
-        <div className="toolbar-right">
+        <div className='toolbar-right'>
           <button
-            className="toolbar-button"
+            className='toolbar-button'
             onClick={scrollToTop}
-            title="滚动到顶部"
+            title='滚动到顶部'
           >
             ↑
           </button>
           <button
-            className="toolbar-button"
+            className='toolbar-button'
             onClick={scrollToBottom}
-            title="滚动到底部"
+            title='滚动到底部'
           >
             ↓
           </button>
           <button
-            className="toolbar-button"
-            onClick={() => autoScrollRef.current = !autoScrollRef.current}
+            className='toolbar-button'
+            onClick={() => (autoScrollRef.current = !autoScrollRef.current)}
             title={autoScrollRef.current ? '禁用自动滚动' : '启用自动滚动'}
           >
             {autoScrollRef.current ? '🔒' : '🔓'}
@@ -323,8 +373,8 @@ const VirtualScrollEditor: React.FC<VirtualScrollEditorProps> = ({
       </div>
 
       {/* 滚动列表 */}
-      <div className="virtual-scroll-container" style={{ height }}>
-        <div className="scroll-list" onScroll={handleScroll}>
+      <div className='virtual-scroll-container' style={{ height }}>
+        <div className='scroll-list' onScroll={handleScroll}>
           {items.map((item, index) => (
             <VirtualScrollItem
               key={index}
@@ -337,8 +387,10 @@ const VirtualScrollEditor: React.FC<VirtualScrollEditorProps> = ({
       </div>
 
       {/* 性能统计 */}
-      <div className="virtual-scroll-stats">
-        <span>内存使用: {Math.round((items.length * itemHeight) / 1024)}KB</span>
+      <div className='virtual-scroll-stats'>
+        <span>
+          内存使用: {Math.round((items.length * itemHeight) / 1024)}KB
+        </span>
         <span>渲染项目: {items.length}</span>
         <span>流式状态: {isStreaming ? '活跃' : '停止'}</span>
       </div>

@@ -90,17 +90,17 @@ const AIAnalysisComparisonPage: React.FC<AIAnalysisComparisonPageProps> = () => 
       } else {
         const errorMsg = response.data?.message || response.error || 'AI分析执行失败';
         let displayError = errorMsg;
-        if (errorMsg.includes('技术指标计算失败')) {
+        if (typeof errorMsg === 'string' && errorMsg.includes('技术指标计算失败')) {
           displayError =
             '技术指标计算失败。可能原因：\n' +
             '1. K线数据不足（需要至少200天的数据）\n' +
             '2. 数据格式问题\n' +
             '3. 请检查股票数据是否完整\n\n' +
             '建议：请先确保已执行数据更新，确保有足够的K线数据。';
-        } else if (errorMsg.includes('交叉比对')) {
+        } else if (typeof errorMsg === 'string' && errorMsg.includes('交叉比对')) {
           displayError = '请先执行交叉比对，再进行分析';
         }
-        setError(displayError);
+        setError(displayError as string);
         setLoadingAIAnalysis(false);
         setAiAnalysisProgress(null);
       }

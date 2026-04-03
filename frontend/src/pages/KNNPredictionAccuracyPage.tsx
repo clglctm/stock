@@ -24,8 +24,13 @@ import { Line } from 'react-chartjs-2';
 import knnAccuracyService, {
   KNNAccuracy,
   AccuracyTrendData,
-  ParameterSuggestion
+  ParameterSuggestion,
 } from '../services/knnAccuracyService';
+
+// 参数建议的类型保护
+function isParameterSuggestion(obj: any): obj is ParameterSuggestion {
+  return obj && typeof obj === 'object' && 'type' in obj;
+}
 import '../styles/KNNPredictionAccuracyPage.css';
 
 // 注册Chart.js组件
@@ -43,14 +48,18 @@ interface KNNPredictionAccuracyPageProps {
   onBackToMain?: () => void;
 }
 
-const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ onBackToMain }) => {
+const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({
+  onBackToMain,
+}) => {
   // 状态管理
   const [accuracyData, setAccuracyData] = useState<KNNAccuracy | null>(null);
   const [trendData, setTrendData] = useState<AccuracyTrendData[]>([]);
   const [suggestions, setSuggestions] = useState<ParameterSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedMetric, setSelectedMetric] = useState<'direction' | 'price'>('direction');
+  const [selectedMetric, setSelectedMetric] = useState<'direction' | 'price'>(
+    'direction'
+  );
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
 
   // 加载数据
@@ -70,7 +79,7 @@ const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ o
       const [accuracy, trend, params] = await Promise.all([
         knnAccuracyService.getCurrentAccuracy(),
         knnAccuracyService.getAccuracyTrend(timeRange, selectedMetric),
-        knnAccuracyService.getParameterSuggestions()
+        knnAccuracyService.getParameterSuggestions(),
       ]);
       setAccuracyData(accuracy);
       setTrendData(trend);
@@ -132,29 +141,29 @@ const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ o
         borderColor: '#4da6ff',
         backgroundColor: 'rgba(77, 166, 255, 0.1)',
         fill: true,
-        tension: 0.4
-      }
-    ]
+        tension: 0.4,
+      },
+    ],
   };
 
   const trendChartOptions: any = {
     responsive: true,
     maintainAspectRatio: false,
     layout: {
-      padding: { top: 20 }
+      padding: { top: 20 },
     },
     plugins: {
       legend: {
         display: true,
         labels: {
-          color: 'rgba(255, 255, 255, 0.9)'
-        }
+          color: 'rgba(255, 255, 255, 0.9)',
+        },
       },
       title: {
         display: true,
         text: 'KNN预测准确率趋势',
         color: 'rgba(255, 255, 255, 0.95)',
-        font: { size: 16 }
+        font: { size: 16 },
       },
       tooltip: {
         backgroundColor: 'rgba(0, 0, 0, 0.85)',
@@ -162,17 +171,17 @@ const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ o
         bodyColor: 'rgba(255, 255, 255, 0.9)',
         borderColor: 'rgba(255, 255, 255, 0.2)',
         borderWidth: 1,
-        cornerRadius: 8
-      }
+        cornerRadius: 8,
+      },
     },
     scales: {
       x: {
         ticks: {
-          color: 'rgba(255, 255, 255, 0.85)'
+          color: 'rgba(255, 255, 255, 0.85)',
         },
         grid: {
-          color: 'rgba(255, 255, 255, 0.1)'
-        }
+          color: 'rgba(255, 255, 255, 0.1)',
+        },
       },
       y: {
         beginAtZero: false,
@@ -180,51 +189,55 @@ const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ o
         max: 100,
         ticks: {
           color: 'rgba(255, 255, 255, 0.85)',
-          callback: function(value: any) {
+          callback: function (value: any) {
             return value + '%';
-          }
+          },
         },
         grid: {
-          color: 'rgba(255, 255, 255, 0.1)'
+          color: 'rgba(255, 255, 255, 0.1)',
         },
         title: {
           display: true,
           text: '准确率 (%)',
-          color: 'rgba(255, 255, 255, 0.9)'
-        }
-      }
-    }
+          color: 'rgba(255, 255, 255, 0.9)',
+        },
+      },
+    },
   };
 
   return (
-    <div className="knn-accuracy-page">
+    <div className='knn-accuracy-page'>
       {/* 页头 */}
-      <div className="page-header">
-        <h1 className="page-title">KNN预测准确率</h1>
-        <div className="header-actions">
-          <div className="metric-selector">
+      <div className='page-header'>
+        <h1 className='page-title'>KNN预测准确率</h1>
+        <div className='header-actions'>
+          <div className='metric-selector'>
             <label>准确率类型：</label>
             <select
               value={selectedMetric}
-              onChange={(e) => setSelectedMetric(e.target.value as 'direction' | 'price')}
+              onChange={e =>
+                setSelectedMetric(e.target.value as 'direction' | 'price')
+              }
             >
-              <option value="direction">方向准确率</option>
-              <option value="price">价格准确率</option>
+              <option value='direction'>方向准确率</option>
+              <option value='price'>价格准确率</option>
             </select>
           </div>
-          <div className="time-range-selector">
+          <div className='time-range-selector'>
             <label>时间范围：</label>
             <select
               value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value as '7d' | '30d' | '90d')}
+              onChange={e =>
+                setTimeRange(e.target.value as '7d' | '30d' | '90d')
+              }
             >
-              <option value="7d">最近7天</option>
-              <option value="30d">最近30天</option>
-              <option value="90d">最近90天</option>
+              <option value='7d'>最近7天</option>
+              <option value='30d'>最近30天</option>
+              <option value='90d'>最近90天</option>
             </select>
           </div>
           <button
-            className="btn-primary"
+            className='btn-primary'
             onClick={handleRecalculate}
             disabled={loading}
           >
@@ -234,82 +247,104 @@ const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ o
       </div>
 
       {/* 错误提示 */}
-      {error && (
-        <div className="error-message">{error}</div>
-      )}
+      {error && <div className='error-message'>{error}</div>}
 
       {/* 当前准确率卡片 */}
-      <div className="accuracy-summary-section">
-        <div className="card">
+      <div className='accuracy-summary-section'>
+        <div className='card'>
           <h2>当前准确率</h2>
           {accuracyData ? (
             <>
-              <div className="accuracy-display" style={{ borderColor: getAccuracyColor(accuracyData.direction_accuracy) }}>
-                <div className="accuracy-value">
+              <div
+                className='accuracy-display'
+                style={{
+                  borderColor: getAccuracyColor(
+                    accuracyData.direction_accuracy
+                  ),
+                }}
+              >
+                <div className='accuracy-value'>
                   {accuracyData.direction_accuracy.toFixed(2)}%
                 </div>
-                <div className="accuracy-level">
+                <div className='accuracy-level'>
                   {getAccuracyLevel(accuracyData.direction_accuracy)}
                 </div>
               </div>
-              <div className="accuracy-details">
-                <div className="detail-item">
-                  <span className="detail-label">方向准确率：</span>
-                  <span className="detail-value">{accuracyData.direction_accuracy.toFixed(2)}%</span>
+              <div className='accuracy-details'>
+                <div className='detail-item'>
+                  <span className='detail-label'>方向准确率：</span>
+                  <span className='detail-value'>
+                    {accuracyData.direction_accuracy.toFixed(2)}%
+                  </span>
                 </div>
-                <div className="detail-item">
-                  <span className="detail-label">价格准确率：</span>
-                  <span className="detail-value">{accuracyData.price_accuracy.toFixed(2)}%</span>
+                <div className='detail-item'>
+                  <span className='detail-label'>价格准确率：</span>
+                  <span className='detail-value'>
+                    {accuracyData.price_accuracy.toFixed(2)}%
+                  </span>
                 </div>
-                <div className="detail-item">
-                  <span className="detail-label">平均置信度：</span>
-                  <span className="detail-value">{accuracyData.avg_confidence.toFixed(2)}</span>
+                <div className='detail-item'>
+                  <span className='detail-label'>平均置信度：</span>
+                  <span className='detail-value'>
+                    {accuracyData.avg_confidence.toFixed(2)}
+                  </span>
                 </div>
-                <div className="detail-item">
-                  <span className="detail-label">总预测次数：</span>
-                  <span className="detail-value">{accuracyData.total_predictions}</span>
+                <div className='detail-item'>
+                  <span className='detail-label'>总预测次数：</span>
+                  <span className='detail-value'>
+                    {accuracyData.total_predictions}
+                  </span>
                 </div>
-                <div className="detail-item">
-                  <span className="detail-label">准确预测次数：</span>
-                  <span className="detail-value">{accuracyData.correct_predictions}</span>
+                <div className='detail-item'>
+                  <span className='detail-label'>准确预测次数：</span>
+                  <span className='detail-value'>
+                    {accuracyData.correct_predictions}
+                  </span>
                 </div>
-                <div className="detail-item">
-                  <span className="detail-label">最后更新：</span>
-                  <span className="detail-value">
-                    {accuracyData.last_updated ? new Date(accuracyData.last_updated).toLocaleString() : 'N/A'}
+                <div className='detail-item'>
+                  <span className='detail-label'>最后更新：</span>
+                  <span className='detail-value'>
+                    {accuracyData.last_updated
+                      ? new Date(accuracyData.last_updated).toLocaleString()
+                      : 'N/A'}
                   </span>
                 </div>
               </div>
             </>
           ) : (
-            <div className="empty-state">暂无准确率数据</div>
+            <div className='empty-state'>暂无准确率数据</div>
           )}
         </div>
 
         {/* 目标进度 */}
         {accuracyData && (
-          <div className="card target-progress-card">
+          <div className='card target-progress-card'>
             <h2>目标进度</h2>
-            <div className="progress-container">
-              <div className="progress-bar-container">
+            <div className='progress-container'>
+              <div className='progress-bar-container'>
                 <div
-                  className="progress-bar"
+                  className='progress-bar'
                   style={{
                     width: `${Math.min(100, accuracyData.direction_accuracy)}%`,
-                    backgroundColor: getAccuracyColor(accuracyData.direction_accuracy)
+                    backgroundColor: getAccuracyColor(
+                      accuracyData.direction_accuracy
+                    ),
                   }}
                 >
-                  <span className="progress-text">{accuracyData.direction_accuracy.toFixed(1)}%</span>
+                  <span className='progress-text'>
+                    {accuracyData.direction_accuracy.toFixed(1)}%
+                  </span>
                 </div>
-                <div className="target-line" style={{ left: '80%' }} />
-                <span className="target-label">目标80%</span>
+                <div className='target-line' style={{ left: '80%' }} />
+                <span className='target-label'>目标80%</span>
               </div>
-              <div className="progress-status">
+              <div className='progress-status'>
                 {accuracyData.direction_accuracy >= 80 ? (
-                  <span className="status-success">🎉 已达到目标！</span>
+                  <span className='status-success'>🎉 已达到目标！</span>
                 ) : (
-                  <span className="status-warning">
-                    ⚠️ 还需 {(80 - accuracyData.direction_accuracy).toFixed(1)}% 才能达到目标
+                  <span className='status-warning'>
+                    ⚠️ 还需 {(80 - accuracyData.direction_accuracy).toFixed(1)}%
+                    才能达到目标
                   </span>
                 )}
               </div>
@@ -319,53 +354,65 @@ const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ o
       </div>
 
       {/* 趋势图表 */}
-      <div className="card">
+      <div className='card'>
         <h2>准确率趋势</h2>
         {trendData.length > 0 ? (
-          <div className="chart-container">
-            <div className="chart-canvas" style={{ height: '400px' }}>
-              <Line data={trendChartData} options={trendChartOptions} style={{ height: '100%' }} />
+          <div className='chart-container'>
+            <div className='chart-canvas' style={{ height: '400px' }}>
+              <Line
+                data={trendChartData}
+                options={trendChartOptions}
+                style={{ height: '100%' }}
+              />
             </div>
           </div>
         ) : (
-          <div className="empty-state">暂无趋势数据</div>
+          <div className='empty-state'>暂无趋势数据</div>
         )}
       </div>
 
       {/* 参数建议 */}
-      <div className="card">
+      <div className='card'>
         <h2>参数优化建议</h2>
         {suggestions.length > 0 ? (
-          <div className="suggestions-container">
+          <div className='suggestions-container'>
             {suggestions.map((suggestion, index) => (
-              <div key={index} className="suggestion-item">
-                <div className="suggestion-header">
-                  <span className="suggestion-type">{suggestion.type}</span>
-                  <span className="suggestion-priority">
+              <div key={index} className='suggestion-item'>
+                <div className='suggestion-header'>
+                  <span className='suggestion-type'>{suggestion.type}</span>
+                  <span className='suggestion-priority'>
                     优先级: {suggestion.priority}
                   </span>
                 </div>
-                <div className="suggestion-description">{suggestion.description}</div>
-                <div className="suggestion-details">
-                  <div className="detail-row">
-                    <span className="detail-label">
-                      {suggestion.parameter_name === 'k_value' ? 'K的当前值：' : '当前值：'}
+                <div className='suggestion-description'>
+                  {suggestion.description}
+                </div>
+                <div className='suggestion-details'>
+                  <div className='detail-row'>
+                    <span className='detail-label'>
+                      {suggestion.parameter_name === 'k_value'
+                        ? 'K的当前值：'
+                        : '当前值：'}
                     </span>
-                    <span className="detail-value">{suggestion.current_value}</span>
+                    <span className='detail-value'>
+                      {suggestion.current_value}
+                    </span>
                   </div>
-                  <div className="detail-row">
-                    <span className="detail-label">建议值：</span>
-                    <span className="detail-value suggestion-value">{suggestion.suggested_value}</span>
+                  <div className='detail-row'>
+                    <span className='detail-label'>建议值：</span>
+                    <span className='detail-value suggestion-value'>
+                      {suggestion.suggested_value}
+                    </span>
                   </div>
-                  <div className="detail-row">
-                    <span className="detail-label">预期提升：</span>
-                    <span className="detail-value improvement">
+                  <div className='detail-row'>
+                    <span className='detail-label'>预期提升：</span>
+                    <span className='detail-value improvement'>
                       +{suggestion.expected_improvement}%
                     </span>
                   </div>
                 </div>
                 <button
-                  className="btn-apply"
+                  className='btn-apply'
                   onClick={() => handleApplySuggestion(suggestion)}
                   disabled={loading}
                 >
@@ -375,9 +422,7 @@ const KNNPredictionAccuracyPage: React.FC<KNNPredictionAccuracyPageProps> = ({ o
             ))}
           </div>
         ) : (
-          <div className="empty-state">
-            暂无参数建议，当前参数配置良好
-          </div>
+          <div className='empty-state'>暂无参数建议，当前参数配置良好</div>
         )}
       </div>
     </div>

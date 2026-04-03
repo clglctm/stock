@@ -72,12 +72,12 @@ class MarketDataService {
             total_records: directResult.total_records,
             updated_indices: directResult.updated_indices || [],
             errors: directResult.errors || [],
-            message: directResult.message || '更新完成'
+            message: directResult.error || '更新完成'
           };
         }
       }
       
-      throw new Error(result.message || '更新失败');
+      throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '更新失败');
 
     } catch (error) {
       console.error('更新指数数据失败:', error);
@@ -117,7 +117,7 @@ class MarketDataService {
         console.log('获取指数数据摘要成功:', result.data);
         return result.data;
       } else {
-        throw new Error(result.message || '获取摘要失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取摘要失败');
       }
 
     } catch (error) {
@@ -152,7 +152,7 @@ class MarketDataService {
         console.log('获取指数列表成功:', result.indices);
         return result.indices;
       } else {
-        throw new Error(result.message || '获取指数列表失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取指数列表失败');
       }
 
     } catch (error) {
@@ -208,7 +208,7 @@ class MarketDataService {
         console.log('获取指数市场数据成功:', result.data.market_data.length);
         return result.data.market_data;
       } else {
-        throw new Error(result.message || '获取市场数据失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取市场数据失败');
       }
 
     } catch (error) {
@@ -253,7 +253,7 @@ class MarketDataService {
         console.log('获取指数技术指标成功:', Object.keys(result.data.indicators));
         return result.data.indicators;
       } else {
-        throw new Error(result.message || '获取技术指标失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取技术指标失败');
       }
 
     } catch (error) {
@@ -297,7 +297,7 @@ class MarketDataService {
         console.log('获取指数完整分析数据成功:', result.data);
         return result.data;
       } else {
-        throw new Error(result.message || '获取分析数据失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取分析数据失败');
       }
 
     } catch (error) {

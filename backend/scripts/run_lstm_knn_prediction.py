@@ -34,6 +34,14 @@ from app.services.lstm_knn.service import LstmKnnService  # noqa: E402
 
 logger = logging.getLogger("run_lstm_knn_prediction")
 
+# 定义颜色
+CYAN = "\033[36m"
+MAGENTA = "\033[35m"
+GREEN = "\033[32m"
+YELLOW = "\033[33m"
+RED = "\033[31m"
+RESET = "\033[0m"
+
 
 def configure_logging(verbose: bool) -> None:
     """配置日志输出，默认输出到 stderr。"""
@@ -43,19 +51,87 @@ def configure_logging(verbose: bool) -> None:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
-    # 确保 LSTM-KNN 服务的日志能够输出
-    logging.getLogger("app.services.lstm_knn").setLevel(level)
-    logging.getLogger("app.services.lstm_knn.service").setLevel(level)
-    # 降低某些模块的日志级别，避免过多输出
-    for name in (
-        "app.services.lstm_knn.knn_adapter",
-        "app.services.lstm_knn.trainer",
-    ):
-        logging.getLogger(name).setLevel(logging.WARNING)
+
+    # 在非 verbose 模式下，降低大量 INFO 日志模块的级别，避免过多输出
+    if not verbose:
+        # 降低 LSTM-KNN 相关模块的日志级别
+        for name in (
+            "app.services.lstm_knn",           # LSTM-KNN 模块根日志
+            "app.services.lstm_knn.service",   # 主服务日志
+            "app.services.lstm_knn.data_loader",  # 数据加载日志
+            "app.services.lstm_knn.model_manager", # 模型管理日志
+            "app.services.lstm_knn.knn_adapter",
+            "app.services.lstm_knn.trainer",
+        ):
+            logging.getLogger(name).setLevel(logging.WARNING)
+
+        # 降低特征工程模块的日志级别
+        logging.getLogger("app.services.feature_engineering_service").setLevel(logging.WARNING)
+    else:
+        # verbose 模式下保持详细日志输出
+        logging.getLogger("app.services.lstm_knn").setLevel(level)
+        logging.getLogger("app.services.lstm_knn.service").setLevel(level)
+
+
+class ProgressTracker:
+    """追踪批量预测进度状态。"""
+
+    def __init__(self):
+        self.total = 0
+        self.completed = 0
+        self.success_count = 0
+        self.failed_count = 0
+        self.current_stock = ""
+        self.lock = asyncio.Lock()
+        self._pending_stocks = {}  # 追踪正在处理的股票 {stock_code: stock_name}
+        self._error_stocks = {}  # 追踪失败的股票 {stock_code: error_message}
+
+    def update_from_callback(self, index: int, total: int, stock_code: str, stock_name: str):
+        """从回调参数更新进度状态。"""
+        # 设置总数（只在第一次时设置）
+        if self.total == 0 and total > 0:
+            self.total = total
+        # 更新当前股票
+        self.current_stock = f"{stock_code} {stock_name}"
+        # 将股票添加到待处理列表
+        self._pending_stocks[stock_code] = stock_name
+
+    def finish_stock(self, stock_code: str, success: bool, error: Optional[str] = None):
+        """记录完成一只股票的处理。"""
+        self.completed += 1
+        if success:
+            self.success_count += 1
+        else:
+            self.failed_count += 1
+            if error:
+                self._error_stocks[stock_code] = error
+        # 从待处理列表中移除
+        self._pending_stocks.pop(stock_code, None)
+        # 更新当前股票（如果有其他股票在处理）
+        if self._pending_stocks:
+            next_code, next_name = next(iter(self._pending_stocks.items()))
+            self.current_stock = f"{next_code} {next_name}"
+        else:
+            self.current_stock = ""
+
+    def get_status(self) -> dict:
+        """获取当前状态。"""
+        return {
+            "total": self.total,
+            "completed": self.completed,
+            "success_count": self.success_count,
+            "failed_count": self.failed_count,
+            "current_stock": self.current_stock,
+        }
 
 
 class ProgressPrinter:
     """将内部进度转换为用户友好的输出。"""
+
+    def __init__(self, tracker: ProgressTracker):
+        self.tracker = tracker
+        self._processing_stocks = {}  # 追踪每只股票的状态：{stock_code: "processing" | "success" | "failed"}
+        self._last_print_count = 0  # 上次打印时的完成数量
 
     def __call__(
         self,
@@ -64,18 +140,34 @@ class ProgressPrinter:
         total: int,
         stock_code: str,
         stock_name: str,
-        horizon: Optional[int],
+        horizon: Optional[int] = None,
+        error: Optional[str] = None,
     ) -> None:
-        prefix = f"[{index}/{total}] {stock_code} {stock_name}"
         if event == "start":
-            message = f"{prefix} ▶️ 开始建模"
-        elif event == "predict" and horizon is not None:
-            message = f"{prefix} 🔮 预测 {horizon} 日后走势"
+            # 从回调参数更新进度状态
+            self.tracker.update_from_callback(index, total, stock_code, stock_name)
+            self._processing_stocks[stock_code] = "processing"
         elif event == "done":
-            message = f"{prefix} ✅ 完成"
-        else:
-            message = prefix
-        print(message, flush=True)
+            # 判断是否成功：如果之前没有记录为失败，则认为成功
+            # 注意：由于服务层的 failures 计数是在 except 块中增加的，
+            # 而回调在 finally 中调用，我们需要通过其他方式判断成功/失败
+            # 这里我们假设只要没有异常信息就是成功（虽然不够准确）
+            success = True
+            self.tracker.finish_stock(stock_code, success, error)
+            self._processing_stocks.pop(stock_code, None)
+
+            # 每 10 支股票打印一次进度（模仿 KNN 格式）
+            status = self.tracker.get_status()
+            completed = status['completed']
+
+            # 只有当完成数量增加至少 10 时才打印
+            if completed - self._last_print_count >= 10:
+                self._last_print_count = completed
+                total = status['total']
+                success_count = status['success_count']
+                failed_count = status['failed_count']
+                current_stock = status['current_stock']
+                print(f"{MAGENTA}[LSTM-KNN]{RESET} 总数：{total} | 已完成：{completed} | 成功：{success_count} | 失败：{failed_count} | 当前：{current_stock}", flush=True)
 
 
 async def execute_batch_prediction(
@@ -85,13 +177,30 @@ async def execute_batch_prediction(
         Callable[[str, int, int, str, str, Optional[int]], None]
     ] = None,
     max_workers: int = 4,
+    # 优化参数（默认启用）
+    use_residual: bool = True,
+    use_layer_norm: bool = True,
+    stratified_validation: bool = True,
+    use_microstructure_features: bool = True,
+    # 【性能优化】快速 K 值选择参数
+    fast_k_selection: bool = True,
 ) -> dict:
     """执行批量训练与预测，并返回统计信息。"""
     session = SessionLocal()
     service = LstmKnnService(session)
 
+    # 应用优化配置（默认启用所有优化）
+    service.set_optimization_config(
+        use_residual=use_residual,
+        use_layer_norm=use_layer_norm,
+        stratified_validation=stratified_validation,
+        use_microstructure_features=use_microstructure_features,
+        fast_k_selection=fast_k_selection,
+    )
+
     try:
-        logger.info("启动批量预测: period=%s horizons=%s", period, horizons)
+        logger.info("启动批量预测：period=%s horizons=%s", period, horizons)
+
         batch_response = await service.run_batch_prediction(
             period=period,
             horizons=horizons,
@@ -99,8 +208,15 @@ async def execute_batch_prediction(
             max_workers=max_workers,
         )
 
+        # 使用服务层的结果更新进度追踪器的最终状态
+        if progress_callback and isinstance(progress_callback, ProgressPrinter):
+            progress_callback.tracker.total = batch_response.total_stocks
+            progress_callback.tracker.completed = batch_response.completed
+            progress_callback.tracker.failed_count = batch_response.failures
+            progress_callback.tracker.success_count = batch_response.completed - batch_response.failures
+
         logger.info(
-            "批量预测完成: 总数=%s 成功=%s 失败=%s 强烈信号=%s 耗时=%ss",
+            "批量预测完成：总数=%s 成功=%s 失败=%s 强烈信号=%s 耗时=%ss",
             batch_response.total_stocks,
             batch_response.completed,
             batch_response.failures,
@@ -111,7 +227,7 @@ async def execute_batch_prediction(
         signals = await service.get_latest_signals()
 
         logger.info(
-            "最新强烈信号批次: %s 条目数=%s",
+            "最新强烈信号批次：%s 条目数=%s",
             signals.batch_time.isoformat() if signals.signals else "无记录",
             signals.total,
         )
@@ -157,7 +273,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--horizons",
         default="1,2,3",
-        help="预测天数列表，逗号分隔（默认：1,2,3）",
+        help="预测天数列表，逗号分隔 (默认：1,2,3)",
     )
     parser.add_argument(
         "--verbose",
@@ -167,13 +283,51 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         default=None,
-        help="结果 JSON 输出文件路径，若未指定则仅打印到标准输出",
+        help="结果 JSON 输出文件路径 (若未指定则仅打印到标准输出)",
     )
     parser.add_argument(
         "--workers",
         type=int,
-        default=4,
-        help="并行预测的最大工作线程数（默认：4）",
+        default=8,  # 【性能优化】从 4 提高到 8，增加并发度
+        help="并行预测的最大工作线程数 (默认：8，性能优化)",
+    )
+    # 新增：优化参数（默认启用）
+    parser.add_argument(
+        "--use-residual",
+        action="store_true",
+        default=True,
+        help="启用残差连接（优化：默认启用）",
+    )
+    parser.add_argument(
+        "--use-layer-norm",
+        action="store_true",
+        default=True,
+        help="启用 LayerNorm 层（优化：默认启用）",
+    )
+    parser.add_argument(
+        "--stratified-validation",
+        action="store_true",
+        default=True,
+        help="启用分层时间序列验证（优化：默认启用）",
+    )
+    parser.add_argument(
+        "--use-microstructure-features",
+        action="store_true",
+        default=True,
+        help="启用市场微观结构特征（优化：默认启用）",
+    )
+    parser.add_argument(
+        "--no-optimizations",
+        action="store_true",
+        default=False,
+        help="禁用所有优化（用于对比测试）",
+    )
+    # 【性能优化】快速 K 值选择参数
+    parser.add_argument(
+        "--fast-k-selection",
+        action="store_true",
+        default=True,
+        help="启用快速 K 值选择 (跳过密度因子计算，提速 15-20%%，默认启用)",
     )
     return parser.parse_args()
 
@@ -187,7 +341,7 @@ def parse_horizons(value: str) -> List[int]:
         try:
             horizons.append(int(segment))
         except ValueError:
-            raise ValueError(f"无效的预测周期: {segment}") from None
+            raise ValueError(f"无效的预测周期：{segment}") from None
     if not horizons:
         raise ValueError("至少需要一个预测周期")
     return sorted(set(horizons))
@@ -209,7 +363,7 @@ def main() -> None:
     try:
         horizons = parse_horizons(args.horizons)
     except ValueError as exc:
-        logger.error("参数解析失败: %s", exc)
+        logger.error("参数解析失败：%s", exc)
         print(
             json.dumps(
                 {
@@ -223,18 +377,31 @@ def main() -> None:
 
     start = datetime.now(timezone.utc)
     try:
-        progress = ProgressPrinter()
+        # 创建进度追踪器和进度打印机
+        progress_tracker = ProgressTracker()
+        progress = ProgressPrinter(progress_tracker)
+        # 处理优化参数（如果禁用所有优化，则全部设为 False）
+        if args.no_optimizations:
+            args.use_residual = False
+            args.use_layer_norm = False
+            args.stratified_validation = False
+            args.use_microstructure_features = False
+
         result = asyncio.run(
             execute_batch_prediction(
                 period=args.period,
                 horizons=horizons,
                 progress_callback=progress,
                 max_workers=max(1, args.workers),
+                use_residual=args.use_residual,
+                use_layer_norm=args.use_layer_norm,
+                stratified_validation=args.stratified_validation,
+                use_microstructure_features=args.use_microstructure_features,
             )
         )
     except KeyboardInterrupt:
         logger.warning("用户中断了批量预测执行（Ctrl+C）")
-        logger.info("提示: 已识别的强烈买入信号已分批保存到数据库，不会丢失")
+        logger.info("提示：已识别的强烈买入信号已分批保存到数据库，不会丢失")
         print(
             json.dumps(
                 {
@@ -270,11 +437,10 @@ def main() -> None:
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         with open(output_path, "w", encoding="utf-8") as file:
             json.dump(result, file, ensure_ascii=False, indent=2)
-        logger.info("结果已写入: %s", output_path)
+        logger.info("结果已写入：%s", output_path)
 
     print(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == "__main__":
     main()
-

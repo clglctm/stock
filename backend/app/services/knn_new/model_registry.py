@@ -32,6 +32,13 @@ class ModelType(Enum):
     ENSEMBLE = "ensemble"
 
 
+class ProfileType(Enum):
+    """配置模式类型"""
+    PERFORMANCE = "performance"  # 性能优先
+    ACCURACY = "accuracy"  # 准确率优先
+    BALANCED = "balanced"  # 平衡模式
+
+
 class ModelStatus(Enum):
     """模型状态"""
     REGISTERED = "registered"

@@ -1,11 +1,14 @@
 /**
  * DQN 类型定义
  * ===========
- * 定义DQN交易策略系统相关的TypeScript类型接口
+ * 定义 DQN 交易策略系统相关的 TypeScript 类型接口
  */
 
-// 通用API响应类型已移至 api.types.ts
+// 通用 API 响应类型已移至 api.types.ts
 import type { ApiResponse } from './api.types';
+
+// 重新导出 ApiResponse 供其他模块使用
+export type { ApiResponse };
 
 // 训练请求
 export interface TrainingRequest {

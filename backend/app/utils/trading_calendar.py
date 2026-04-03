@@ -49,10 +49,22 @@ def get_trading_calendar(force_refresh: bool = False) -> Optional[pd.DataFrame]:
     
     try:
         import akshare as ak
-        
-        logger.info("正在获取交易日历...")
-        df = ak.tool_trade_date_hist_sina()
-        
+        from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+
+        logger.info("正在获取交易日历（超时15秒）...")
+
+        # 使用线程池实现跨平台超时
+        def fetch_calendar():
+            return ak.tool_trade_date_hist_sina()
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(fetch_calendar)
+            try:
+                df = future.result(timeout=15)  # 15秒超时
+            except FuturesTimeoutError:
+                logger.error("获取交易日历超时（15秒），跳过交易日历功能")
+                return None
+
         if df is None or df.empty:
             logger.error("获取交易日历失败：返回数据为空")
             return None

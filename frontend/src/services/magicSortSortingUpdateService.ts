@@ -24,7 +24,6 @@ export interface MagicSortSortingUpdateRequest {
 export interface MagicSortSortingUpdateResponse {
   task_id: string;
   operation_type: string;
-  message: string;
 }
 
 // 阶段统计
@@ -43,6 +42,7 @@ export interface StageStats {
   estimated_time_remaining?: number;
   error_message?: string;
   recent_errors?: Array<{
+    stock_code: string;
     message: string;
     timestamp: string;
   }>;
@@ -92,34 +92,37 @@ class MagicSortSortingUpdateService {
     request: MagicSortSortingUpdateRequest
   ): Promise<ApiResponse<MagicSortSortingUpdateResponse>> {
     try {
-      const response = await fetch(`${this.baseURL}/api/v1/magic-sort/sorting/batch-update/start`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          force_refresh: request.force_refresh || false,
-          recalculate_all: request.recalculate_all || false
-        }),
-      });
+      const response = await fetch(
+        `${this.baseURL}/api/v1/magic-sort/sorting/batch-update/start`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            force_refresh: request.force_refresh || false,
+            recalculate_all: request.recalculate_all || false,
+          }),
+        }
+      );
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.detail || result.message || '启动排序批量更新失败');
+        throw new Error(
+          result.detail || result.message || '启动排序批量更新失败'
+        );
       }
 
       // 后端返回格式: { success: true, data: { task_id: ..., ... } }
       return {
         success: true,
-        data: result.data || result,  // 提取data字段，如果没有则使用整个result
-        message: '排序批量更新任务启动成功'
+        data: result.data || result, // 提取data字段，如果没有则使用整个result
       };
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error.message : '启动排序批量更新失败',
-        detail: '网络错误或服务器异常'
       };
     }
   }
@@ -127,14 +130,19 @@ class MagicSortSortingUpdateService {
   /**
    * 获取排序更新进度
    */
-  async getSortingUpdateProgress(taskId: string): Promise<ApiResponse<SortingUpdateProgress>> {
+  async getSortingUpdateProgress(
+    taskId: string
+  ): Promise<ApiResponse<SortingUpdateProgress>> {
     try {
-      const response = await fetch(`${this.baseURL}/api/v1/magic-sort/sorting/batch-update/progress/${taskId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetch(
+        `${this.baseURL}/api/v1/magic-sort/sorting/batch-update/progress/${taskId}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
 
       const result = await response.json();
 
@@ -145,14 +153,12 @@ class MagicSortSortingUpdateService {
       // 后端返回格式: SortingUpdateProgress 或 { data: SortingUpdateProgress }
       return {
         success: true,
-        data: result.data || result,  // 提取data字段，如果没有则使用整个result
-        message: '获取进度成功'
+        data: result.data || result, // 提取data字段，如果没有则使用整个result
       };
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error.message : '获取进度失败',
-        detail: '网络错误或服务器异常'
       };
     }
   }
@@ -162,12 +168,15 @@ class MagicSortSortingUpdateService {
    */
   async cancelSortingUpdateTask(taskId: string): Promise<ApiResponse<void>> {
     try {
-      const response = await fetch(`${this.baseURL}/api/v1/magic-sort/sorting/batch-update/cancel/${taskId}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await fetch(
+        `${this.baseURL}/api/v1/magic-sort/sorting/batch-update/cancel/${taskId}`,
+        {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
 
       const result = await response.json();
 
@@ -177,13 +186,11 @@ class MagicSortSortingUpdateService {
 
       return {
         success: true,
-        message: '任务取消成功'
       };
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error.message : '取消任务失败',
-        detail: '网络错误或服务器异常'
       };
     }
   }
@@ -191,17 +198,26 @@ class MagicSortSortingUpdateService {
   /**
    * 格式化阶段统计信息
    */
-  formatStageStatistics(stageProgress: SortingUpdateProgress['stage_progress']): string {
+  formatStageStatistics(
+    stageProgress: SortingUpdateProgress['stage_progress']
+  ): string {
     const stages = Object.entries(stageProgress);
-    const stats = stages.map(([stageName, stats]) => {
-      const stageLabel = this.getStageLabel(stageName);
-      const statusIcon = stats.status === 'completed' ? '✅' : 
-                        stats.status === 'failed' ? '❌' : 
-                        stats.status === 'running' ? '🔄' : '⏳';
-      
-      return `${statusIcon} ${stageLabel}: 成功 ${stats.success_count}个, 失败 ${stats.error_count}个, 耗时 ${this.formatTime(stats.execution_time || 0)}`;
-    }).join('\n');
-    
+    const stats = stages
+      .map(([stageName, stats]) => {
+        const stageLabel = this.getStageLabel(stageName);
+        const statusIcon =
+          stats.status === 'completed'
+            ? '✅'
+            : stats.status === 'failed'
+              ? '❌'
+              : stats.status === 'running'
+                ? '🔄'
+                : '⏳';
+
+        return `${statusIcon} ${stageLabel}: 成功 ${stats.success_count}个, 失败 ${stats.error_count}个, 耗时 ${this.formatTime(stats.execution_time || 0)}`;
+      })
+      .join('\n');
+
     return `\n分阶段统计:\n${stats}`;
   }
 
@@ -210,9 +226,11 @@ class MagicSortSortingUpdateService {
    */
   formatOverallStatistics(progress: SortingUpdateProgress): string {
     const totalTime = progress.processing_stats?.total_execution_time || 0;
-    const successRate = progress.total_stocks > 0 ? 
-      ((progress.success_count / progress.total_stocks) * 100).toFixed(1) : '0';
-    
+    const successRate =
+      progress.total_stocks > 0
+        ? ((progress.success_count / progress.total_stocks) * 100).toFixed(1)
+        : '0';
+
     return `排序更新完成！总计处理 ${progress.total_stocks} 个股票，成功 ${progress.success_count} 个，失败 ${progress.error_count} 个，成功率 ${successRate}%，总耗时 ${this.formatTime(totalTime)}`;
   }
 
@@ -223,7 +241,7 @@ class MagicSortSortingUpdateService {
     const labels: { [key: string]: string } = {
       roc_recalculation: 'ROC重新计算',
       roe_recalculation: 'ROE重新计算',
-      magic_sort_update: '神奇排序更新'
+      magic_sort_update: '神奇排序更新',
     };
     return labels[stageName] || stageName;
   }
@@ -242,5 +260,6 @@ class MagicSortSortingUpdateService {
   }
 }
 
-export const magicSortSortingUpdateService = new MagicSortSortingUpdateService();
+export const magicSortSortingUpdateService =
+  new MagicSortSortingUpdateService();
 export default magicSortSortingUpdateService;

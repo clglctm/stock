@@ -1,20 +1,24 @@
 /**
  * 分层渲染架构引擎
  * ================
- * 
+ *
  * 功能特性：
  * - 预处理层：清理和标准化内容格式
  * - 解析层：智能解析Markdown和HTML混合内容
  * - 增强层：添加技术分析专用样式和交互
  * - 渲染层：最终输出美观的渲染结果
- * 
+ *
  * 作者: 股票分析大师团队
  * 版本: v1.0
  * 创建时间: 2025-01-14
  */
 
 import React, { ReactElement } from 'react';
-import { ContentAnalysisResult, TechnicalFeatures } from './intelligentContentRenderer';
+import DOMPurify from 'dompurify';
+import {
+  ContentAnalysisResult,
+  TechnicalFeatures,
+} from './intelligentContentRenderer';
 
 // 处理后的内容接口
 export interface ProcessedContent {
@@ -188,14 +192,17 @@ class LayeredRenderingEngine {
       preprocessor: new ContentPreprocessorImpl(),
       parser: new ContentParserImpl(),
       enhancer: new TechnicalEnhancerImpl(),
-      renderer: new FinalRendererImpl()
+      renderer: new FinalRendererImpl(),
     };
   }
 
   /**
    * 处理内容
    */
-  async processContent(content: string, analysis: ContentAnalysisResult): Promise<ProcessedContent> {
+  async processContent(
+    content: string,
+    analysis: ContentAnalysisResult
+  ): Promise<ProcessedContent> {
     // 检查缓存
     const cacheKey = this.generateCacheKey(content);
     if (this.cache.has(cacheKey)) {
@@ -205,8 +212,10 @@ class LayeredRenderingEngine {
     try {
       // 预处理层
       const cleanedContent = await this.pipeline.preprocessor.clean(content);
-      const normalizedContent = await this.pipeline.preprocessor.normalize(cleanedContent);
-      const validation = await this.pipeline.preprocessor.validate(normalizedContent);
+      const normalizedContent =
+        await this.pipeline.preprocessor.normalize(cleanedContent);
+      const validation =
+        await this.pipeline.preprocessor.validate(normalizedContent);
 
       if (!validation.isValid) {
         throw new Error(`内容验证失败: ${validation.errors.join(', ')}`);
@@ -214,10 +223,12 @@ class LayeredRenderingEngine {
 
       // 解析层
       const parsedContent = await this.pipeline.parser.parse(normalizedContent);
-      const metadata = await this.pipeline.parser.extractMetadata(normalizedContent);
+      const metadata =
+        await this.pipeline.parser.extractMetadata(normalizedContent);
 
       // 增强层
-      const enhancedContent = await this.pipeline.enhancer.enhance(parsedContent);
+      const enhancedContent =
+        await this.pipeline.enhancer.enhance(parsedContent);
 
       // 渲染配置
       const renderConfig: RenderConfig = {
@@ -225,7 +236,7 @@ class LayeredRenderingEngine {
         enableInteractions: analysis.hasTechnicalIndicators,
         enableAnimations: analysis.complexity !== 'simple',
         enableResponsive: true,
-        performanceMode: this.selectPerformanceMode(analysis)
+        performanceMode: this.selectPerformanceMode(analysis),
       };
 
       const processedContent: ProcessedContent = {
@@ -233,13 +244,12 @@ class LayeredRenderingEngine {
         cleanedContent: normalizedContent,
         parsedContent: { ...parsedContent, metadata },
         enhancedContent,
-        renderConfig
+        renderConfig,
       };
 
       // 缓存结果
       this.cache.set(cacheKey, processedContent);
       return processedContent;
-
     } catch (error) {
       console.error('内容处理失败:', error);
       throw error;
@@ -252,11 +262,16 @@ class LayeredRenderingEngine {
   async renderContent(processed: ProcessedContent): Promise<ReactElement> {
     try {
       // 优化内容
-      const optimizedContent = await this.pipeline.renderer.optimize(processed.enhancedContent);
-      
+      const optimizedContent = await this.pipeline.renderer.optimize(
+        processed.enhancedContent
+      );
+
       // 渲染内容
-      const element = await this.pipeline.renderer.render(optimizedContent, processed.renderConfig);
-      
+      const element = await this.pipeline.renderer.render(
+        optimizedContent,
+        processed.renderConfig
+      );
+
       return element;
     } catch (error) {
       console.error('内容渲染失败:', error);
@@ -282,7 +297,9 @@ class LayeredRenderingEngine {
   /**
    * 选择性能模式
    */
-  private selectPerformanceMode(analysis: ContentAnalysisResult): 'fast' | 'balanced' | 'quality' {
+  private selectPerformanceMode(
+    analysis: ContentAnalysisResult
+  ): 'fast' | 'balanced' | 'quality' {
     if (analysis.complexity === 'simple') return 'fast';
     if (analysis.complexity === 'medium') return 'balanced';
     return 'quality';
@@ -295,7 +312,7 @@ class LayeredRenderingEngine {
     let hash = 0;
     for (let i = 0; i < content.length; i++) {
       const char = content.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash;
     }
     return hash.toString();
@@ -314,7 +331,7 @@ class LayeredRenderingEngine {
   getCacheStats(): { size: number; hitRate: number } {
     return {
       size: this.cache.size,
-      hitRate: 0.85 // 模拟命中率
+      hitRate: 0.85, // 模拟命中率
     };
   }
 }
@@ -324,15 +341,15 @@ class ContentPreprocessorImpl implements ContentPreprocessor {
   async clean(content: string): Promise<string> {
     // 移除多余的空白字符
     let cleaned = content.replace(/\s+/g, ' ').trim();
-    
+
     // 移除无效的HTML标签
     cleaned = cleaned.replace(/<script[^>]*>.*?<\/script>/gi, '');
     cleaned = cleaned.replace(/<style[^>]*>.*?<\/style>/gi, '');
-    
+
     // 修复常见的Markdown格式问题
     cleaned = cleaned.replace(/\n{3,}/g, '\n\n'); // 多个换行符合并为两个
     cleaned = cleaned.replace(/^\s*-\s+/gm, '- '); // 统一列表格式
-    
+
     return cleaned;
   }
 
@@ -341,10 +358,13 @@ class ContentPreprocessorImpl implements ContentPreprocessor {
     let normalized = content.replace(/<br\s*\/?>/gi, '\n');
     normalized = normalized.replace(/<p[^>]*>/gi, '\n');
     normalized = normalized.replace(/<\/p>/gi, '\n');
-    
+
     // 标准化Markdown格式
-    normalized = normalized.replace(/^#{1,6}\s+/gm, (match) => match.trim() + ' ');
-    
+    normalized = normalized.replace(
+      /^#{1,6}\s+/gm,
+      match => match.trim() + ' '
+    );
+
     return normalized;
   }
 
@@ -363,7 +383,7 @@ class ContentPreprocessorImpl implements ContentPreprocessor {
     // 检查HTML标签匹配
     const openTags = content.match(/<[^\/][^>]*>/g) || [];
     const closeTags = content.match(/<\/[^>]*>/g) || [];
-    
+
     if (openTags.length !== closeTags.length) {
       warnings.push('HTML标签可能不匹配');
     }
@@ -378,7 +398,7 @@ class ContentPreprocessorImpl implements ContentPreprocessor {
       isValid: errors.length === 0,
       errors,
       warnings,
-      suggestions
+      suggestions,
     };
   }
 }
@@ -398,7 +418,7 @@ class ContentParserImpl implements ContentParser {
       technicalIndicators,
       tradingSignals,
       riskWarnings,
-      metadata: await this.extractMetadata(content)
+      metadata: await this.extractMetadata(content),
     };
   }
 
@@ -406,19 +426,19 @@ class ContentParserImpl implements ContentParser {
     const titleMatch = content.match(/^#\s+(.+)$/m);
     const stockMatch = content.match(/股票[代码]*[：:]\s*(\w+)/);
     const nameMatch = content.match(/股票[名称]*[：:]\s*([^\n]+)/);
-    
+
     return {
       title: titleMatch?.[1],
       stockCode: stockMatch?.[1],
       stockName: nameMatch?.[1],
       wordCount: content.length,
-      complexity: this.calculateComplexity(content)
+      complexity: this.calculateComplexity(content),
     };
   }
 
   identifyElements(content: string): Element[] {
     const elements: Element[] = [];
-    
+
     // 识别标题
     const headingMatches = content.matchAll(/^(#{1,6})\s+(.+)$/gm);
     for (const match of headingMatches) {
@@ -426,7 +446,7 @@ class ContentParserImpl implements ContentParser {
         type: 'heading',
         content: match[2],
         position: match.index || 0,
-        attributes: { level: match[1].length.toString() }
+        attributes: { level: match[1].length.toString() },
       });
     }
 
@@ -436,7 +456,7 @@ class ContentParserImpl implements ContentParser {
       elements.push({
         type: 'list',
         content: match[1],
-        position: match.index || 0
+        position: match.index || 0,
       });
     }
 
@@ -445,7 +465,7 @@ class ContentParserImpl implements ContentParser {
 
   private parseMarkdownElements(content: string): MarkdownElement[] {
     const elements: MarkdownElement[] = [];
-    
+
     // 解析标题
     const headingMatches = content.matchAll(/^(#{1,6})\s+(.+)$/gm);
     for (const match of headingMatches) {
@@ -453,18 +473,22 @@ class ContentParserImpl implements ContentParser {
         type: 'heading',
         level: match[1].length,
         content: match[2],
-        position: match.index || 0
+        position: match.index || 0,
       });
     }
 
     // 解析段落
     const paragraphMatches = content.matchAll(/^(.+)$/gm);
     for (const match of paragraphMatches) {
-      if (!match[1].startsWith('#') && !match[1].startsWith('-') && !match[1].startsWith('*')) {
+      if (
+        !match[1].startsWith('#') &&
+        !match[1].startsWith('-') &&
+        !match[1].startsWith('*')
+      ) {
         elements.push({
           type: 'paragraph',
           content: match[1],
-          position: match.index || 0
+          position: match.index || 0,
         });
       }
     }
@@ -475,11 +499,11 @@ class ContentParserImpl implements ContentParser {
   private parseHTMLElements(content: string): HTMLElement[] {
     const elements: HTMLElement[] = [];
     const htmlMatches = content.matchAll(/<(\w+)([^>]*)>(.*?)<\/\1>/g);
-    
+
     for (const match of htmlMatches) {
       const attributes: { [key: string]: string } = {};
       const attrMatches = match[2].matchAll(/(\w+)="([^"]*)"/g);
-      
+
       for (const attrMatch of attrMatches) {
         attributes[attrMatch[1]] = attrMatch[2];
       }
@@ -488,7 +512,7 @@ class ContentParserImpl implements ContentParser {
         tag: match[1],
         attributes,
         content: match[3],
-        position: match.index || 0
+        position: match.index || 0,
       });
     }
 
@@ -497,19 +521,21 @@ class ContentParserImpl implements ContentParser {
 
   private extractTechnicalIndicators(content: string): TechnicalIndicator[] {
     const indicators: TechnicalIndicator[] = [];
-    
+
     // MACD指标
-    const macdMatch = content.match(/MACD[^:]*:?\s*DIF[：:]\s*([+-]?\d+\.?\d*).*?DEA[：:]\s*([+-]?\d+\.?\d*).*?MACD[：:]\s*([+-]?\d+\.?\d*)/);
+    const macdMatch = content.match(
+      /MACD[^:]*:?\s*DIF[：:]\s*([+-]?\d+\.?\d*).*?DEA[：:]\s*([+-]?\d+\.?\d*).*?MACD[：:]\s*([+-]?\d+\.?\d*)/
+    );
     if (macdMatch) {
       indicators.push({
         type: 'MACD',
         values: {
           dif: parseFloat(macdMatch[1]),
           dea: parseFloat(macdMatch[2]),
-          macd: parseFloat(macdMatch[3])
+          macd: parseFloat(macdMatch[3]),
         },
         position: macdMatch.index || 0,
-        context: macdMatch[0]
+        context: macdMatch[0],
       });
     }
 
@@ -518,8 +544,16 @@ class ContentParserImpl implements ContentParser {
 
   private extractTradingSignals(content: string): TradingSignal[] {
     const signals: TradingSignal[] = [];
-    const signalTypes: TradingSignal['type'][] = ['买入', '卖出', '持有', '观望', '加仓', '减仓', '止损'];
-    
+    const signalTypes: TradingSignal['type'][] = [
+      '买入',
+      '卖出',
+      '持有',
+      '观望',
+      '加仓',
+      '减仓',
+      '止损',
+    ];
+
     signalTypes.forEach(type => {
       const pattern = new RegExp(type, 'g');
       let match;
@@ -528,7 +562,7 @@ class ContentParserImpl implements ContentParser {
           type,
           strength: 'medium',
           position: match.index,
-          context: match[0]
+          context: match[0],
         });
       }
     });
@@ -538,8 +572,14 @@ class ContentParserImpl implements ContentParser {
 
   private extractRiskWarnings(content: string): RiskWarning[] {
     const warnings: RiskWarning[] = [];
-    const warningTypes: RiskWarning['type'][] = ['风险提示', '风险因素', '风险', '警告', '注意'];
-    
+    const warningTypes: RiskWarning['type'][] = [
+      '风险提示',
+      '风险因素',
+      '风险',
+      '警告',
+      '注意',
+    ];
+
     warningTypes.forEach(type => {
       const pattern = new RegExp(type, 'g');
       let match;
@@ -548,7 +588,7 @@ class ContentParserImpl implements ContentParser {
           type,
           severity: 'medium',
           position: match.index,
-          context: match[0]
+          context: match[0],
         });
       }
     });
@@ -556,13 +596,17 @@ class ContentParserImpl implements ContentParser {
     return warnings;
   }
 
-  private calculateComplexity(content: string): 'simple' | 'medium' | 'complex' {
+  private calculateComplexity(
+    content: string
+  ): 'simple' | 'medium' | 'complex' {
     const length = content.length;
     const htmlTags = (content.match(/<[^>]+>/g) || []).length;
-    const markdownElements = (content.match(/#{1,6}\s|^\*\*|^\*|^-\s|^\d+\./gm) || []).length;
-    
+    const markdownElements = (
+      content.match(/#{1,6}\s|^\*\*|^\*|^-\s|^\d+\./gm) || []
+    ).length;
+
     const complexityScore = length / 1000 + htmlTags * 2 + markdownElements;
-    
+
     if (complexityScore < 5) return 'simple';
     if (complexityScore < 15) return 'medium';
     return 'complex';
@@ -581,13 +625,15 @@ class TechnicalEnhancerImpl implements TechnicalEnhancer {
       styledContent,
       interactiveElements,
       animations,
-      responsiveBreakpoints
+      responsiveBreakpoints,
     };
   }
 
   async addStyles(content: ParsedContent): Promise<string> {
-    let styledContent = content.markdownElements.map(el => el.content).join('\n');
-    
+    let styledContent = content.markdownElements
+      .map(el => el.content)
+      .join('\n');
+
     // 为技术指标添加样式
     content.technicalIndicators.forEach(indicator => {
       const styledIndicator = this.styleTechnicalIndicator(indicator);
@@ -613,7 +659,7 @@ class TechnicalEnhancerImpl implements TechnicalEnhancer {
         type: 'tooltip',
         trigger: indicator.context,
         content: this.generateIndicatorTooltip(indicator),
-        position: indicator.position
+        position: indicator.position,
       });
     });
 
@@ -622,9 +668,12 @@ class TechnicalEnhancerImpl implements TechnicalEnhancer {
 
   private styleTechnicalIndicator(indicator: TechnicalIndicator): string {
     const values = Object.entries(indicator.values)
-      .map(([key, value]) => `<span class="technical-value ${indicator.type.toLowerCase()}-${key.toLowerCase()}">${value}</span>`)
+      .map(
+        ([key, value]) =>
+          `<span class="technical-value ${indicator.type.toLowerCase()}-${key.toLowerCase()}">${value}</span>`
+      )
       .join(' ');
-    
+
     return `<span class="technical-indicator ${indicator.type.toLowerCase()}">${values}</span>`;
   }
 
@@ -647,58 +696,95 @@ class TechnicalEnhancerImpl implements TechnicalEnhancer {
         element: `.technical-indicator-${index}`,
         animation: 'highlight',
         delay: index * 100,
-        duration: 1000
+        duration: 1000,
       });
     });
 
     return animations;
   }
 
-  private generateResponsiveBreakpoints(content: ParsedContent): ResponsiveBreakpoint[] {
+  private generateResponsiveBreakpoints(
+    content: ParsedContent
+  ): ResponsiveBreakpoint[] {
     return [
       {
         breakpoint: 'mobile',
         styles: {
           fontSize: '14px',
-          padding: '10px'
-        }
+          padding: '10px',
+        },
       },
       {
         breakpoint: 'tablet',
         styles: {
           fontSize: '16px',
-          padding: '15px'
-        }
+          padding: '15px',
+        },
       },
       {
         breakpoint: 'desktop',
         styles: {
           fontSize: '18px',
-          padding: '20px'
-        }
-      }
+          padding: '20px',
+        },
+      },
     ];
   }
 }
 
 // 最终渲染器实现
 class FinalRendererImpl implements FinalRenderer {
-  async render(content: EnhancedContent, config: RenderConfig): Promise<ReactElement> {
+  async render(
+    content: EnhancedContent,
+    config: RenderConfig
+  ): Promise<ReactElement> {
     // 这里应该返回实际的React元素
     // 由于这是服务层，我们返回一个模拟的React元素
     return {
       type: 'div',
       props: {
         className: 'rendered-content',
-        dangerouslySetInnerHTML: { __html: content.styledContent }
-      }
+        dangerouslySetInnerHTML: {
+          __html: DOMPurify.sanitize(content.styledContent, {
+            ALLOWED_TAGS: [
+              'div',
+              'p',
+              'h1',
+              'h2',
+              'h3',
+              'h4',
+              'h5',
+              'h6',
+              'ul',
+              'ol',
+              'li',
+              'strong',
+              'em',
+              'blockquote',
+              'table',
+              'thead',
+              'tbody',
+              'tr',
+              'th',
+              'td',
+              'pre',
+              'code',
+              'a',
+              'span',
+              'br',
+            ],
+            ALLOWED_ATTR: ['class', 'className', 'href', 'target'],
+            ALLOW_DATA_ATTR: false,
+          }),
+        },
+      },
     } as any;
   }
 
   async optimize(content: EnhancedContent): Promise<EnhancedContent> {
     // 优化内容性能
     const optimizedContent = { ...content };
-    
+
     // 移除不必要的动画
     if (content.animations.length > 10) {
       optimizedContent.animations = content.animations.slice(0, 10);

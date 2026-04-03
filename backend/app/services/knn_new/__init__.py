@@ -63,6 +63,7 @@ from app.services.knn_new.model_registry import (
     ModelInfo,
     ModelType,
     ModelStatus,
+    ProfileType,
 )
 
 from app.services.knn_new.prediction_cache import (
@@ -121,6 +122,8 @@ __all__ = [
     # 核心引擎
     "KNNEngine",
     "knn_engine",
+    "get_knn_engine",
+    "reset_knn_engine",
     "PredictionRequest",
     "PredictionResult",
 
@@ -132,6 +135,8 @@ __all__ = [
     "ModelRegistry",
     "ModelInfo",
     "ModelType",
+    "ModelStatus",
+    "ProfileType",
 
     # 预测缓存
     "PredictionCache",

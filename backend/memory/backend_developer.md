@@ -114,20 +114,36 @@ api_router.include_router(knn_new_prediction.router, prefix="/knn-new", tags=["K
 
 ## 已完成工作
 
-### 旧系统下线准备（2026-04-03）
+### 旧系统代码审查（2026-04-03 完成）
 
-**文档创建**: `backend/docs/legacy_system_removal_plan.md`
+**审查报告生成**: 完整的旧系统文件清单和引用分析
 
 **待删除文件统计**:
-- 旧 KNN 服务文件：~30 个
-- 旧 LSTM-KNN 服务文件：~10 个
-- 旧 API 路由文件：~6 个
-- 旧模型文件：~3 个
+- 旧 KNN 服务文件：~49 个
+- 旧 LSTM-KNN 服务文件：10 个
+- 旧 API 路由文件：10 个
+- 旧模型文件：12 个
+- 旧服务文件：5 个
+- 旧脚本文件：~6 个
+- 旧测试文件：~5 个
+- **总计：~97 个文件**
 
-**保留文件评估**:
-- `knn/advanced/lightweight_knn.py` - 与新系统重叠，待评估
-- `knn/ann/faiss_enhanced.py` - 与新系统重叠，待评估
-- `knn/distance_metrics/mahalanobis_enhanced.py` - 与新系统重叠，待评估
+**删除优先级**:
+- **P0 (最高)**: `enhanced_knn_service.py`, `enhanced_knn_v2_service.py`, `faiss_knn_service.py`, `lstm_knn/` 整个目录，`knn_enhanced.py`, `lstm_knn/` API 目录
+- **P1 (高)**: 其他旧 KNN 算法模块、旧 API 路由、旧批量预测服务
+- **P2 (中)**: 旧模型文件（需确认数据库表依赖）
+- **P3 (低)**: 旧脚本和测试文件
+
+**重叠文件评估**:
+- `knn/advanced/lightweight_knn.py` - 可删除，新系统已覆盖
+- `knn/ann/faiss_enhanced.py` - 可删除，新系统已覆盖
+- `knn/distance_metrics/mahalanobis_enhanced.py` - 可删除，新系统已覆盖
+
+**需要更新的引用**:
+- `backend/app/api/v1/api.py` - 删除 10+ 处旧系统导入和路由注册
+- `backend/app/models/__init__.py` - 删除旧模型导入
+- `backend/app/services/stock_expert_analysis_service.py` - 更新为新系统引用
+- 多个旧服务文件需整体删除
 
 ## 待办事项
 

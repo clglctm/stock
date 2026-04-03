@@ -50,16 +50,37 @@ class NetworkRateLimiter:
         else:
             self._adaptive_limiter = None
             self._use_adaptive = False
-            # 使用传统限流器
+            # 使用传统限流器（惰性初始化）
+            self._semaphore: Optional[asyncio.Semaphore] = None
+            self._lock: Optional[asyncio.Lock] = None
+            self._event_loop_id: Optional[int] = None  # 记录事件循环ID
+            self._request_timestamps: List[float] = []
+
+    def _ensure_initialized(self) -> None:
+        """确保异步原语已初始化（惰性初始化），支持跨事件循环"""
+        try:
+            current_loop = asyncio.get_running_loop()
+            current_loop_id = id(current_loop)
+        except RuntimeError:
+            current_loop_id = None
+
+        # 如果事件循环变化，需要重新初始化异步原语
+        if self._event_loop_id != current_loop_id:
+            self._semaphore = None
+            self._lock = None
+            self._event_loop_id = current_loop_id
+
+        if self._semaphore is None:
             self._semaphore = asyncio.Semaphore(self.config.max_concurrent)
+        if self._lock is None:
             self._lock = asyncio.Lock()
-            self._request_timestamps = []  # type: list[float]
 
     async def acquire(self) -> None:
         """获取限速许可。"""
         if self._use_adaptive and self._adaptive_limiter:
             await self._adaptive_limiter.acquire()
         else:
+            self._ensure_initialized()
             await self._semaphore.acquire()
             await self._ensure_rate()
 
@@ -68,6 +89,7 @@ class NetworkRateLimiter:
         if self._use_adaptive and self._adaptive_limiter:
             await self._adaptive_limiter.release()
         else:
+            self._ensure_initialized()
             self._semaphore.release()
     
     def record_success(self) -> None:
@@ -94,6 +116,7 @@ class NetworkRateLimiter:
     async def _ensure_rate(self) -> None:
         """确保在滑动窗口内的请求数量不超过阈值（传统限流器使用）。"""
 
+        self._ensure_initialized()
         async with self._lock:
             now = time.monotonic()
             window_start = now - self.config.window_seconds

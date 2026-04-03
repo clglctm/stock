@@ -27,7 +27,7 @@ class LstmKnnTrainingConfig(Base):
     stock_code = Column(String(10), nullable=False, index=True, comment="股票代码")
     period = Column(String(16), nullable=False, comment="数据周期")
     config_name = Column(String(100), nullable=False, comment="配置名称")
-    window_size = Column(Integer, nullable=False, default=100, comment="滑窗长度")
+    window_size = Column(Integer, nullable=False, default=250, comment="滑窗长度（训练样本天数）")
     lookahead_days = Column(Integer, nullable=False, default=3, comment="预测天数")
     lstm_params = Column(JSON, nullable=False, default=dict, comment="LSTM参数")
     knn_params = Column(JSON, nullable=False, default=dict, comment="KNN参数")

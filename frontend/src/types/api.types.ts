@@ -12,12 +12,14 @@
 export interface ApiResponse<T = any> {
   success: boolean;
   data?: T;
-  error?: {
-    code: string;
-    message: string;
-    details?: any;
-    suggestions?: string[];
-  };
+  error?:
+    | string
+    | {
+        code: string;
+        message: string;
+        details?: any;
+        suggestions?: string[];
+      };
   meta?: {
     timestamp: string;
     execution_time: string;

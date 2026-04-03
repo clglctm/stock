@@ -32,51 +32,71 @@ const EvaluationPanel: React.FC = () => {
     if (response.success && response.data) {
       setResult(response.data);
     } else {
-      setError(response.error || '评估失败');
+      setError((response.error as unknown as string) || '评估失败');
     }
   }, [stockCode, period, modelVersion, startDate, endDate]);
 
   return (
-    <div className="panel-section">
+    <div className='panel-section'>
       <h2>🧪 模型评估</h2>
-      {error && <div className="error-message">{error}</div>}
-      <div className="form-row-horizontal">
-        <div className="form-item">
+      {error && <div className='error-message'>{error}</div>}
+      <div className='form-row-horizontal'>
+        <div className='form-item'>
           <label>股票代码</label>
-          <StockSearchInput value={stockCode} onChange={setStockCode} allowTextInput />
+          <StockSearchInput
+            value={stockCode}
+            onChange={setStockCode}
+            allowTextInput
+          />
         </div>
-        <div className="form-item">
+        <div className='form-item'>
           <label>数据周期</label>
-          <select value={period} onChange={(e) => setPeriod(e.target.value)}>
-            <option value="daily">日线</option>
-            <option value="weekly">周线</option>
-            <option value="monthly">月线</option>
+          <select value={period} onChange={e => setPeriod(e.target.value)}>
+            <option value='daily'>日线</option>
+            <option value='weekly'>周线</option>
+            <option value='monthly'>月线</option>
           </select>
         </div>
       </div>
-      <div className="form-row-horizontal">
-        <div className="form-item">
+      <div className='form-row-horizontal'>
+        <div className='form-item'>
           <label>模型版本</label>
-          <input value={modelVersion} onChange={(e) => setModelVersion(e.target.value)} placeholder="如 v20250101_120000" />
+          <input
+            value={modelVersion}
+            onChange={e => setModelVersion(e.target.value)}
+            placeholder='如 v20250101_120000'
+          />
         </div>
-        <div className="form-item">
+        <div className='form-item'>
           <label>开始日期</label>
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          <input
+            type='date'
+            value={startDate}
+            onChange={e => setStartDate(e.target.value)}
+          />
         </div>
-        <div className="form-item">
+        <div className='form-item'>
           <label>结束日期</label>
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          <input
+            type='date'
+            value={endDate}
+            onChange={e => setEndDate(e.target.value)}
+          />
         </div>
       </div>
-      <div className="form-row">
-        <button className="btn btn-primary" onClick={handleEvaluate} disabled={loading}>
+      <div className='form-row'>
+        <button
+          className='btn btn-primary'
+          onClick={handleEvaluate}
+          disabled={loading}
+        >
           {loading ? '评估中...' : '生成评估报告'}
         </button>
       </div>
       {result && (
-        <div className="panel-section" style={{ marginTop: '24px' }}>
+        <div className='panel-section' style={{ marginTop: '24px' }}>
           <h3>评估指标</h3>
-          <table className="data-table">
+          <table className='data-table'>
             <tbody>
               <tr>
                 <th>RMSE</th>
@@ -107,4 +127,3 @@ const EvaluationPanel: React.FC = () => {
 };
 
 export default EvaluationPanel;
-

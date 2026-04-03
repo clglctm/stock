@@ -25,8 +25,13 @@ interface MagicNineTurnFilterPageProps {
   onSettingsClick?: () => void;
 }
 
-const MagicNineTurnFilterPage: React.FC<MagicNineTurnFilterPageProps> = ({ onSettingsClick, onBackToMain }) => {
-  const [magicNineTurnResults, setMagicNineTurnResults] = useState<MagicNineTurnItem[]>([]);
+const MagicNineTurnFilterPage: React.FC<MagicNineTurnFilterPageProps> = ({
+  onSettingsClick,
+  onBackToMain,
+}) => {
+  const [magicNineTurnResults, setMagicNineTurnResults] = useState<
+    MagicNineTurnItem[]
+  >([]);
   const [magicNineTurnStats, setMagicNineTurnStats] = useState<{
     total: number;
     filterTime: string | null;
@@ -57,12 +62,12 @@ const MagicNineTurnFilterPage: React.FC<MagicNineTurnFilterPageProps> = ({ onSet
 
   return (
     <V4PageWrapper
-      title="神奇九转筛选"
-      subtitle="基于均线与成交量的智能过滤算法"
+      title='神奇九转筛选'
+      subtitle='基于均线与成交量的智能过滤算法'
       showParticles={true}
       particleCount={35}
-      backgroundColor="subtle"
-      contentClassName="v4-magic-nine-content"
+      backgroundColor='subtle'
+      contentClassName='v4-magic-nine-content'
     >
       <style>{`
         .v4-magic-nine-content {
@@ -85,41 +90,61 @@ const MagicNineTurnFilterPage: React.FC<MagicNineTurnFilterPageProps> = ({ onSet
 
       {/* 统计卡片 */}
       {magicNineTurnStats.total > 0 && (
-        <div className="v4-stats-grid">
+        <div className='v4-stats-grid'>
           <HolographicCard
-            icon="📊"
-            title="筛选股票数"
+            icon='📊'
+            title='筛选股票数'
             description={`${magicNineTurnStats.total} 只`}
-            glowColor="orange"
-            variant="default"
-          />
+            glowColor='orange'
+            variant='default'
+          >
+            <div className='v4-stat-value'>{magicNineTurnStats.total}</div>
+          </HolographicCard>
           <HolographicCard
-            icon="⏱️"
-            title="上次筛选时间"
-            description={magicNineTurnStats.filterTime ? new Date(magicNineTurnStats.filterTime).toLocaleString() : '--'}
-            glowColor="cyan"
-            variant="default"
-          />
+            icon='⏱️'
+            title='上次筛选时间'
+            description={
+              magicNineTurnStats.filterTime
+                ? new Date(magicNineTurnStats.filterTime).toLocaleString()
+                : '--'
+            }
+            glowColor='cyan'
+            variant='default'
+          >
+            <div className='v4-stat-value'>{magicNineTurnStats.total}</div>
+          </HolographicCard>
         </div>
       )}
 
       {/* 主要内容区域 */}
-      <div className="v4-content-flow">
+      <div className='v4-content-flow'>
         {/* 数据流连接线 */}
-        <div className="v4-flow-line">
-          <svg width="100%" height="2">
+        <div className='v4-flow-line'>
+          <svg width='100%' height='2'>
             <defs>
-              <linearGradient id="flow-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="rgba(250, 173, 20, 0.2)" />
-                <stop offset="100%" stopColor="rgba(250, 173, 20, 0.6)" />
+              <linearGradient
+                id='flow-gradient'
+                x1='0%'
+                y1='0%'
+                x2='100%'
+                y2='0%'
+              >
+                <stop offset='0%' stopColor='rgba(250, 173, 20, 0.2)' />
+                <stop offset='100%' stopColor='rgba(250, 173, 20, 0.6)' />
               </linearGradient>
             </defs>
-            <rect x="0" y="0.5" width="100%" height="1" fill="url(#flow-gradient)" />
+            <rect
+              x='0'
+              y='0.5'
+              width='100%'
+              height='1'
+              fill='url(#flow-gradient)'
+            />
           </svg>
         </div>
 
         {/* 筛选结果 */}
-        <div className="v4-section">
+        <div className='v4-section'>
           <MagicNineTurnTable
             results={magicNineTurnResults}
             isLoading={false}

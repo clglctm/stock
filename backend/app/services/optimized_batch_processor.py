@@ -59,44 +59,61 @@ class BatchProcessingStats:
 
 class OptimizedBatchProcessor:
     """优化的批量处理器"""
-    
+
     def __init__(self):
         self.logger = logging.getLogger(__name__)
-        self.semaphore = None
+        self._semaphore: Optional[asyncio.Semaphore] = None  # 惰性初始化
+        self._event_loop_id: Optional[int] = None  # 记录事件循环ID
         self.stats = BatchProcessingStats()
-        
+
         self.logger.info("优化批量处理器初始化完成")
-    
+
+    def _ensure_semaphore_initialized(self, max_concurrent: int) -> None:
+        """确保信号量已初始化，支持跨事件循环"""
+        try:
+            current_loop = asyncio.get_running_loop()
+            current_loop_id = id(current_loop)
+        except RuntimeError:
+            current_loop_id = None
+
+        # 如果事件循环变化，需要重新初始化
+        if self._event_loop_id != current_loop_id:
+            self._semaphore = None
+            self._event_loop_id = current_loop_id
+
+        if self._semaphore is None:
+            self._semaphore = asyncio.Semaphore(max_concurrent)
+
     async def process_batch_optimized(
-        self, 
-        items: List[str], 
+        self,
+        items: List[str],
         module_name: str,
         config: BatchProcessingConfig,
         processing_func: Callable
     ) -> Dict[str, Any]:
         """
         优化的批量处理
-        
+
         Args:
             items: 待处理项目列表
             module_name: 模块名称
             config: 处理配置
             processing_func: 处理函数
-            
+
         Returns:
             Dict[str, Any]: 处理结果
         """
         try:
             self.logger.info(f"开始优化批量处理，项目数量: {len(items)}, 模块: {module_name}")
-            
+
             # 初始化统计信息
             self.stats = BatchProcessingStats(
                 total_items=len(items),
                 start_time=datetime.now()
             )
-            
-            # 创建信号量控制并发
-            self.semaphore = asyncio.Semaphore(config.max_concurrent)
+
+            # 惰性初始化信号量控制并发（支持跨事件循环）
+            self._ensure_semaphore_initialized(config.max_concurrent)
             
             # 分批处理
             results = []
@@ -182,7 +199,7 @@ class OptimizedBatchProcessor:
         processing_func: Callable
     ) -> ProcessingResult:
         """使用信号量控制并发的单项处理"""
-        async with self.semaphore:
+        async with self._semaphore:
             return await self._process_single_item_with_retry(
                 item, module_name, config, processing_func
             )

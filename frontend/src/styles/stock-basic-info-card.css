@@ -154,6 +154,35 @@
   color: #ef4444;
 }
 
+/* 更新详情统计 */
+.update-details {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.detail-row.cleanup {
+  color: #f87171;
+}
+
+.detail-row span:first-child {
+  font-weight: 500;
+}
+
+.detail-row span:last-child {
+  font-weight: 600;
+}
+
 /* 按钮样式 */
 .feature-footer {
   margin-top: var(--spacing-sm);

@@ -172,8 +172,8 @@ class LaggedFeatureGenerator:
             
             new_cols: Dict[str, pd.Series] = {}
             for period in periods:
-                # 价格动量
-                new_cols[f'momentum_{period}'] = (df['close'] - df['close'].shift(period)) / df['close'].shift(period)
+                # 价格动量（百分比形式，避免与 feature_engineering_service 中的简单差分冲突）
+                new_cols[f'momentum_pct_{period}'] = (df['close'] - df['close'].shift(period)) / df['close'].shift(period)
                 # 成交量动量
                 new_cols[f'volume_momentum_{period}'] = (df['volume'] - df['volume'].shift(period)) / df['volume'].shift(period)
 
@@ -207,22 +207,12 @@ class LaggedFeatureGenerator:
         try:
             logger.info(f"开始创建加速度特征，周期={periods}")
             
-            new_cols: Dict[str, pd.Series] = {}
-            for period in periods:
-                momentum_col = f'momentum_{period}'
-                if momentum_col not in df.columns:
-                    # 先创建动量特征（仅在缺失时补齐到 batch 新列）
-                    new_cols[momentum_col] = (df['close'] - df['close'].shift(period)) / df['close'].shift(period)
-                # 加速度 = 动量的变化
-                # 注意：若本轮才创建 momentum_col，需要先将其加入 df 再 diff；因此先统一收集，后续一次性 concat 后再计算加速度
-            if new_cols:
-                df = pd.concat([df, pd.DataFrame(new_cols, index=df.index)], axis=1)
-
-            # 现在 df 已包含所有所需 momentum_*，再批量生成加速度列
+            # 直接使用 create_momentum_features 创建的 momentum_pct_{period} 列
             accel_cols: Dict[str, pd.Series] = {}
             for period in periods:
-                momentum_col = f'momentum_{period}'
-                accel_cols[f'acceleration_{period}'] = df[momentum_col].diff()
+                momentum_col = f'momentum_pct_{period}'
+                if momentum_col in df.columns:
+                    accel_cols[f'acceleration_{period}'] = df[momentum_col].diff()
 
             if accel_cols:
                 df = pd.concat([df, pd.DataFrame(accel_cols, index=df.index)], axis=1)

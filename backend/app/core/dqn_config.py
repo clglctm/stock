@@ -80,6 +80,46 @@ ALL_FEATURE_NAMES = [
 # 默认选中的特征名（None 表示使用全部特征）
 DEFAULT_SELECTED_FEATURE_NAMES = None
 
+# ============================================================================
+# 阶段二：DQN 准确率优化配置（2026-04-01）
+# ============================================================================
+
+# 特征筛选配置（用于减少冗余特征，提升准确率 +5%）
+FEATURE_SELECTION_CONFIG = {
+    'enabled': True,  # ✅ 阶段二已启用
+    'method': 'random_forest',  # 'random_forest' | 'mutual_info' | 'pca'
+    'threshold': 0.01,  # 特征重要性阈值
+    'max_features': 25,  # 最大特征数量
+}
+
+# Dueling DQN 配置（预期准确率提升 +5-10%）
+DUETING_DQN_CONFIG = {
+    'enabled': True,
+    'dueling_hidden_dim': 128,
+    'dueling_layers': 2,
+    'activation': 'gelu',  # 'relu' | 'gelu'
+    'dropout': 0.3,
+    'layer_norm': True,
+}
+
+# 优先经验回放（PER）配置（预期更快收敛）
+PER_CONFIG = {
+    'enabled': True,
+    'alpha': 0.6,  # 优先级指数
+    'beta': 0.4,  # 重要性采样权重初始值
+    'beta_increment': 0.001,  # 每步 beta 增量
+    'per_epsilon': 0.01,  # 数值稳定性 epsilon
+}
+
+# 市场状态检测配置（预期策略适应性提升）
+MARKET_REGIME_CONFIG = {
+    'enabled': True,
+    'volatility_threshold_high': 0.03,
+    'volatility_threshold_low': 0.01,
+    'trend_adf_threshold': 0.05,
+    'regime_types': ['trending', 'mean_reverting', 'volatile'],
+}
+
 # 默认奖励函数配置
 DEFAULT_REWARD_CONFIG = {
     "reward_type": "direction_accuracy_focused",  # asset_change, risk_adjusted, direction_accuracy_focused, multi_objective

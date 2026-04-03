@@ -184,19 +184,50 @@ def create_ensemble_models(k_value: int, config: dict) -> dict:
 class EnsembleRegressor:
     """集成回归器（支持简化模式）"""
 
+    # 预定义权重配置
+    FULL_MODE_WEIGHTS = {'knn': 0.40, 'random_forest': 0.30, 'xgboost': 0.30}
+    SIMPLIFIED_MODE_WEIGHTS = {'knn': 0.60, 'random_forest': 0.40}  # 简化模式专用权重
+
     def __init__(self, regression_models: dict, weights: dict, auto_optimize: bool = False):
         self.regression_models = regression_models
-        self.weights = weights
         self.auto_optimize = auto_optimize
 
-        # 自动调整权重（仅包含存在的模型）
+        # 检测是否是简化模式（没有 XGBoost）
         available_models = set(regression_models.keys())
-        self.weights = {k: v for k, v in weights.items() if k in available_models}
+        has_xgboost = 'xgboost' in available_models
 
-        # 归一化权重
-        total_weight = sum(self.weights.values())
-        if total_weight > 0:
-            self.weights = {k: v / total_weight for k, v in self.weights.items()}
+        # 智能权重选择：
+        # 1. 如果用户提供了自定义权重，优先使用
+        # 2. 否则根据模式（完整/简化）使用预定义权重
+        if weights and len(weights) == len(available_models):
+            # 用户提供的权重与可用模型匹配，使用用户权重
+            self.weights = {k: v for k, v in weights.items() if k in available_models}
+            # 归一化确保权重和为1
+            total_weight = sum(self.weights.values())
+            if total_weight > 0:
+                self.weights = {k: v / total_weight for k, v in self.weights.items()}
+        elif has_xgboost:
+            # 完整模式：使用完整模式权重
+            self.weights = {k: v for k, v in self.FULL_MODE_WEIGHTS.items() if k in available_models}
+            logger.info(f"使用完整模式权重: {self.weights}")
+        else:
+            # 简化模式：使用简化模式专用权重，保持 KNN 主导
+            self.weights = {k: v for k, v in self.SIMPLIFIED_MODE_WEIGHTS.items() if k in available_models}
+            # 如果有其他模型（非KNN/RF），添加到权重中
+            other_models = available_models - {'knn', 'random_forest'}
+            if other_models:
+                # 将其他模型的权重设为较小值，并重新归一化
+                other_weight = 0.1  # 其他模型总共占10%
+                main_weight = 0.9   # KNN+RF总共占90%
+                # 重新计算主模型权重比例
+                main_total = sum(self.weights.values())
+                if main_total > 0:
+                    self.weights = {k: v / main_total * main_weight for k, v in self.weights.items()}
+                # 添加其他模型权重
+                other_weight_per_model = other_weight / len(other_models)
+                for model in other_models:
+                    self.weights[model] = other_weight_per_model
+            logger.info(f"使用简化模式权重: {self.weights}")
 
     def fit(self, X, y):
         """训练所有回归模型"""
@@ -239,5 +270,6 @@ class EnsembleRegressor:
             'final_prediction': float(final_prediction),
             'individual_predictions': {name: float(pred) if isinstance(pred, (np.floating, np.integer)) else pred for name, pred in predictions.items()},
             'model_performance': {name: 1.0 for name in predictions},
+            'model_weights': self.weights.copy(),
             'uncertainty': float(np.std(list(predictions.values()))) if predictions else 0.1
         }

@@ -89,7 +89,7 @@ const PredictionPanel: React.FC<PredictionPanelProps> = ({ stockCode, onStockCod
           loadPredictionHistory();
         }, 1000);
       } else {
-        setError(response.error || '预测失败');
+        setError(typeof response.error === 'string' ? (response.error || '预测失败') : (response.error?.message || '预测失败'));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '预测失败');

@@ -12,20 +12,24 @@ export function getEnvVar(key: string, defaultValue?: string): string {
       return (import.meta as any).env[viteKey];
     }
   }
-  
+
   // 回退到React App的环境变量（用于兼容性）
-  // 注意：在浏览器环境中，process可能不可用
+  // 注意：在Vite浏览器环境中，process不可用
   try {
-    if (typeof process !== 'undefined' && process.env) {
+    if (
+      typeof window !== 'undefined' &&
+      (window as any).process &&
+      (window as any).process.env
+    ) {
       const reactKey = `REACT_APP_${key}`;
-      if (process.env[reactKey]) {
-        return process.env[reactKey];
+      if ((window as any).process.env[reactKey]) {
+        return (window as any).process.env[reactKey];
       }
     }
   } catch (error) {
     // 忽略process不可用的错误
   }
-  
+
   // 返回默认值
   return defaultValue || '';
 }

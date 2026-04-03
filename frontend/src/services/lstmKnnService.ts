@@ -70,43 +70,68 @@ class LstmKnnService {
     return this.get<StrongSignalListResponse>('/signal/latest');
   }
 
-  async crossCompareSignals(): Promise<ApiResponse<CrossComparisonStatsResponse>> {
+  async crossCompareSignals(): Promise<
+    ApiResponse<CrossComparisonStatsResponse>
+  > {
     return this.post<CrossComparisonStatsResponse>('/cross-compare', {});
   }
 
-  async getCrossComparisonResults(): Promise<ApiResponse<CrossComparisonResponse>> {
+  async getCrossComparisonResults(): Promise<
+    ApiResponse<CrossComparisonResponse>
+  > {
     return this.get<CrossComparisonResponse>('/cross-compare/results');
   }
 
-  async analyzeCrossComparisonResults(): Promise<ApiResponse<LstmKnnAIResponse>> {
+  async analyzeCrossComparisonResults(): Promise<
+    ApiResponse<LstmKnnAIResponse>
+  > {
     return this.post<LstmKnnAIResponse>('/cross-compare/ai-analysis', {});
   }
 
-  async generatePrompt(): Promise<ApiResponse<{ prompt: string; total_stocks: number; message: string }>> {
-    return this.post<{ prompt: string; total_stocks: number; message: string }>('/cross-compare/ai-analysis/generate-prompt', {});
+  async generatePrompt(): Promise<
+    ApiResponse<{ prompt: string; total_stocks: number; message: string }>
+  > {
+    return this.post<{ prompt: string; total_stocks: number; message: string }>(
+      '/cross-compare/ai-analysis/generate-prompt',
+      {}
+    );
   }
 
   async getLatestAIAnalysis(): Promise<ApiResponse<LstmKnnAIReportResponse>> {
-    return this.get<LstmKnnAIReportResponse>('/cross-compare/ai-analysis/latest');
+    return this.get<LstmKnnAIReportResponse>(
+      '/cross-compare/ai-analysis/latest'
+    );
   }
 
   async getAvailableAIAnalysisDates(): Promise<ApiResponse<string[]>> {
-    const response = await this.get<LstmKnnAIDatesResponse>('/cross-compare/ai-analysis/dates');
+    const response = await this.get<LstmKnnAIDatesResponse>(
+      '/cross-compare/ai-analysis/dates'
+    );
     if (response.success && response.data) {
       return {
         success: true,
-        data: response.data.data || []
+        data: response.data.data || [],
       };
     }
     return {
       success: false,
-      error: response.error || '获取日期列表失败',
-      data: []
+      error: {
+        code: 'FETCH_ERROR',
+        message:
+          (response.error as any)?.message ||
+          response.error ||
+          '获取日期列表失败',
+      },
+      data: [],
     };
   }
 
-  async getAIAnalysisByDate(date: string): Promise<ApiResponse<LstmKnnAIReportResponse>> {
-    return this.get<LstmKnnAIReportResponse>(`/cross-compare/ai-analysis/by-date?date=${encodeURIComponent(date)}`);
+  async getAIAnalysisByDate(
+    date: string
+  ): Promise<ApiResponse<LstmKnnAIReportResponse>> {
+    return this.get<LstmKnnAIReportResponse>(
+      `/cross-compare/ai-analysis/by-date?date=${encodeURIComponent(date)}`
+    );
   }
 
   async filterMagicNineTurn(): Promise<ApiResponse<MagicNineTurnResponse>> {
@@ -132,7 +157,10 @@ class LstmKnnService {
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : '请求失败',
+        error: {
+          code: 'REQUEST_ERROR',
+          message: error instanceof Error ? error.message : '请求失败',
+        },
       };
     }
   }
@@ -153,7 +181,10 @@ class LstmKnnService {
     } catch (error) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : '请求失败',
+        error: {
+          code: 'REQUEST_ERROR',
+          message: error instanceof Error ? error.message : '请求失败',
+        },
       };
     }
   }
@@ -161,4 +192,3 @@ class LstmKnnService {
 
 const lstmKnnService = new LstmKnnService();
 export default lstmKnnService;
-

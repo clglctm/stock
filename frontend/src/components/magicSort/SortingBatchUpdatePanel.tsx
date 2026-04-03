@@ -59,46 +59,46 @@ const SortingBatchUpdatePanel: React.FC<SortingBatchUpdatePanelProps> = ({
         stageResults: {
           dataUpdate: {
             stageName: '数据获取与更新',
-            status: progress.stage_progress?.data_update?.status === 'completed' ? 'completed' : 'failed',
-            processedStocks: progress.stage_progress?.data_update?.processed_stocks || 0,
-            successCount: progress.stage_progress?.data_update?.success_count || 0,
-            errorCount: progress.stage_progress?.data_update?.error_count || 0,
-            executionTime: progress.stage_progress?.data_update?.execution_time || 0,
-            errors: progress.stage_progress?.data_update?.recent_errors
-              ?.filter(error => error && error.message)
+            status: progress.stage_progress?.stock_data_update?.status === 'completed' ? 'completed' : 'failed',
+            processedStocks: progress.stage_progress?.stock_data_update?.processed_stocks || 0,
+            successCount: progress.stage_progress?.stock_data_update?.success_count || 0,
+            errorCount: progress.stage_progress?.stock_data_update?.error_count || 0,
+            executionTime: progress.stage_progress?.stock_data_update?.execution_time || 0,
+            errors: progress.stage_progress?.stock_data_update?.recent_errors
+              ?.filter(error => error && error.stock_code)
               ?.map(error => ({
-                stockCode: error.message.split(':')[0] || error.message || 'Unknown',
-                reason: error.message || '未知错误',
+                stockCode: error.stock_code.split(':')[0] || error.stock_code || 'Unknown',
+                reason: error.stock_code || '未知错误',
                 timestamp: error.timestamp || new Date().toISOString()
               })) || []
           },
           rocCalculation: {
             stageName: 'ROC计算',
-            status: progress.stage_progress?.roc_recalculation?.status === 'completed' ? 'completed' : 'failed',
-            processedStocks: progress.stage_progress?.roc_recalculation?.processed_stocks || 0,
-            successCount: progress.stage_progress?.roc_recalculation?.success_count || 0,
-            errorCount: progress.stage_progress?.roc_recalculation?.error_count || 0,
-            executionTime: progress.stage_progress?.roc_recalculation?.execution_time || 0,
-            errors: progress.stage_progress?.roc_recalculation?.recent_errors
-              ?.filter(error => error && error.message)
+            status: progress.stage_progress?.roc_table_update?.status === 'completed' ? 'completed' : 'failed',
+            processedStocks: progress.stage_progress?.roc_table_update?.processed_stocks || 0,
+            successCount: progress.stage_progress?.roc_table_update?.success_count || 0,
+            errorCount: progress.stage_progress?.roc_table_update?.error_count || 0,
+            executionTime: progress.stage_progress?.roc_table_update?.execution_time || 0,
+            errors: progress.stage_progress?.roc_table_update?.recent_errors
+              ?.filter(error => error && error.stock_code)
               ?.map(error => ({
-                stockCode: error.message.split(':')[0] || error.message || 'Unknown',
-                reason: error.message || '未知错误',
+                stockCode: error.stock_code.split(':')[0] || error.stock_code || 'Unknown',
+                reason: error.stock_code || '未知错误',
                 timestamp: error.timestamp || new Date().toISOString()
               })) || []
           },
           roeCalculation: {
             stageName: 'ROE计算',
-            status: progress.stage_progress?.roe_recalculation?.status === 'completed' ? 'completed' : 'failed',
-            processedStocks: progress.stage_progress?.roe_recalculation?.processed_stocks || 0,
-            successCount: progress.stage_progress?.roe_recalculation?.success_count || 0,
-            errorCount: progress.stage_progress?.roe_recalculation?.error_count || 0,
-            executionTime: progress.stage_progress?.roe_recalculation?.execution_time || 0,
-            errors: progress.stage_progress?.roe_recalculation?.recent_errors
-              ?.filter(error => error && error.message)
+            status: progress.stage_progress?.roe_table_update?.status === 'completed' ? 'completed' : 'failed',
+            processedStocks: progress.stage_progress?.roe_table_update?.processed_stocks || 0,
+            successCount: progress.stage_progress?.roe_table_update?.success_count || 0,
+            errorCount: progress.stage_progress?.roe_table_update?.error_count || 0,
+            executionTime: progress.stage_progress?.roe_table_update?.execution_time || 0,
+            errors: progress.stage_progress?.roe_table_update?.recent_errors
+              ?.filter(error => error && error.stock_code)
               ?.map(error => ({
-                stockCode: error.message.split(':')[0] || error.message || 'Unknown',
-                reason: error.message || '未知错误',
+                stockCode: error.stock_code.split(':')[0] || error.stock_code || 'Unknown',
+                reason: error.stock_code || '未知错误',
                 timestamp: error.timestamp || new Date().toISOString()
               })) || []
           },
@@ -110,10 +110,10 @@ const SortingBatchUpdatePanel: React.FC<SortingBatchUpdatePanelProps> = ({
             errorCount: progress.stage_progress?.magic_sort_update?.error_count || 0,
             executionTime: progress.stage_progress?.magic_sort_update?.execution_time || 0,
             errors: progress.stage_progress?.magic_sort_update?.recent_errors
-              ?.filter(error => error && error.message)
+              ?.filter(error => error && error.stock_code)
               ?.map(error => ({
-                stockCode: error.message.split(':')[0] || error.message || 'Unknown',
-                reason: error.message || '未知错误',
+                stockCode: error.stock_code.split(':')[0] || error.stock_code || 'Unknown',
+                reason: error.stock_code || '未知错误',
                 timestamp: error.timestamp || new Date().toISOString()
               })) || []
           }
@@ -165,9 +165,9 @@ const SortingBatchUpdatePanel: React.FC<SortingBatchUpdatePanelProps> = ({
     if (!progress) return '';
     
     const stageLabels: { [key: string]: string } = {
-      data_update: '数据获取与更新',
-      roc_recalculation: 'ROC重新计算',
-      roe_recalculation: 'ROE重新计算',
+      stock_data_update: '数据获取与更新',
+      roc_table_update: 'ROC重新计算',
+      roe_table_update: 'ROE重新计算',
       magic_sort_update: '神奇排序更新'
     };
     
@@ -265,9 +265,9 @@ const SortingBatchUpdatePanel: React.FC<SortingBatchUpdatePanelProps> = ({
                   <div className="stage-header">
                     <span className="stage-icon">{getStageStatusIcon(stage.status)}</span>
                     <span className="stage-name">
-                      {stageKey === 'data_update' ? '数据获取与更新' :
-                       stageKey === 'roc_recalculation' ? 'ROC重新计算' :
-                       stageKey === 'roe_recalculation' ? 'ROE重新计算' :
+                      {stageKey === 'stock_data_update' ? '数据获取与更新' :
+                       stageKey === 'roc_table_update' ? 'ROC重新计算' :
+                       stageKey === 'roe_table_update' ? 'ROE重新计算' :
                        '神奇排序更新'}
                     </span>
                     <span className="stage-status">{stage.status}</span>
@@ -303,9 +303,9 @@ const SortingBatchUpdatePanel: React.FC<SortingBatchUpdatePanelProps> = ({
                   {Object.entries(progress.stage_progress).map(([stageKey, stage]) => (
                     <div key={stageKey} className="stage-details">
                       <h5>
-                        {stageKey === 'data_update' ? '数据获取与更新详细统计' :
-                         stageKey === 'roc_recalculation' ? 'ROC重新计算详细统计' :
-                         stageKey === 'roe_recalculation' ? 'ROE重新计算详细统计' :
+                        {stageKey === 'stock_data_update' ? '数据获取与更新详细统计' :
+                         stageKey === 'roc_table_update' ? 'ROC重新计算详细统计' :
+                         stageKey === 'roe_table_update' ? 'ROE重新计算详细统计' :
                          '神奇排序更新详细统计'}
                       </h5>
                       <div className="detailed-info">
@@ -341,7 +341,7 @@ const SortingBatchUpdatePanel: React.FC<SortingBatchUpdatePanelProps> = ({
                             {stage.recent_errors.map((error: any, index: number) => (
                               <li key={index}>
                                 <span className="error-time">{error.timestamp}</span>
-                                <span className="error-message">{error.message}</span>
+                                <span className="error-message">{error.stock_code}</span>
                               </li>
                             ))}
                           </ul>

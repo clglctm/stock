@@ -152,14 +152,14 @@ class MagicSortBatchUpdateService {
       return {
         success: true,
         data: result,
-        message: '批量更新任务启动成功'
+        
       };
     } catch (error) {
       console.error('启动神奇排序批量更新失败:', error);
       return {
         success: false,
         error: error instanceof Error ? error.message : '启动批量更新失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }
@@ -191,7 +191,7 @@ class MagicSortBatchUpdateService {
       return {
         success: false,
         error: error instanceof Error ? error.message : '获取进度失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }
@@ -223,7 +223,7 @@ class MagicSortBatchUpdateService {
       return {
         success: false,
         error: error instanceof Error ? error.message : '获取错误详情失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }
@@ -249,14 +249,14 @@ class MagicSortBatchUpdateService {
       return {
         success: true,
         data: result,
-        message: '任务取消成功'
+        
       };
     } catch (error) {
       console.error('取消神奇排序批量更新任务失败:', error);
       return {
         success: false,
         error: error instanceof Error ? error.message : '取消任务失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }
@@ -288,7 +288,7 @@ class MagicSortBatchUpdateService {
       return {
         success: false,
         error: error instanceof Error ? error.message : '获取任务状态失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }
@@ -332,7 +332,7 @@ class MagicSortBatchUpdateService {
       return {
         success: false,
         error: error instanceof Error ? error.message : '获取历史记录失败',
-        detail: '网络错误或服务器异常'
+        
       };
     }
   }

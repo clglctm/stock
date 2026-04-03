@@ -4,7 +4,8 @@
  * 提供市场情绪量化评分相关的API调用
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+const API_BASE_URL =
+  (import.meta as any).env?.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
 // 类型定义
 export interface MarketSentimentScore {
@@ -97,7 +98,9 @@ class MarketSentimentService {
   /**
    * 获取市场情绪评分
    */
-  async getSentimentScore(targetDate?: string): Promise<MarketSentimentResponse> {
+  async getSentimentScore(
+    targetDate?: string
+  ): Promise<MarketSentimentResponse> {
     try {
       const params = new URLSearchParams();
       if (targetDate) {
@@ -116,16 +119,20 @@ class MarketSentimentService {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        const errorMessage = errorData.detail || errorData.message || `HTTP error! status: ${response.status}`;
+        const errorMessage =
+          errorData.detail ||
+          errorData.message ||
+          `HTTP error! status: ${response.status}`;
         throw new Error(errorMessage);
       }
 
-      const result: ApiResponse<MarketSentimentResponse> = await response.json();
+      const result: ApiResponse<MarketSentimentResponse> =
+        await response.json();
 
       if (result.success && result.data) {
         return result.data;
       } else {
-        throw new Error(result.message || '获取市场情绪评分失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取市场情绪评分失败');
       }
     } catch (error) {
       console.error('获取市场情绪评分失败:', error);
@@ -163,16 +170,20 @@ class MarketSentimentService {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        const errorMessage = errorData.detail || errorData.message || `HTTP error! status: ${response.status}`;
+        const errorMessage =
+          errorData.detail ||
+          errorData.message ||
+          `HTTP error! status: ${response.status}`;
         throw new Error(errorMessage);
       }
 
-      const result: ApiResponse<MarketSentimentHistoryResponse> = await response.json();
+      const result: ApiResponse<MarketSentimentHistoryResponse> =
+        await response.json();
 
       if (result.success && result.data) {
         return result.data;
       } else {
-        throw new Error(result.message || '获取历史情绪得分失败');
+        throw new Error((typeof result.error === "string" ? result.error : result.error?.message) || '获取历史情绪得分失败');
       }
     } catch (error) {
       console.error('获取历史情绪得分失败:', error);
@@ -183,4 +194,3 @@ class MarketSentimentService {
 
 // 导出单例实例
 export const marketSentimentService = new MarketSentimentService();
-

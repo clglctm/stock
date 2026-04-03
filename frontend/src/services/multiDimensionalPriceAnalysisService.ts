@@ -1,20 +1,21 @@
 /**
  * 多维价格分析服务
  * ====================
- * 
+ *
  * 提供多维价格分析的API调用方法：
  * - 综合分析所有维度
  * - 获取支撑阻力位分析
  * - 获取周期检测结果
  * - 获取形态识别结果
  * - 获取历史结果
- * 
+ *
  * 作者: 股票分析大师团队
  * 版本: v1.0
  * 创建时间: 2025-01-28
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+const API_BASE_URL =
+  (import.meta as any).env?.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
 // 请求接口定义
 export interface MultiDimensionalAnalysisRequest {
@@ -166,25 +167,30 @@ class MultiDimensionalPriceAnalysisService {
     request: MultiDimensionalAnalysisRequest
   ): Promise<MultiDimensionalAnalysisResponse> {
     try {
-      const response = await fetch(`${this.baseURL}/multi-dimensional-analysis/analyze`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          stock_code: request.stock_code,
-          period: request.period || 'daily',
-          start_date: request.start_date,
-          end_date: request.end_date,
-          include_pivot_points: request.include_pivot_points !== false,
-          include_cycles: request.include_cycles !== false,
-          include_patterns: request.include_patterns !== false,
-          use_cache: request.use_cache !== false,
-        }),
-      });
+      const response = await fetch(
+        `${this.baseURL}/multi-dimensional-analysis/analyze`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            stock_code: request.stock_code,
+            period: request.period || 'daily',
+            start_date: request.start_date,
+            end_date: request.end_date,
+            include_pivot_points: request.include_pivot_points !== false,
+            include_cycles: request.include_cycles !== false,
+            include_patterns: request.include_patterns !== false,
+            use_cache: request.use_cache !== false,
+          }),
+        }
+      );
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: '请求失败' }));
+        const errorData = await response
+          .json()
+          .catch(() => ({ detail: '请求失败' }));
         throw new Error(errorData.detail || `HTTP ${response.status}`);
       }
 
@@ -203,23 +209,28 @@ class MultiDimensionalPriceAnalysisService {
     request: PivotPointRequest
   ): Promise<PivotPointResponse> {
     try {
-      const response = await fetch(`${this.baseURL}/multi-dimensional-analysis/pivot-points`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          stock_code: request.stock_code,
-          period: request.period || 'daily',
-          start_date: request.start_date,
-          end_date: request.end_date,
-          vwap_window: request.vwap_window || 20,
-          alpha_window: request.alpha_window || 20,
-        }),
-      });
+      const response = await fetch(
+        `${this.baseURL}/multi-dimensional-analysis/pivot-points`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            stock_code: request.stock_code,
+            period: request.period || 'daily',
+            start_date: request.start_date,
+            end_date: request.end_date,
+            vwap_window: request.vwap_window || 20,
+            alpha_window: request.alpha_window || 20,
+          }),
+        }
+      );
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: '请求失败' }));
+        const errorData = await response
+          .json()
+          .catch(() => ({ detail: '请求失败' }));
         throw new Error(errorData.detail || `HTTP ${response.status}`);
       }
 
@@ -238,24 +249,29 @@ class MultiDimensionalPriceAnalysisService {
     request: WaveletCycleRequest
   ): Promise<WaveletCycleResponse> {
     try {
-      const response = await fetch(`${this.baseURL}/multi-dimensional-analysis/cycles`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          stock_code: request.stock_code,
-          period: request.period || 'daily',
-          start_date: request.start_date,
-          end_date: request.end_date,
-          min_scale: request.min_scale || 1,
-          max_scale: request.max_scale || 128,
-          significance_threshold: request.significance_threshold || 0.7,
-        }),
-      });
+      const response = await fetch(
+        `${this.baseURL}/multi-dimensional-analysis/cycles`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            stock_code: request.stock_code,
+            period: request.period || 'daily',
+            start_date: request.start_date,
+            end_date: request.end_date,
+            min_scale: request.min_scale || 1,
+            max_scale: request.max_scale || 128,
+            significance_threshold: request.significance_threshold || 0.7,
+          }),
+        }
+      );
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: '请求失败' }));
+        const errorData = await response
+          .json()
+          .catch(() => ({ detail: '请求失败' }));
         throw new Error(errorData.detail || `HTTP ${response.status}`);
       }
 
@@ -274,23 +290,28 @@ class MultiDimensionalPriceAnalysisService {
     request: PatternRecognitionRequest
   ): Promise<PatternRecognitionResponse> {
     try {
-      const response = await fetch(`${this.baseURL}/multi-dimensional-analysis/patterns`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          stock_code: request.stock_code,
-          period: request.period || 'daily',
-          start_date: request.start_date,
-          end_date: request.end_date,
-          pattern_types: request.pattern_types,
-          confidence_threshold: request.confidence_threshold || 0.85,
-        }),
-      });
+      const response = await fetch(
+        `${this.baseURL}/multi-dimensional-analysis/patterns`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            stock_code: request.stock_code,
+            period: request.period || 'daily',
+            start_date: request.start_date,
+            end_date: request.end_date,
+            pattern_types: request.pattern_types,
+            confidence_threshold: request.confidence_threshold || 0.85,
+          }),
+        }
+      );
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: '请求失败' }));
+        const errorData = await response
+          .json()
+          .catch(() => ({ detail: '请求失败' }));
         throw new Error(errorData.detail || `HTTP ${response.status}`);
       }
 
@@ -314,7 +335,7 @@ class MultiDimensionalPriceAnalysisService {
       `${this.baseURL}/multi-dimensional-analysis/stream/${stockCode}?period=${period}`
     );
 
-    eventSource.onmessage = (event) => {
+    eventSource.onmessage = event => {
       try {
         const data = JSON.parse(event.data);
         callback(data);
@@ -323,7 +344,7 @@ class MultiDimensionalPriceAnalysisService {
       }
     };
 
-    eventSource.onerror = (error) => {
+    eventSource.onerror = error => {
       console.error('流式连接错误:', error);
       eventSource.close();
     };
@@ -347,7 +368,9 @@ class MultiDimensionalPriceAnalysisService {
         if (response.status === 404) {
           return null;
         }
-        const errorData = await response.json().catch(() => ({ detail: '请求失败' }));
+        const errorData = await response
+          .json()
+          .catch(() => ({ detail: '请求失败' }));
         throw new Error(errorData.detail || `HTTP ${response.status}`);
       }
 
@@ -364,6 +387,6 @@ class MultiDimensionalPriceAnalysisService {
 }
 
 // 导出单例
-const multiDimensionalPriceAnalysisService = new MultiDimensionalPriceAnalysisService();
+const multiDimensionalPriceAnalysisService =
+  new MultiDimensionalPriceAnalysisService();
 export default multiDimensionalPriceAnalysisService;
-

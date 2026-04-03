@@ -40,8 +40,8 @@ class StockBasicInfoService:
             logger.info("开始获取全市场股票基本信息")
             start_time = time.time()
             
-            # 获取全市场股票列表
-            all_stocks_data = await self._get_stock_list_from_baostock()
+            # 获取全市场股票列表（使用 AkShare 获取真实数据）
+            all_stocks_data = await self._get_stock_list_from_akshare()
             
             # 处理股票数据
             processed_data = await self._process_stock_data(all_stocks_data)
@@ -163,27 +163,35 @@ class StockBasicInfoService:
     def _validate_stock_data(self, stock_data: Dict[str, Any]) -> bool:
         """
         验证股票数据有效性
-        
+
         Args:
             stock_data: 股票数据
-            
+
         Returns:
             bool: 数据是否有效
         """
         # 检查必要字段
         if not stock_data.get('code') or not stock_data.get('name'):
             return False
-        
+
         # 检查股票代码格式
         code = stock_data['code']
         if not (code.isdigit() and len(code) == 6):
             return False
-        
+
         # 检查股票名称
         name = stock_data['name']
         if len(name.strip()) < 2:
             return False
-        
+
+        # 过滤非 A 股（排除北交所、B 股等）
+        # A 股代码规则：
+        # 上海：600, 601, 603, 605, 688, 689 开头
+        # 深圳：000, 001, 002, 003, 300, 301 开头
+        if not (code.startswith(('600', '601', '603', '605', '688', '689')) or
+                code.startswith(('000', '001', '002', '003', '300', '301'))):
+            return False
+
         return True
     
     async def _process_stock_data(self, raw_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

@@ -8,15 +8,26 @@
  * 更新时间: 2026-03-04 (v4.0 UI 迁移)
  */
 
-import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import React, {
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  useMemo,
+} from 'react';
 import { V4PageWrapper, HolographicCard } from '../components/ui';
 import BatchPredictionTable from '../components/prediction/BatchPredictionTable';
 import PredictionProgress from '../components/prediction/PredictionProgress';
 import EnsemblePredictionPanel from '../components/prediction/EnsemblePredictionPanel';
-import KNNStatisticsPanel from '../components/prediction/KNNStatisticsPanel';
 import knnBatchPredictService from '../services/knnBatchPredictService';
 import { MagicSortStock, BatchPredictionResult } from '../types/knnPrediction';
-import { estimateRemainingTime, formatPrice, formatPercent, formatConfidence, downloadCSV } from '../utils/helpers';
+import {
+  estimateRemainingTime,
+  formatPrice,
+  formatPercent,
+  formatConfidence,
+  downloadCSV,
+} from '../utils/helpers';
 import './KNNPredictionPage.css';
 import '../styles/v4-shared.css';
 
@@ -27,7 +38,7 @@ interface KNNPredictionPageProps {
 
 const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
   onBackToMain,
-  onSettingsClick
+  onSettingsClick,
 }) => {
   // 标签页状态
   const [activeTab, setActiveTab] = useState<'batch' | 'ensemble'>('batch');
@@ -35,10 +46,16 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
   // State管理
   const [kValue, setKValue] = useState<number | undefined>(undefined);
   const [magicSortStocks, setMagicSortStocks] = useState<MagicSortStock[]>([]);
-  const [predictionResults, setPredictionResults] = useState<BatchPredictionResult[]>([]);
+  const [predictionResults, setPredictionResults] = useState<
+    BatchPredictionResult[]
+  >([]);
   const [isBatchPredicting, setIsBatchPredicting] = useState(false);
   const [isAutoLoading, setIsAutoLoading] = useState(true);
-  const [progress, setProgress] = useState({ current: 0, total: 0, currentStock: '' });
+  const [progress, setProgress] = useState({
+    current: 0,
+    total: 0,
+    currentStock: '',
+  });
   const [error, setError] = useState<string | null>(null);
   const [startTime, setStartTime] = useState<number>(0);
 
@@ -61,7 +78,7 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
     total: 0,
     success: 0,
     failed: 0,
-    avgConfidence: 0
+    avgConfidence: 0,
   });
 
   const [dataQualityStatus, setDataQualityStatus] = useState<{
@@ -70,13 +87,13 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
     failed: number;
     dataQualityIssues: string[];
     suggestions: string[];
-    failureReasons?: {[key: string]: number};
+    failureReasons?: { [key: string]: number };
   }>({
     total: 0,
     success: 0,
     failed: 0,
     dataQualityIssues: [],
-    suggestions: []
+    suggestions: [],
   });
 
   // 最近 7 天统计状态
@@ -86,7 +103,7 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
     lastUpdate?: string;
   }>({
     period: '最近 7 天',
-    successRate: 0
+    successRate: 0,
   });
 
   // 获取整体统计信息
@@ -98,9 +115,17 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
       const pageSize = 100; // 使用后端允许的最大值
 
       while (true) {
-        const pageResponse = await knnBatchPredictService.getLatestPredictionsPaginated(currentPage, pageSize);
+        const pageResponse =
+          await knnBatchPredictService.getLatestPredictionsPaginated(
+            currentPage,
+            pageSize
+          );
 
-        if (!pageResponse.success || !pageResponse.data || pageResponse.data.length === 0) {
+        if (
+          !pageResponse.success ||
+          !pageResponse.data ||
+          pageResponse.data.length === 0
+        ) {
           break; // 没有更多数据了
         }
 
@@ -117,33 +142,50 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
       if (allResults.length > 0) {
         const success = allResults.filter(r => r.status === 'success').length;
         const failed = allResults.filter(r => r.status === 'failed').length;
-        const successfulResults = allResults.filter(r => r.status === 'success');
-        const avgConfidence = successfulResults.length > 0
-          ? successfulResults.reduce((sum, r) => sum + (r.confidence_3day || 0), 0) / successfulResults.length
-          : 0;
+        const successfulResults = allResults.filter(
+          r => r.status === 'success'
+        );
+        const avgConfidence =
+          successfulResults.length > 0
+            ? successfulResults.reduce(
+                (sum, r) => sum + (r.confidence_3day || 0),
+                0
+              ) / successfulResults.length
+            : 0;
 
         setOverallStats({
           total: allResults.length,
           success,
           failed,
-          avgConfidence
+          avgConfidence,
         });
 
         // 计算最近 7 天的统计成功率（使用最近的结果估算）
         // 假设我们使用最近 30% 的结果作为"最近 7 天"的数据
         const recentCount = Math.ceil(allResults.length * 0.3);
         const recentResults = allResults.slice(0, recentCount);
-        const recentSuccess = recentResults.filter(r => r.status === 'success').length;
-        const recentSuccessRate = recentCount > 0 ? (recentSuccess / recentCount) * 100 : 0;
+        const recentSuccess = recentResults.filter(
+          r => r.status === 'success'
+        ).length;
+        const recentSuccessRate =
+          recentCount > 0 ? (recentSuccess / recentCount) * 100 : 0;
 
         setPeriodStats({
           period: '最近 7 天',
           successRate: recentSuccessRate,
-          lastUpdate: allResults[0]?.prediction_date
+          lastUpdate: allResults[0]?.current_trade_date,
         });
 
-        console.log('📊 [整体统计] 已更新:', { total: allResults.length, success, failed, avgConfidence });
-        console.log('📊 [周期统计] 已更新:', { period: '最近 7 天', successRate: recentSuccessRate });
+        console.log('📊 [整体统计] 已更新:', {
+          total: allResults.length,
+          success,
+          failed,
+          avgConfidence,
+        });
+        console.log('📊 [周期统计] 已更新:', {
+          period: '最近 7 天',
+          successRate: recentSuccessRate,
+        });
       }
     } catch (error) {
       console.error('❌ [整体统计] 获取失败:', error);
@@ -151,88 +193,103 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
   }, []);
 
   // 加载最近一次的预测结果（分页）
-  const loadLatestPredictions = useCallback(async (page: number = 1) => {
-    try {
-      setIsAutoLoading(true);
-      console.log(`🔄 [KNN自动加载] 正在加载最近一次的批量预测结果（第${page}页）...`);
+  const loadLatestPredictions = useCallback(
+    async (page: number = 1) => {
+      try {
+        setIsAutoLoading(true);
+        console.log(
+          `🔄 [KNN自动加载] 正在加载最近一次的批量预测结果（第${page}页）...`
+        );
 
-      // 并行获取数据和总数
-      const [dataResponse, countResponse] = await Promise.all([
-        knnBatchPredictService.getLatestPredictionsPaginated(page, pageSize),
-        knnBatchPredictService.getLatestPredictionsCount()
-      ]);
+        // 并行获取数据和总数（表中只存储高潜力股票，无需筛选）
+        const [dataResponse, countResponse] = await Promise.all([
+          knnBatchPredictService.getLatestPredictionsPaginated(page, pageSize),
+          knnBatchPredictService.getLatestPredictionsCount(),
+        ]);
 
-      console.log('📡 [KNN自动加载] API响应:', dataResponse);
-      console.log('📊 [KNN自动加载] 总数响应:', countResponse);
+        console.log('📡 [KNN自动加载] API响应:', dataResponse);
+        console.log('📊 [KNN自动加载] 总数响应:', countResponse);
 
-      if (dataResponse.success && dataResponse.data && dataResponse.data.length > 0) {
-        console.log(`✅ [KNN自动加载] 成功加载${dataResponse.data.length}条预测结果（第${page}页）`);
+        if (
+          dataResponse.success &&
+          dataResponse.data &&
+          dataResponse.data.length > 0
+        ) {
+          console.log(
+            `✅ [KNN自动加载] 成功加载${dataResponse.data.length}条预测结果（第${page}页）`
+          );
 
-        // 如果是第一页，加载整体统计信息
-        if (page === 1) {
-          await loadOverallStats();
+          // 如果是第一页，加载整体统计信息
+          if (page === 1) {
+            await loadOverallStats();
+          }
+
+          // 分析预测结果质量
+          const qualityAnalysis = analyzePredictionQuality(dataResponse.data);
+          console.log('📊 [数据质量分析]', qualityAnalysis);
+
+          setPredictionResults(dataResponse.data);
+
+          // 从预测结果构建股票列表（用于显示）
+          const stocks: MagicSortStock[] = dataResponse.data.map(r => ({
+            stock_code: r.stock_code,
+            stock_name: r.stock_name,
+            magic_score: (r as any).magic_score || 0,
+            roc_rank: 0, // 这些字段在批量预测结果中不需要
+            roe_rank: 0,
+            sequence_number: (r as any).sequence_number || 0,
+            updated_at: new Date().toISOString(),
+          }));
+          setMagicSortStocks(stocks);
+
+          // 设置数据质量状态
+          setDataQualityStatus(qualityAnalysis);
+
+          // 设置分页信息
+          if (countResponse.success) {
+            const total = countResponse.data;
+            setTotalCount(total);
+            setTotalPages(Math.ceil(total / pageSize));
+            setCurrentPage(page);
+            console.log(
+              `📄 [分页信息] 总数: ${total}, 总页数: ${Math.ceil(total / pageSize)}, 当前页: ${page}`
+            );
+          }
+
+          console.log(
+            `✅ [KNN自动加载] 已设置${dataResponse.data.length}条结果到状态`
+          );
+        } else {
+          console.warn('⚠️ [KNN自动加载] 暂无预测数据，等待用户手动触发');
+          setDataQualityStatus({
+            total: 0,
+            success: 0,
+            failed: 0,
+            dataQualityIssues: [],
+            suggestions: ['点击"重新执行预测"按钮触发预测', '检查数据源连接'],
+          });
+          setTotalCount(0);
+          setTotalPages(1);
+          setCurrentPage(1);
         }
-
-        // 分析预测结果质量
-        const qualityAnalysis = analyzePredictionQuality(dataResponse.data);
-        console.log('📊 [数据质量分析]', qualityAnalysis);
-
-        setPredictionResults(dataResponse.data);
-
-        // 从预测结果构建股票列表（用于显示）
-        const stocks: MagicSortStock[] = dataResponse.data.map(r => ({
-          stock_code: r.stock_code,
-          stock_name: r.stock_name,
-          magic_score: r.magic_score,
-          roc_rank: 0,  // 这些字段在批量预测结果中不需要
-          roe_rank: 0,
-          sequence_number: r.sequence_number,
-          updated_at: new Date().toISOString()
-        }));
-        setMagicSortStocks(stocks);
-
-        // 设置数据质量状态
-        setDataQualityStatus(qualityAnalysis);
-
-        // 设置分页信息
-        if (countResponse.success) {
-          const total = countResponse.data;
-          setTotalCount(total);
-          setTotalPages(Math.ceil(total / pageSize));
-          setCurrentPage(page);
-          console.log(`📄 [分页信息] 总数: ${total}, 总页数: ${Math.ceil(total / pageSize)}, 当前页: ${page}`);
-        }
-
-        console.log(`✅ [KNN自动加载] 已设置${dataResponse.data.length}条结果到状态`);
-      } else {
-        console.warn('⚠️ [KNN自动加载] 暂无预测数据，等待用户手动触发');
+      } catch (error) {
+        console.error('❌ [KNN自动加载] 加载预测失败:', error);
         setDataQualityStatus({
           total: 0,
           success: 0,
           failed: 0,
-          dataQualityIssues: [],
-          suggestions: ['点击"重新执行预测"按钮触发预测', '检查数据源连接']
+          dataQualityIssues: ['数据加载失败'],
+          suggestions: ['检查网络连接', '刷新页面重试', '联系技术支持'],
         });
         setTotalCount(0);
         setTotalPages(1);
         setCurrentPage(1);
+      } finally {
+        setIsAutoLoading(false);
       }
-    } catch (error) {
-      console.error('❌ [KNN自动加载] 加载预测失败:', error);
-      setDataQualityStatus({
-        total: 0,
-        success: 0,
-        failed: 0,
-        dataQualityIssues: ['数据加载失败'],
-        suggestions: ['检查网络连接', '刷新页面重试', '联系技术支持']
-      });
-      setTotalCount(0);
-      setTotalPages(1);
-      setCurrentPage(1);
-    } finally {
-      setIsAutoLoading(false);
-    }
-  }, [pageSize, loadOverallStats]);
+    },
+    [pageSize, loadOverallStats]
+  );
 
   // 页面初始加载时自动加载最近一次的预测结果（第1页）
   useEffect(() => {
@@ -259,7 +316,7 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
     const failureReasons = predictions
       .filter(p => p.status === 'failed')
       .map(p => p.error_message)
-      .reduce((acc: {[key: string]: number}, reason) => {
+      .reduce((acc: { [key: string]: number }, reason) => {
         acc[reason] = (acc[reason] || 0) + 1;
         return acc;
       }, {});
@@ -275,8 +332,12 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
     }
 
     // 分析成功预测的质量
-    const successfulPredictions = predictions.filter(p => p.status === 'success');
-    const lowConfidenceCount = successfulPredictions.filter(p => p.confidence_3day < 0.3).length;
+    const successfulPredictions = predictions.filter(
+      p => p.status === 'success'
+    );
+    const lowConfidenceCount = successfulPredictions.filter(
+      p => p.confidence_3day < 0.3
+    ).length;
 
     if (lowConfidenceCount > successfulPredictions.length * 0.3) {
       dataQualityIssues.push('预测置信度偏低');
@@ -289,7 +350,7 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
       failed,
       dataQualityIssues,
       suggestions,
-      failureReasons
+      failureReasons,
     };
   };
 
@@ -308,11 +369,12 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
       // 启动进度轮询
       progressInterval = setInterval(async () => {
         try {
-          const progressData = await knnBatchPredictService.getPredictionProgress();
+          const progressData =
+            await knnBatchPredictService.getPredictionProgress();
           setProgress({
             current: progressData.current,
             total: progressData.total,
-            currentStock: progressData.current_stock || ''
+            currentStock: progressData.current_stock || '',
           });
         } catch (error) {
           console.error('获取进度失败:', error);
@@ -320,7 +382,8 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
       }, 500); // 每500ms查询一次进度
 
       // 调用后端批量预测API
-      const response = await knnBatchPredictService.executeBatchPrediction(true);
+      const response =
+        await knnBatchPredictService.executeBatchPrediction(true);
 
       // 停止进度轮询
       if (progressInterval) {
@@ -329,7 +392,8 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
       }
 
       if (!response.success) {
-        throw new Error(response.message || '批量预测失败');
+        const errorMsg = (response.error as any)?.message || '批量预测失败';
+        throw new Error(errorMsg);
       }
 
       const { total, success, failed } = response.data.data;
@@ -348,11 +412,11 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
         failureCount: failed,
         totalTimeMs: totalTime,
         totalTimeMinutes: (totalTime / 60000).toFixed(2),
-        avgTimePerStockSeconds: total > 0 ? (totalTime / total / 1000).toFixed(2) : '0'
+        avgTimePerStockSeconds:
+          total > 0 ? (totalTime / total / 1000).toFixed(2) : '0',
       };
 
       console.log('📊 批量预测完成 - 性能指标:', performanceMetrics);
-
     } catch (err: any) {
       console.error('批量预测失败:', err);
       setError(err?.message || '批量预测失败，请重试');
@@ -367,10 +431,13 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
   }, [loadLatestPredictions, loadOverallStats]);
 
   // 处理分页变化
-  const handlePageChange = useCallback((page: number) => {
-    console.log(`📄 [分页] 切换到第${page}页`);
-    loadLatestPredictions(page);
-  }, [loadLatestPredictions]);
+  const handlePageChange = useCallback(
+    (page: number) => {
+      console.log(`📄 [分页] 切换到第${page}页`);
+      loadLatestPredictions(page);
+    },
+    [loadLatestPredictions]
+  );
 
   // 处理股票筛选
   const handleStockSearch = useCallback(() => {
@@ -402,19 +469,23 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
 
       // 格式化数据
       const exportData = response.data.map((r: BatchPredictionResult) => ({
-        '股票代码': r.stock_code,
-        '股票名称': r.stock_name,
-        '当前价格': formatPrice(r.current_price),
-        '当前日期': r.current_trade_date || '--',
+        股票代码: r.stock_code,
+        股票名称: r.stock_name,
+        当前价格: formatPrice(r.current_price),
+        当前日期: r.current_trade_date || '--',
         '1天后': r.status === 'success' ? formatPrice(r.prediction_1day) : '--',
-        '1天涨跌幅': r.status === 'success' ? formatPercent(r.change_percent_1day) : '--',
+        '1天涨跌幅':
+          r.status === 'success' ? formatPercent(r.change_percent_1day) : '--',
         '2天后': r.status === 'success' ? formatPrice(r.prediction_2day) : '--',
-        '2天涨跌幅': r.status === 'success' ? formatPercent(r.change_percent_2day) : '--',
+        '2天涨跌幅':
+          r.status === 'success' ? formatPercent(r.change_percent_2day) : '--',
         '3天后': r.status === 'success' ? formatPrice(r.prediction_3day) : '--',
-        '3天涨跌幅': r.status === 'success' ? formatPercent(r.change_percent_3day) : '--',
-        '操作建议': r.recommendation,
-        '置信度': r.status === 'success' ? formatConfidence(r.confidence_3day) : '--',
-        '状态': r.status === 'success' ? '成功' : '失败'
+        '3天涨跌幅':
+          r.status === 'success' ? formatPercent(r.change_percent_3day) : '--',
+        操作建议: r.recommendation,
+        置信度:
+          r.status === 'success' ? formatConfidence(r.confidence_3day) : '--',
+        状态: r.status === 'success' ? '成功' : '失败',
       }));
 
       // 生成文件名：使用日期格式
@@ -449,7 +520,9 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
       return stockCode.includes(keyword) || stockName.includes(keyword);
     });
 
-    console.log(`🔍 [股票筛选] 关键词: "${keyword}", 原始数量: ${predictionResults.length}, 筛选后: ${filtered.length}`);
+    console.log(
+      `🔍 [股票筛选] 关键词: "${keyword}", 原始数量: ${predictionResults.length}, 筛选后: ${filtered.length}`
+    );
     return filtered;
   }, [predictionResults, stockSearchFilter]);
 
@@ -459,7 +532,7 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
     const filteredPages = Math.ceil(filteredTotal / pageSize);
     return {
       filteredTotalCount: filteredTotal,
-      filteredTotalPages: filteredPages
+      filteredTotalPages: filteredPages,
     };
   }, [filteredResults, pageSize]);
 
@@ -472,16 +545,16 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
 
   return (
     <V4PageWrapper
-      title="KNN智能预测"
-      subtitle="基于K最近邻算法的股票价格预测系统"
+      title='KNN智能预测'
+      subtitle='基于K最近邻算法的股票价格预测系统'
       showParticles={true}
       particleCount={35}
-      backgroundColor="main"
+      backgroundColor='main'
     >
       {/* 页面头部控制栏 */}
-      <div className="v4-page-controls">
+      <div className='v4-page-controls'>
         {/* 左侧：标签页导航 */}
-        <div className="v4-tab-navigation">
+        <div className='v4-tab-navigation'>
           <button
             className={`v4-tab-button ${activeTab === 'batch' ? 'active' : ''}`}
             onClick={() => setActiveTab('batch')}
@@ -497,14 +570,14 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
         </div>
 
         {/* 中间：股票筛选 */}
-        <div className="v4-filter-group">
+        <div className='v4-filter-group'>
           <input
-            type="text"
-            className="v4-filter-input"
-            placeholder="输入股票代码或名称"
+            type='text'
+            className='v4-filter-input'
+            placeholder='输入股票代码或名称'
             value={stockSearchFilter}
-            onChange={(e) => setStockSearchFilter(e.target.value)}
-            onKeyDown={(e) => {
+            onChange={e => setStockSearchFilter(e.target.value)}
+            onKeyDown={e => {
               if (e.key === 'Enter') {
                 handleStockSearch();
               }
@@ -512,10 +585,10 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
           />
           {stockSearchFilter && (
             <button
-              className="v4-filter-clear"
+              className='v4-filter-clear'
               onClick={handleClearSearch}
-              type="button"
-              title="清空筛选"
+              type='button'
+              title='清空筛选'
             >
               ✕
             </button>
@@ -523,28 +596,30 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
         </div>
 
         {/* 右侧：操作按钮 */}
-        <div className="v4-action-buttons">
-          <div className="v4-k-value-group">
+        <div className='v4-action-buttons'>
+          <div className='v4-k-value-group'>
             <label>K值</label>
             <input
-              type="number"
-              placeholder="自动优化"
+              type='number'
+              placeholder='自动优化'
               value={kValue || ''}
-              onChange={(e) => setKValue(e.target.value ? Number(e.target.value) : undefined)}
+              onChange={e =>
+                setKValue(e.target.value ? Number(e.target.value) : undefined)
+              }
               min={3}
               max={20}
-              className="v4-k-value-input"
+              className='v4-k-value-input'
             />
           </div>
           <button
-            className="v4-predict-btn v4-glow-green"
+            className='v4-predict-btn v4-glow-green'
             onClick={handleBatchPrediction}
             disabled={isBatchPredicting}
           >
             {isBatchPredicting ? '🔄 预测中...' : '🚀 重新执行预测'}
           </button>
           <button
-            className="v4-export-btn v4-glow-blue"
+            className='v4-export-btn v4-glow-blue'
             onClick={handleExportCSV}
             disabled={isAutoLoading}
           >
@@ -555,28 +630,33 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
 
       {/* 批量预测标签页 */}
       {activeTab === 'batch' && (
-        <div className="v4-tab-content active" style={{ display: 'block' }}>
+        <div className='v4-tab-content active' style={{ display: 'block' }}>
           {/* 自动加载提示 */}
           {isAutoLoading && (
-            <div className="v4-loading-banner">
-              <span className="v4-loading-icon">🔄</span>
+            <div className='v4-loading-banner'>
+              <span className='v4-loading-icon'>🔄</span>
               <span>正在自动加载最近一次的批量预测结果...</span>
             </div>
           )}
 
           {/* 错误提示 */}
           {error && (
-            <div className="v4-error-banner v4-glass-orange">
-              <span className="v4-error-icon">⚠️</span>
+            <div className='v4-error-banner v4-glass-orange'>
+              <span className='v4-error-icon'>⚠️</span>
               <span>{error}</span>
             </div>
           )}
 
-          {/* 统计面板 - 将两个统计信息合并在一起显示 */}
-          <KNNStatisticsPanel
-            currentStats={overallStats}
-            periodStats={periodStats}
-          />
+          {/* 高潜力股票统计 */}
+          <div className='v4-high-potential-banner'>
+            <span className='v4-high-potential-icon'>🌟</span>
+            <span className='v4-high-potential-text'>
+              高潜力股票: <strong>{totalCount}</strong> 支
+            </span>
+            <span className='v4-high-potential-hint'>
+              (任意一天预测涨幅 ≥ 5%)
+            </span>
+          </div>
 
           {/* 进度显示 */}
           <PredictionProgress
@@ -602,11 +682,10 @@ const KNNPredictionPage: React.FC<KNNPredictionPageProps> = ({
 
       {/* 集成预测标签页 */}
       {activeTab === 'ensemble' && (
-        <div className="v4-tab-content active" style={{ display: 'block' }}>
+        <div className='v4-tab-content active' style={{ display: 'block' }}>
           <EnsemblePredictionPanel />
         </div>
       )}
-
     </V4PageWrapper>
   );
 };

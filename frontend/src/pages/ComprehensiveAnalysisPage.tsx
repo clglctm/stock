@@ -28,8 +28,12 @@ interface ComprehensiveAnalysisPageProps {
   onSettingsClick?: () => void;
 }
 
-const ComprehensiveAnalysisPage: React.FC<ComprehensiveAnalysisPageProps> = () => {
-  const [crossComparisonResults, setCrossComparisonResults] = useState<CrossComparisonItem[]>([]);
+const ComprehensiveAnalysisPage: React.FC<
+  ComprehensiveAnalysisPageProps
+> = () => {
+  const [crossComparisonResults, setCrossComparisonResults] = useState<
+    CrossComparisonItem[]
+  >([]);
   const [crossComparisonStats, setCrossComparisonStats] =
     useState<CrossComparisonStatsResponse | null>(null);
   const [loadingCrossComparison, setLoadingCrossComparison] = useState(false);
@@ -51,7 +55,7 @@ const ComprehensiveAnalysisPage: React.FC<ComprehensiveAnalysisPageProps> = () =
       } else {
         setCrossComparisonResults([]);
         setCrossComparisonStats(null);
-        setError(response.error || '获取交叉比对结果失败');
+        setError((response.error as unknown as string) || '获取交叉比对结果失败');
       }
     } catch (err) {
       setCrossComparisonResults([]);
@@ -73,7 +77,7 @@ const ComprehensiveAnalysisPage: React.FC<ComprehensiveAnalysisPageProps> = () =
         setCrossComparisonStats(response.data);
         await loadCrossComparisonResults();
       } else {
-        setError(response.error || '交叉比对执行失败');
+        setError((response.error as unknown as string) || '交叉比对执行失败');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '交叉比对执行失败');
@@ -84,48 +88,62 @@ const ComprehensiveAnalysisPage: React.FC<ComprehensiveAnalysisPageProps> = () =
 
   return (
     <V4PageWrapper
-      title="综合交叉比对"
-      subtitle="KNN与LSTM-KNN预测结果的交叉验证分析"
+      title='综合交叉比对'
+      subtitle='KNN与LSTM-KNN预测结果的交叉验证分析'
       showParticles={true}
       particleCount={35}
-      backgroundColor="mesh"
-      contentClassName="v4-comprehensive-content"
+      backgroundColor='mesh'
+      contentClassName='v4-comprehensive-content'
     >
       {/* 统计卡片 */}
-      <div className="v4-stats-row">
+      <div className='v4-stats-row'>
         <HolographicCard
-          icon="📊"
-          title="比对股票数"
+          icon='📊'
+          title='比对股票数'
           description={`${crossComparisonResults.length} 只`}
-          glowColor="blue"
-          variant="default"
-        />
+          glowColor='blue'
+          variant='default'
+        >
+          <div className='v4-stat-value'>{crossComparisonResults.length}</div>
+        </HolographicCard>
         {crossComparisonStats && crossComparisonStats.comparison_time && (
           <HolographicCard
-            icon="⏱️"
-            title="上次比对时间"
-            description={new Date(crossComparisonStats.comparison_time).toLocaleString()}
-            glowColor="purple"
-            variant="default"
-          />
+            icon='⏱️'
+            title='上次比对时间'
+            description={new Date(
+              crossComparisonStats.comparison_time
+            ).toLocaleString()}
+            glowColor='purple'
+            variant='default'
+          >
+            <div className='v4-stat-value'>
+              {crossComparisonStats.comparison_time}
+            </div>
+          </HolographicCard>
         )}
         <HolographicCard
-          icon="🎯"
-          title="状态"
-          description={loadingCrossComparison ? '比对中...' : error ? '失败' : '就绪'}
+          icon='🎯'
+          title='状态'
+          description={
+            loadingCrossComparison ? '比对中...' : error ? '失败' : '就绪'
+          }
           glowColor={error ? 'orange' : 'cyan'}
-          variant="default"
-        />
+          variant='default'
+        >
+          <div className='v4-stat-value'>
+            {loadingCrossComparison ? '比对中...' : error ? '失败' : '就绪'}
+          </div>
+        </HolographicCard>
         <HolographicCard
-          icon="🔄"
-          title="重新比对"
-          description="点击按钮执行"
-          glowColor="blue"
-          variant="default"
-          className="v4-action-card"
+          icon='🔄'
+          title='重新比对'
+          description='点击按钮执行'
+          glowColor='blue'
+          variant='default'
+          className='v4-action-card'
         >
           <button
-            className="v4-re-run-btn v4-glow-blue"
+            className='v4-re-run-btn v4-glow-blue'
             onClick={handleCrossComparison}
             disabled={loadingCrossComparison}
           >
@@ -136,17 +154,19 @@ const ComprehensiveAnalysisPage: React.FC<ComprehensiveAnalysisPageProps> = () =
 
       {/* 错误提示 */}
       {error && (
-        <div className="v4-error-banner v4-glass-orange">
-          <span className="v4-error-icon">❌</span>
-          <span className="v4-error-title">分析失败</span>
-          <span className="v4-error-details">{error}</span>
+        <div className='v4-error-banner v4-glass-orange'>
+          <span className='v4-error-icon'>❌</span>
+          <span className='v4-error-title'>分析失败</span>
+          <span className='v4-error-details'>{error}</span>
         </div>
       )}
 
       {/* 主要内容区域 */}
-      <div className="v4-analysis-section">
-        <div className="v4-section-header">
-          <h2 className="v4-section-title v4-gradient-text-purple">📈 交叉比对结果</h2>
+      <div className='v4-analysis-section'>
+        <div className='v4-section-header'>
+          <h2 className='v4-section-title v4-gradient-text-purple'>
+            📈 交叉比对结果
+          </h2>
         </div>
         <CrossComparisonTable
           results={crossComparisonResults}

@@ -8,9 +8,6 @@ import sys
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
-# 设置数据库URL
-os.environ["DATABASE_URL"] = "postgresql://chenli:011235@localhost:5432/stockdb"
-
 # 导入所有模型以确保它们被注册
 from app.models.stock import Stock, StockData
 from app.models.analysis import AnalysisRecord

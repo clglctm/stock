@@ -56,7 +56,7 @@ class FaissKNNRegressor(BaseEstimator, RegressorMixin):
         self.X_train_ = None
         self.y_train_ = None
 
-        logger.info(f"FaissKNNRegressor初始化: k={n_neighbors}, metric={metric}, gpu={use_gpu}")
+        logger.debug(f"FaissKNNRegressor初始化: k={n_neighbors}, metric={metric}, gpu={use_gpu}")
 
     def _get_index(self, d: int):
         """
@@ -156,20 +156,19 @@ class FaissKNNRegressor(BaseEstimator, RegressorMixin):
             # 搜索最近的k个邻居
             distances, indices = self.index.search(X, self.n_neighbors)
 
-            # 距离加权预测
-            predictions = np.zeros(len(X))
+            # ========== 向量化优化核心 ==========
+            # 一次性处理所有样本，避免 Python 循环
+            # 距离加权：1/d，防止除零加 epsilon
+            weights = 1.0 / (distances + 1e-10)  # (n_samples, k)
 
-            for i in range(len(X)):
-                neighbor_indices = indices[i]
-                neighbor_distances = distances[i]
-                neighbor_values = self.y_train_[neighbor_indices]
+            # 归一化权重：每行和为 1
+            weights = weights / np.sum(weights, axis=1, keepdims=True)  # (n_samples, k)
 
-                # 距离加权（反比权重）
-                weights = 1.0 / (neighbor_distances + 1e-10)
-                weights = weights / np.sum(weights)
+            # 获取邻居的目标值：(n_samples, k)
+            neighbor_values = self.y_train_[indices]
 
-                # 加权平均
-                predictions[i] = np.sum(neighbor_values * weights)
+            # 加权平均：(n_samples, k) * (n_samples, k) -> (n_samples,)
+            predictions = np.sum(neighbor_values * weights, axis=1)
 
             return predictions
 

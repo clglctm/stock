@@ -37,31 +37,58 @@ class AdaptiveRateLimiterConfig:
 
 class AdaptiveRateLimiter:
     """自适应限流器"""
-    
+
     def __init__(self, config: Optional[AdaptiveRateLimiterConfig] = None):
         self.config = config or AdaptiveRateLimiterConfig()
-        self._semaphore = asyncio.Semaphore(self.config.max_concurrent)
-        self._lock = asyncio.Lock()
+        self._semaphore: Optional[asyncio.Semaphore] = None
+        self._lock: Optional[asyncio.Lock] = None
+        self._event_loop_id: Optional[int] = None  # 记录事件循环ID，用于检测事件循环变化
         self._request_timestamps: Deque[float] = deque(maxlen=self.config.max_requests_per_window * 10)
-        
-        # 成功率追踪
+        # 成功率追踪（只需要初始化一次）
         self._success_history: Deque[bool] = deque(maxlen=self.config.history_size)
         self._last_adjustment_time = time.monotonic()
         self._current_requests_per_window = (self.config.min_requests_per_window + self.config.max_requests_per_window) / 2
-        
-        logger.info(f"自适应限流器初始化: 当前请求数/窗口={self._current_requests_per_window:.2f}")
+        self._initialized_once = False
+
+    def _ensure_initialized(self) -> None:
+        """确保异步原语已初始化（惰性初始化），支持跨事件循环"""
+        try:
+            current_loop = asyncio.get_running_loop()
+            current_loop_id = id(current_loop)
+        except RuntimeError:
+            current_loop_id = None
+
+        # 如果事件循环变化，需要重新初始化异步原语
+        if self._event_loop_id != current_loop_id:
+            self._semaphore = None
+            self._lock = None
+            self._event_loop_id = current_loop_id
+            if self._initialized_once:
+                logger.info(f"检测到事件循环变化，重新初始化限流器异步原语")
+
+        if self._semaphore is None:
+            self._semaphore = asyncio.Semaphore(self.config.max_concurrent)
+        if self._lock is None:
+            self._lock = asyncio.Lock()
+
+        if not self._initialized_once:
+            logger.info(f"自适应限流器初始化: 当前请求数/窗口={self._current_requests_per_window:.2f}")
+            self._initialized_once = True
     
     async def acquire(self) -> None:
         """获取限速许可"""
+        self._ensure_initialized()
         await self._semaphore.acquire()
         await self._ensure_rate()
     
     async def release(self) -> None:
         """释放许可"""
+        self._ensure_initialized()
         self._semaphore.release()
     
     async def _ensure_rate(self) -> None:
         """确保在滑动窗口内的请求数量不超过阈值"""
+        self._ensure_initialized()
         async with self._lock:
             now = time.monotonic()
             window_start = now - self.config.window_seconds

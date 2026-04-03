@@ -150,7 +150,7 @@ const LstmKnnAIAnalysisDisplay = forwardRef<LstmKnnAIAnalysisDisplayRef, LstmKnn
       } else {
         const errorMsg = response.data?.error || response.error || `日期 ${date} 没有找到AI分析报告`;
         console.log('ℹ️ [LSTM-KNN AI分析] 日期报告不存在:', errorMsg);
-        setError(errorMsg);
+        setError(errorMsg as string);
         setReport(null);
         setLoading(false);
       }

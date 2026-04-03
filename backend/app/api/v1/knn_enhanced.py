@@ -31,7 +31,10 @@ from app.models.ensemble_models import (
     EnsemblePredictionRequest,
     EnsemblePredictionResponse
 )
-from app.services.knn.enhanced_knn_service import enhanced_knn_service
+from app.services.knn.enhanced_knn_v2_service import enhanced_knn_service_v2
+
+# 别名：保持代码兼容性
+enhanced_knn_service = enhanced_knn_service_v2
 
 logger = logging.getLogger(__name__)
 
@@ -391,13 +394,13 @@ async def trigger_validation(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"触发验证失败: {str(e)}")
 
 
-@router.post("/predict/ensemble", response_model=EnsemblePredictionResponse)
+@router.post("/predict/ensemble", response_model=EnhancedPredictionResponse)
 async def create_ensemble_prediction(
     request: EnsemblePredictionRequest,
     db: Session = Depends(get_db)
 ):
     """
-    创建集成学习预测（v3.0）
+    创建 KNN v2 预测
     
     使用4个模型的集成：
     - KNN分类器：预测方向和概率
@@ -414,7 +417,7 @@ async def create_ensemble_prediction(
     - 预测区间
     """
     try:
-        logger.info(f"🎯 收到集成预测请求: {request.stock_code}, {request.prediction_days}天")
+        logger.info(f"🎯 收到 KNN v2 预测请求: {request.stock_code}, {request.prediction_days}天")
         
         # 判断是否为指数代码（支持多种格式：不带前缀和带前缀）
         # 不带前缀格式：1A0001, 399001, 1B0300, 399006
@@ -423,20 +426,17 @@ async def create_ensemble_prediction(
         INDEX_CODES_WITH_PREFIX = {'sh000001', 'sh000300', 'sz399001', 'sz399006'}
         is_index = request.stock_code in INDEX_CODES_WITHOUT_PREFIX or request.stock_code in INDEX_CODES_WITH_PREFIX
         
-        # 调用集成预测服务
-        result = await enhanced_knn_service.predict_with_ensemble(
+        # 调用 v2 KNN 预测服务
+        result = await enhanced_knn_service.predict_stock_price(
             stock_code=request.stock_code,
             stock_name=request.stock_name or request.stock_code,
             prediction_days=request.prediction_days,
-            use_dtw=request.use_dtw,
-            use_feature_selection=request.use_feature_selection,
-            n_features=request.n_features,
-            ensemble_config=request.ensemble_config,
-            db=db,
-            skip_save=is_index  # 指数预测不保存到数据库（避免外键约束）
+            distance_metric='mahalanobis',
+            use_advanced_features=True,
+            db=db
         )
         
-        logger.info(f"✅ 集成预测成功: {request.stock_code}, "
+        logger.info(f"✅ KNN v2 预测成功: {request.stock_code}, "
                    f"方向={result['predicted_direction']}, "
                    f"价格={result['predicted_price']:.2f}"
                    f"{' (指数，未保存到数据库)' if is_index else ''}")

@@ -44,7 +44,11 @@ class StateBuilder:
         self.state_features_config = DEFAULT_STATE_FEATURES
         self.selected_feature_names = selected_feature_names if selected_feature_names is not None else ALL_FEATURE_NAMES
         
-        logger.info("状态构建器初始化完成")
+        # 阶段一优化：特征预计算缓存（避免重复计算）
+        self._feature_cache: Dict[str, Dict[str, Any]] = {}  # {stock_code: {date: features}}
+        self._cache_max_size = 50  # 最多缓存 50 只股票
+        
+        logger.info("状态构建器初始化完成（启用特征缓存）")
     
     def build_state(
         self,
@@ -88,6 +92,17 @@ class StateBuilder:
             )
             state_features.update(volume_features)
             
+            # 阶段一优化：保存特征到缓存
+            if stock_code not in self._feature_cache:
+                self._feature_cache[stock_code] = {}
+            self._feature_cache[stock_code][current_date] = state_features.copy()
+            
+            # 限制缓存大小
+            if len(self._feature_cache) > self._cache_max_size:
+                # 删除最旧的缓存
+                oldest_stock = next(iter(self._feature_cache))
+                del self._feature_cache[oldest_stock]
+            
             # 4. 获取持仓特征
             portfolio_features = self._get_portfolio_features(
                 stock_code, current_date, cash, shares_held
@@ -129,6 +144,62 @@ class StateBuilder:
             total_dim += len(feature_list)
         return total_dim
     
+    def _features_to_state(
+        self,
+        features: Dict[str, Any],
+        cash: float,
+        shares_held: int
+    ) -> np.ndarray:
+        """
+        将特征字典转换为状态向量（辅助方法，用于缓存命中时快速返回）
+        
+        Args:
+            features: 预计算的特征字典
+            cash: 当前现金
+            shares_held: 当前持股数
+            
+        Returns:
+            状态向量
+        """
+        state_list = []
+        
+        # 1. 价格特征
+        for feat in self.state_features_config.get("price_features", []):
+            if feat in features:
+                state_list.append(features[feat])
+        
+        # 2. 技术指标
+        for feat in self.state_features_config.get("technical_indicators", []):
+            if feat in features:
+                state_list.append(features[feat])
+        
+        # 3. 成交量特征
+        for feat in self.state_features_config.get("volume_features", []):
+            if feat in features:
+                state_list.append(features[feat])
+        
+        # 4. 持仓特征
+        portfolio_features = {
+            "cash_ratio": cash / (cash + shares_held * features.get("current_price", 1)) if (cash + shares_held * features.get("current_price", 1)) > 0 else 0.0,
+            "shares_ratio": 0.5,  # 简化处理
+            "asset_ratio": 1.0,
+            "position_ratio": shares_held * features.get("current_price", 1) / (cash + shares_held * features.get("current_price", 1)) if (cash + shares_held * features.get("current_price", 1)) > 0 else 0.0,
+        }
+        for feat in self.state_features_config.get("portfolio_features", []):
+            state_list.append(portfolio_features.get(feat, 0.0))
+        
+        # 5. 市场特征
+        for feat in self.state_features_config.get("market_features", []):
+            if feat in features:
+                state_list.append(features[feat])
+        
+        # 6. 方向特征
+        for feat in self.state_features_config.get("direction_features", []):
+            if feat in features:
+                state_list.append(features[feat])
+        
+        return np.array(state_list, dtype=np.float32)
+
     def _get_price_features(
         self,
         stock_code: str,

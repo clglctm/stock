@@ -2,11 +2,10 @@
   "DEEPSEEK_API_KEY": "sk-82a91e5e3fda4dff95e51a64ff995f1d",
   "DEEPSEEK_API_URL": "https://api.deepseek.com/v1",
   "DEEPSEEK_MODEL": "deepseek-chat",
-  "QWEN_API_KEY": "empty",
+  "QWEN_API_KEY": "",
   "QWEN_API_URL": "http://188.188.110.4:6002/v1",
   "QWEN_MODEL": "qwen3",
   "SELECTED_MODEL": "deepseek",
-  "DATABASE_URL": "postgresql://chenli:011235@127.0.0.1:5432/stock_analysis",
   "ENVIRONMENT": "development",
   "DEBUG": false,
   "LOG_LEVEL": "INFO",
@@ -61,5 +60,5 @@
     "auto_fallback_enabled": true
   },
   "CACHE_TTL": 3600,
-  "TUSHARE_TOKEN": "1f0368e861c168154525d646e55b137633a505f5815913a5ee1c5d69"
+  "TUSHARE_TOKEN": ""
 }

@@ -1,13 +1,12 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Chart as ChartJS,
-  ArcElement,
-  Tooltip,
-  Legend,
-} from 'chart.js';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
-import { chartColors, defaultChartOptions, getResponsiveConfig } from '../../utils/chartConfig';
+import {
+  chartColors,
+  defaultChartOptions,
+  getResponsiveConfig,
+} from '../../utils/chartConfig';
 
 // 注册Chart.js组件
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -37,7 +36,8 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
   chartType = 'gauge',
   size = 'medium',
   showAnimation = true,
-  interactive = false}) => {
+  interactive = false,
+}) => {
   const [animatedValue, setAnimatedValue] = useState(0);
   const [status, setStatus] = useState<'good' | 'warning' | 'poor'>('good');
   const [hovered, setHovered] = useState(false);
@@ -72,7 +72,7 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
     // 计算显示百分比（基于最大值的150%作为满量程）
     const maxValue = Math.max(threshold.good * 1.5, value * 1.2);
     const percentage = Math.min((value / maxValue) * 100, 100);
-    
+
     // 动画效果
     const timer = setTimeout(() => {
       setAnimatedValue(percentage);
@@ -89,36 +89,36 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
         warning: '#f59e0b',
         poor: '#ef4444',
         bg: 'rgba(59, 130, 246, 0.1)',
-        border: 'rgba(59, 130, 246, 0.3)'
+        border: 'rgba(59, 130, 246, 0.3)',
       },
       green: {
         good: '#10b981',
         warning: '#f59e0b',
         poor: '#ef4444',
         bg: 'rgba(16, 185, 129, 0.1)',
-        border: 'rgba(16, 185, 129, 0.3)'
+        border: 'rgba(16, 185, 129, 0.3)',
       },
       red: {
         good: '#ef4444',
         warning: '#f59e0b',
         poor: '#10b981',
         bg: 'rgba(239, 68, 68, 0.1)',
-        border: 'rgba(239, 68, 68, 0.3)'
+        border: 'rgba(239, 68, 68, 0.3)',
       },
       purple: {
         good: '#8b5cf6',
         warning: '#f59e0b',
         poor: '#ef4444',
         bg: 'rgba(139, 92, 246, 0.1)',
-        border: 'rgba(139, 92, 246, 0.3)'
+        border: 'rgba(139, 92, 246, 0.3)',
       },
       orange: {
         good: '#f59e0b',
         warning: '#ef4444',
         poor: '#6b7280',
         bg: 'rgba(245, 158, 11, 0.1)',
-        border: 'rgba(245, 158, 11, 0.3)'
-      }
+        border: 'rgba(245, 158, 11, 0.3)',
+      },
     };
 
     return colorMap[color];
@@ -133,7 +133,8 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
         return '⚠️';
       case 'poor':
         return '❌';
-      default: return '📊';
+      default:
+        return '📊';
     }
   };
 
@@ -146,7 +147,8 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
         return '注意';
       case 'poor':
         return '需关注';
-      default: return '正常';
+      default:
+        return '正常';
     }
   };
 
@@ -172,15 +174,17 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
   const renderDoughnutChart = () => {
     const maxValue = Math.max(threshold.good * 1.5, value * 1.2);
     const percentage = Math.min((value / maxValue) * 100, 100);
-    
+
     const data = {
-      datasets: [{
-        data: [percentage, 100 - percentage],
-        backgroundColor: [currentColor, 'rgba(255, 255, 255, 0.1)'],
-        borderColor: [currentColor, 'rgba(255, 255, 255, 0.2)'],
-        borderWidth: 2,
-        cutout: '70%',
-      }]
+      datasets: [
+        {
+          data: [percentage, 100 - percentage],
+          backgroundColor: [currentColor, 'rgba(255, 255, 255, 0.1)'],
+          borderColor: [currentColor, 'rgba(255, 255, 255, 0.2)'],
+          borderWidth: 2,
+          cutout: '70%',
+        },
+      ],
     };
 
     const options = {
@@ -193,19 +197,27 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
           callbacks: {
             label: (context: any) => {
               return `${label}: ${value.toFixed(1)}${unit}`;
-            }
-          }
-        }
+            },
+          },
+        },
       },
-      animation: showAnimation ? defaultChartOptions.animation : false,
+      animation: showAnimation
+        ? {
+            duration: 1000,
+            easing: 'easeInOutQuart' as const,
+          }
+        : false,
     };
 
     return (
-      <div className="doughnut-chart-container" style={{ width: sizeConfig.width, height: sizeConfig.height }}>
+      <div
+        className='doughnut-chart-container'
+        style={{ width: sizeConfig.width, height: sizeConfig.height }}
+      >
         <Doughnut ref={chartRef} data={data} options={options} />
-        <div className="chart-center-text">
-          <span className="chart-value">{value?.toFixed(1) || 'N/A'}</span>
-          <span className="chart-unit">{unit}</span>
+        <div className='chart-center-text'>
+          <span className='chart-value'>{value?.toFixed(1) || 'N/A'}</span>
+          <span className='chart-unit'>{unit}</span>
         </div>
       </div>
     );
@@ -217,19 +229,19 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
     const percentage = Math.min((value / maxValue) * 100, 100);
 
     return (
-      <div className="progress-container">
-        <div className="progress-bar">
+      <div className='progress-container'>
+        <div className='progress-bar'>
           <motion.div
-            className="progress-fill"
+            className='progress-fill'
             style={{ backgroundColor: currentColor }}
             initial={{ width: 0 }}
             animate={{ width: `${percentage}%` }}
-            transition={{ duration: showAnimation ? 1.5 : 0, ease: "easeOut" }}
+            transition={{ duration: showAnimation ? 1.5 : 0, ease: 'easeOut' }}
           />
         </div>
-        <div className="progress-value">
-          <span className="value-number">{value?.toFixed(1) || 'N/A'}</span>
-          <span className="value-unit">{unit}</span>
+        <div className='progress-value'>
+          <span className='value-number'>{value?.toFixed(1) || 'N/A'}</span>
+          <span className='value-unit'>{unit}</span>
         </div>
       </div>
     );
@@ -238,11 +250,14 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
   // 渲染迷你图表
   const renderMiniChart = () => {
     return (
-      <div className="mini-chart">
-        <div className="mini-indicator" style={{ backgroundColor: currentColor }}>
-          <span className="mini-value">{value?.toFixed(1) || 'N/A'}</span>
+      <div className='mini-chart'>
+        <div
+          className='mini-indicator'
+          style={{ backgroundColor: currentColor }}
+        >
+          <span className='mini-value'>{value?.toFixed(1) || 'N/A'}</span>
         </div>
-        <div className="mini-label">{label}</div>
+        <div className='mini-label'>{label}</div>
       </div>
     );
   };
@@ -257,45 +272,46 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
       case 'mini':
         return renderMiniChart();
       case 'gauge':
-      default: return renderGaugeChart();
+      default:
+        return renderGaugeChart();
     }
   };
 
   // 渲染传统仪表盘图表
   const renderGaugeChart = () => (
-    <div className="gauge-container">
+    <div className='gauge-container'>
       {/* SVG仪表盘 */}
-      <svg className="gauge-svg" viewBox="0 0 200 100">
+      <svg className='gauge-svg' viewBox='0 0 200 100'>
         {/* 背景弧 */}
         <path
-          className="gauge-background"
-          d="M 20 80 A 80 80 0 0 1 180 80"
-          stroke="currentColor"
-          strokeWidth="8"
-          fill="none"
-          opacity="0.2"
+          className='gauge-background'
+          d='M 20 80 A 80 80 0 0 1 180 80'
+          stroke='currentColor'
+          strokeWidth='8'
+          fill='none'
+          opacity='0.2'
         />
-        
+
         {/* 进度弧 */}
         <motion.path
-          className="gauge-fill"
-          d="M 20 80 A 80 80 0 0 1 180 80"
-          stroke="currentColor"
-          strokeWidth="8"
-          fill="none"
-          strokeLinecap="round"
+          className='gauge-fill'
+          d='M 20 80 A 80 80 0 0 1 180 80'
+          stroke='currentColor'
+          strokeWidth='8'
+          fill='none'
+          strokeLinecap='round'
           initial={{ strokeDasharray: '0 251' }}
           animate={{ strokeDasharray: `${animatedValue * 2.51} 251` }}
-          transition={{ duration: showAnimation ? 1 : 0, ease: "easeOut" }}
+          transition={{ duration: showAnimation ? 1 : 0, ease: 'easeOut' }}
         />
-        
+
         {/* 中心圆点 */}
         <motion.circle
-          className="gauge-center"
-          cx="100"
-          cy="80"
-          r="4"
-          fill="currentColor"
+          className='gauge-center'
+          cx='100'
+          cy='80'
+          r='4'
+          fill='currentColor'
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: showAnimation ? 0.5 : 0 }}
@@ -303,26 +319,24 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
       </svg>
 
       {/* 数值显示 */}
-      <div className="gauge-value">
+      <div className='gauge-value'>
         <motion.div
-          className="value-display"
+          className='value-display'
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: showAnimation ? 0.3 : 0 }}
         >
-          <span className="value-number">
-            {value?.toFixed(1) || 'N/A'}
-          </span>
-          <span className="value-unit">{unit}</span>
+          <span className='value-number'>{value?.toFixed(1) || 'N/A'}</span>
+          <span className='value-unit'>{unit}</span>
         </motion.div>
-        
-        <div className="value-label">{label}</div>
+
+        <div className='value-label'>{label}</div>
       </div>
 
       {/* 状态指示器 */}
-      <div className="status-indicator">
-        <span className="status-icon">{getStatusIcon()}</span>
-        <span className="status-text">{getStatusText()}</span>
+      <div className='status-indicator'>
+        <span className='status-icon'>{getStatusIcon()}</span>
+        <span className='status-text'>{getStatusText()}</span>
       </div>
     </div>
   );
@@ -333,11 +347,13 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3 }}
-      style={{
-        '--gauge-color': currentColor,
-        '--gauge-bg': colorConfig.bg,
-        '--gauge-border': colorConfig.border,
-      } as any}
+      style={
+        {
+          '--gauge-color': currentColor,
+          '--gauge-bg': colorConfig.bg,
+          '--gauge-border': colorConfig.border,
+        } as any
+      }
       onMouseEnter={() => interactive && setHovered(true)}
       onMouseLeave={() => interactive && setHovered(false)}
     >
@@ -345,20 +361,26 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
 
       {/* 描述信息 */}
       {description && (
-        <div className="gauge-description">
+        <div className='gauge-description'>
           <p>{description}</p>
         </div>
       )}
 
       {/* 阈值参考 */}
-      <div className="threshold-info">
-        <div className="threshold-item">
-          <span className="threshold-label">良好:</span>
-          <span className="threshold-value">{threshold.good}{unit}</span>
+      <div className='threshold-info'>
+        <div className='threshold-item'>
+          <span className='threshold-label'>良好:</span>
+          <span className='threshold-value'>
+            {threshold.good}
+            {unit}
+          </span>
         </div>
-        <div className="threshold-item">
-          <span className="threshold-label">警告:</span>
-          <span className="threshold-value">{threshold.warning}{unit}</span>
+        <div className='threshold-item'>
+          <span className='threshold-label'>警告:</span>
+          <span className='threshold-value'>
+            {threshold.warning}
+            {unit}
+          </span>
         </div>
       </div>
     </motion.div>

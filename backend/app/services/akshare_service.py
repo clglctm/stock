@@ -524,13 +524,13 @@ class AkShareService(DataSourceInterface):
                         asyncio.get_event_loop().run_in_executor(None, wrapped_func),
                         timeout=self.timeout
                     )
-                    self._rate_limiter.release()
+                    await self._rate_limiter.release()
                     # 记录成功（自适应限流器）
                     if hasattr(self._rate_limiter, 'record_success'):
                         self._rate_limiter.record_success()
                     break
                 except Exception as req_error:
-                    self._rate_limiter.release()
+                    await self._rate_limiter.release()
                     # 记录失败（自适应限流器）
                     if hasattr(self._rate_limiter, 'record_failure'):
                         self._rate_limiter.record_failure()
@@ -968,18 +968,20 @@ class AkShareService(DataSourceInterface):
         """从stocks表获取股票名称"""
         try:
             from app.models.stock import Stock
-            from sqlalchemy import create_engine
-            from app.core.config import settings
+            from app.core.database_manager import database_manager
             from sqlalchemy.orm import Session
-            
-            engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
-            db = Session(engine)
-            stock_info = db.query(Stock).filter(Stock.code == stock_code).first()
-            db.close()
-            
-            if stock_info and stock_info.name:
-                return stock_info.name
-            return None
+
+            engine = database_manager.get_engine()
+            SessionLocal = database_manager.get_session_factory()
+            db = SessionLocal()
+            try:
+                stock_info = db.query(Stock).filter(Stock.code == stock_code).first()
+
+                if stock_info and stock_info.name:
+                    return stock_info.name
+                return None
+            finally:
+                db.close()
         except Exception as e:
             logger.warning(f"从数据库获取股票名称失败: {e}")
             return None
@@ -1335,20 +1337,22 @@ class AkShareService(DataSourceInterface):
             # 第二步：从stocks表获取股票名称（这只是一个代码-名称映射表）
             try:
                 from app.models.stock import Stock
-                from sqlalchemy import create_engine
-                from app.core.config import settings
+                from app.core.database_manager import database_manager
                 from sqlalchemy.orm import Session
-                
-                engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
-                db = Session(engine)
-                stock_info = db.query(Stock).filter(Stock.code == stock_code).first()
-                if stock_info and stock_info.name:
-                    result['stock_name'] = stock_info.name
-                    logger.info(f"✅ 从stocks表获取股票名称: {result['stock_name']}")
-                else:
-                    result['stock_name'] = f"股票{stock_code}"
-                    logger.warning(f"stocks表中未找到股票 {stock_code}，使用默认名称")
-                db.close()
+
+                engine = database_manager.get_engine()
+                SessionLocal = database_manager.get_session_factory()
+                db = SessionLocal()
+                try:
+                    stock_info = db.query(Stock).filter(Stock.code == stock_code).first()
+                    if stock_info and stock_info.name:
+                        result['stock_name'] = stock_info.name
+                        logger.info(f"✅ 从stocks表获取股票名称: {result['stock_name']}")
+                    else:
+                        result['stock_name'] = f"股票{stock_code}"
+                        logger.warning(f"stocks表中未找到股票 {stock_code}，使用默认名称")
+                finally:
+                    db.close()
             except Exception as e:
                 logger.warning(f"从stocks表获取股票名称失败: {e}")
                 result['stock_name'] = f"股票{stock_code}"

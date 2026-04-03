@@ -153,51 +153,66 @@ def parse_database_url(database_url: str) -> DatabaseConfig:
     """解析数据库URL"""
     try:
         # 格式: postgresql://username:password@host:port/database
-        if database_url.startswith('postgresql://'):
-            url_part = database_url[13:]  # 移除 'postgresql://'
-            if '@' in url_part:
-                auth_part, host_part = url_part.split('@', 1)
-                if ':' in auth_part:
-                    username, password = auth_part.split(':', 1)
-                else:
-                    username = auth_part
-                    password = ''
-                
-                if '/' in host_part:
-                    host_port, database = host_part.split('/', 1)
-                    if ':' in host_port:
-                        host, port = host_port.split(':', 1)
-                        port = int(port)
-                    else:
-                        host = host_port
-                        port = 5432
-                else:
-                    host = host_part
-                    port = 5432
-                    database = 'stock_analysis'
-            else:
-                # 没有认证信息
-                username = 'postgres'
-                password = ''
-                if '/' in url_part:
-                    host_port, database = url_part.split('/', 1)
-                    if ':' in host_port:
-                        host, port = host_port.split(':', 1)
-                        port = int(port)
-                    else:
-                        host = host_port
-                        port = 5432
-                else:
-                    host = url_part
-                    port = 5432
-                    database = 'stock_analysis'
+        # 或者: postgresql+psycopg://username:password@host:port/database
+
+        # 统一移除协议前缀
+        url_part = database_url
+        if url_part.startswith('postgresql+psycopg://'):
+            url_part = url_part[21:]  # 移除 'postgresql+psycopg://'
+        elif url_part.startswith('postgresql://'):
+            url_part = url_part[13:]  # 移除 'postgresql://'
         else:
-            # 默认配置
+            # 不支持的协议，使用默认配置
             host = 'localhost'
             port = 5432
             username = 'postgres'
             password = ''
             database = 'stock_analysis'
+            return DatabaseConfig(
+                host=host,
+                port=port,
+                username=username,
+                password=password,
+                database=database
+            )
+
+        # 解析 URL 部分（username:password@host:port/database）
+        if '@' in url_part:
+            auth_part, host_part = url_part.split('@', 1)
+            if ':' in auth_part:
+                username, password = auth_part.split(':', 1)
+            else:
+                username = auth_part
+                password = ''
+
+            if '/' in host_part:
+                host_port, database = host_part.split('/', 1)
+                if ':' in host_port:
+                    host, port = host_port.split(':', 1)
+                    port = int(port)
+                else:
+                    host = host_port
+                    port = 5432
+            else:
+                host = host_part
+                port = 5432
+                database = 'stock_analysis'
+        else:
+            # 没有认证信息
+            username = 'postgres'
+            password = ''
+            if '/' in url_part:
+                host_port, database = url_part.split('/', 1)
+                if ':' in host_port:
+                    host, port = host_port.split(':', 1)
+                    port = int(port)
+                else:
+                    host = host_port
+                    port = 5432
+            else:
+                host = url_part
+                port = 5432
+                database = 'stock_analysis'
             
         return DatabaseConfig(
             host=host,
@@ -252,7 +267,7 @@ async def get_config():
             return cached_config
         
         # 解析数据库配置（仅解析URL，不建立连接）
-        database_config = parse_database_url(settings.DATABASE_URL)
+        database_config = parse_database_url(config_manager.get_database_url())
         
         # AI配置 - 从配置管理器获取（嵌套结构）
         runtime_ai_config = config_manager.get_ai_config()
@@ -433,7 +448,7 @@ async def validate_config(deps: CommonDeps = Depends(get_common_deps)):
         
         # 验证数据库连接
         try:
-            database_config = parse_database_url(settings.DATABASE_URL)
+            database_config = parse_database_url(config_manager.get_database_url())
             validation_results.append({
                 "component": "database",
                 "status": "success",

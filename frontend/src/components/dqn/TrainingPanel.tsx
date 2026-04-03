@@ -47,7 +47,7 @@ const TrainingPanel: React.FC<TrainingPanelProps> = ({ stockCode, onStockCodeCha
         setConfigId(response.data.config_id);
         setSuccess(`训练配置创建成功！配置ID: ${response.data.config_id}`);
       } else {
-        setError(response.error || '创建训练配置失败');
+        setError(typeof response.error === 'string' ? (response.error || '创建训练配置失败') : (response.error?.message || '创建训练配置失败'));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '创建训练配置失败');
@@ -86,7 +86,7 @@ const TrainingPanel: React.FC<TrainingPanelProps> = ({ stockCode, onStockCodeCha
           loadTrainingStatus(response.data!.model_version_id);
         }, 2000);
       } else {
-        setError(response.error || '启动训练失败');
+        setError(typeof response.error === 'string' ? (response.error || '启动训练失败') : (response.error?.message || '启动训练失败'));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '启动训练失败');

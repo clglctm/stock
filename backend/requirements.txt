@@ -17,6 +17,8 @@ aiohttp>=3.13.0
 pandas>=2.0.0
 numpy>=1.24.0
 scipy>=1.10.0
+bottleneck>=1.3.5  # 【性能优化】加速滚动计算
+numba>=0.58.0      # 【性能优化】JIT 编译自定义指标
 
 # 股票数据源
 tushare>=1.2.89

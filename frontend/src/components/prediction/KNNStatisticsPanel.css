@@ -1,152 +1,443 @@
 /**
- * KNN预测统计面板样式
- * 统一科技感深色风格
+ * KNN预测统计面板样式 v2.0
+ * =========================
+ * 遵循 UI 设计规范：深海蓝主题 + 中国股市配色
+ * 利好/上涨 = 红色 (#EF4444)
+ * 利空/下跌 = 绿色 (#22C55E)
  */
 
+/* ==================== 主容器 ==================== */
+
 .knn-statistics-panel {
-  background: linear-gradient(135deg, rgba(24, 144, 255, 0.08) 0%, rgba(114, 46, 209, 0.08) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(24, 144, 255, 0.2);
-  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(24, 144, 255, 0.05), rgba(114, 46, 209, 0.03));
+  border: 1px solid rgba(24, 144, 255, 0.12);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
   padding: 24px;
-  box-shadow: 0 8px 32px rgba(10, 22, 40, 0.6),
-              0 0 20px rgba(24, 144, 255, 0.1);
   transition: all 0.3s ease;
 }
 
 .knn-statistics-panel:hover {
-  border-color: rgba(24, 144, 255, 0.3);
-  box-shadow: 0 12px 40px rgba(10, 22, 40, 0.8),
-              0 0 30px rgba(24, 144, 255, 0.2);
+  border-color: rgba(24, 144, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(24, 144, 255, 0.1);
 }
 
-/* 统计标题区 */
-.statistics-header {
+/* ==================== 标题区域 ==================== */
+
+.panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(24, 144, 255, 0.2);
+  border-bottom: 1px solid rgba(24, 144, 255, 0.15);
 }
 
-.statistics-title {
+.panel-title {
   font-size: 18px;
   font-weight: 700;
-  color: #ffffff;
   margin: 0;
+  background: linear-gradient(135deg, #1890FF 0%, #722ED1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.statistics-date {
+.panel-date {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.5);
 }
 
-/* 统计内容区 */
-.statistics-content {
+/* ==================== 核心指标卡片 ==================== */
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  position: relative;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  text-align: center;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* 顶部装饰线 */
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+}
+
+/* 准确率/收益为正 - 红色（中国股市：涨=红） */
+.stat-card.positive::before {
+  background: linear-gradient(90deg, #EF4444, #DC2626);
+}
+.stat-card.positive .stat-value {
+  color: #EF4444;
+}
+.stat-card.positive:hover {
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 12px 32px rgba(239, 68, 68, 0.15);
+}
+
+/* 收益为负 - 绿色（中国股市：跌=绿） */
+.stat-card.negative::before {
+  background: linear-gradient(90deg, #22C55E, #16A34A);
+}
+.stat-card.negative .stat-value {
+  color: #22C55E;
+}
+.stat-card.negative:hover {
+  border-color: rgba(34, 197, 94, 0.3);
+  box-shadow: 0 12px 32px rgba(34, 197, 94, 0.15);
+}
+
+/* 中性/总计 - 蓝紫渐变 */
+.stat-card.total::before {
+  background: linear-gradient(90deg, #1890FF, #722ED1);
+}
+.stat-card.total .stat-value {
+  background: linear-gradient(135deg, #1890FF, #722ED1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-card.total:hover {
+  border-color: rgba(24, 144, 255, 0.3);
+  box-shadow: 0 12px 32px rgba(24, 144, 255, 0.2);
+}
+
+.stat-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.stat-content {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-/* 统计区块 */
-.statistics-section {
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px;
-  padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.statistics-section-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 12px;
-}
-
-/* 统计行 */
-.statistics-row {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-/* 统计项 */
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  flex: 1;
-  min-width: 140px;
-}
-
-.stat-item.stat-success {
-  border-left: 3px solid #52c41a;
-}
-
-.stat-item.stat-failed {
-  border-left: 3px solid #ff4d4f;
-}
-
-.stat-item.stat-accuracy {
-  border-left: 3px solid #1890ff;
-}
-
-.stat-item.stat-period-rate {
-  border-left: 3px solid #722ed1;
+  gap: 4px;
 }
 
 .stat-label {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
-  white-space: nowrap;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 500;
 }
 
 .stat-value {
-  font-size: 16px;
+  font-size: 28px;
   font-weight: 700;
-  color: #ffffff;
+  line-height: 1.2;
 }
 
-/* 统计元信息 */
-.statistics-meta {
-  display: flex;
-  gap: 20px;
+.stat-footer {
   margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.statistics-meta span {
+.stat-trend {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.stat-trend.up {
+  background: rgba(239, 68, 68, 0.15);
+  color: #EF4444;
+}
+
+.stat-trend.down {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22C55E;
+}
+
+.stat-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* 置信度进度条 */
+.confidence-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1890FF, #722ED1);
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+/* ==================== 周期对比区域 ==================== */
+
+.period-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: linear-gradient(180deg, #1890FF, #722ED1);
+  border-radius: 2px;
+}
+
+.period-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+}
+
+.period-bar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.period-label {
+  width: 40px;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
 }
 
-/* 响应式设计 */
+.period-bar {
+  flex: 1;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.period-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1890FF, #722ED1);
+  border-radius: 10px;
+  transition: width 0.6s ease;
+  position: relative;
+}
+
+.period-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%
+  );
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.period-value {
+  width: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: right;
+}
+
+/* ==================== 预测分布区域 ==================== */
+
+.distribution-section {
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.distribution-content {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.distribution-bars {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-bar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dist-label {
+  width: 40px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dist-label.up {
+  color: #EF4444;
+}
+
+.dist-label.down {
+  color: #22C55E;
+}
+
+.dist-bar {
+  flex: 1;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dist-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.6s ease;
+}
+
+.dist-fill.up {
+  background: linear-gradient(90deg, #EF4444, #DC2626);
+}
+
+.dist-fill.down {
+  background: linear-gradient(90deg, #22C55E, #16A34A);
+}
+
+.dist-value {
+  width: 40px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: right;
+}
+
+/* 分布统计 */
+.distribution-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  min-width: 120px;
+}
+
+.dist-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dist-stat-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.dist-stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dist-stat-value.success {
+  color: #EF4444;
+}
+
+.dist-stat-value.fail {
+  color: #22C55E;
+}
+
+/* ==================== 响应式设计 ==================== */
+
+@media (max-width: 1024px) {
+  .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .distribution-content {
+    flex-direction: column;
+  }
+
+  .distribution-stats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-around;
+  }
+}
+
 @media (max-width: 768px) {
-  .statistics-header {
+  .knn-statistics-panel {
+    padding: 16px;
+  }
+
+  .panel-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
 
-  .statistics-row {
-    flex-direction: column;
+  .stats-cards {
+    grid-template-columns: 1fr;
   }
 
-  .stat-item {
-    min-width: auto;
+  .stat-card {
+    padding: 16px;
   }
 
-  .statistics-meta {
+  .stat-value {
+    font-size: 24px;
+  }
+
+  .period-bars {
+    padding: 12px;
+  }
+
+  .period-bar {
+    height: 16px;
+  }
+
+  .distribution-stats {
     flex-direction: column;
-    gap: 8px;
   }
 }

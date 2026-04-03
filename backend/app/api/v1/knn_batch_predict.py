@@ -122,6 +122,7 @@ async def get_today_predictions(
 @router.get("/latest/count")
 async def get_latest_predictions_count(
     recommendation_filter: Optional[str] = Query(None, description="建议筛选：强烈买入、买入、持有、卖出、强烈卖出"),
+    high_potential_only: Optional[bool] = Query(None, description="是否只显示高潜力股票"),
     db: Session = Depends(get_db)
 ):
     """
@@ -134,10 +135,10 @@ async def get_latest_predictions_count(
         int: 预测结果总数
     """
     try:
-        logger.info(f"API: 获取最近一次批量预测结果总数，filter={recommendation_filter}")
-        
+        logger.info(f"API: 获取最近一次批量预测结果总数，filter={recommendation_filter}, high_potential_only={high_potential_only}")
+
         count = await knn_batch_predict_service.get_latest_predictions_count(
-            db, recommendation_filter=recommendation_filter
+            db, recommendation_filter=recommendation_filter, high_potential_only=high_potential_only
         )
         
         logger.info(f"最新预测结果总数: {count}")
@@ -157,6 +158,7 @@ async def get_latest_predictions(
     page: int = Query(1, ge=1, description="页码，从1开始"),
     page_size: int = Query(50, ge=1, le=100, description="每页数据条数，默认50条"),
     recommendation_filter: Optional[str] = Query(None, description="建议筛选：强烈买入、买入、持有、卖出、强烈卖出"),
+    high_potential_only: Optional[bool] = Query(None, description="是否只显示高潜力股票"),
     db: Session = Depends(get_db)
 ):
     """
@@ -174,11 +176,11 @@ async def get_latest_predictions(
         List[BatchPredictionResponse]: 最近一次的预测结果列表，按sequence_number排序
     """
     try:
-        logger.info(f"API: 获取最近一次批量预测结果，page={page}, page_size={page_size}, filter={recommendation_filter}")
+        logger.info(f"API: 获取最近一次批量预测结果，page={page}, page_size={page_size}, filter={recommendation_filter}, high_potential_only={high_potential_only}")
         logger.info(f"API: 筛选参数类型: {type(recommendation_filter)}, 值: '{recommendation_filter}'")
-        
+
         predictions = await knn_batch_predict_service.get_latest_predictions_paginated(
-            db, page=page, page_size=page_size, recommendation_filter=recommendation_filter
+            db, page=page, page_size=page_size, recommendation_filter=recommendation_filter, high_potential_only=high_potential_only
         )
         
         logger.info(f"成功获取{len(predictions)}条最新预测结果（第{page}页）")

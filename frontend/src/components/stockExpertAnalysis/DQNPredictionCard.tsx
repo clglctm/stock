@@ -91,7 +91,7 @@ const DQNPredictionCard: React.FC<DQNPredictionCardProps> = ({
           setTrainingStatus('');
           setError(null);
         } else {
-          setError(predictResponse.error || '预测失败');
+          setError(typeof predictResponse.error === 'string' ? (predictResponse.error || '预测失败') : (predictResponse.error?.message || '预测失败'));
         }
       } catch (err) {
         console.error('预测失败:', err);
@@ -292,7 +292,7 @@ const DQNPredictionCard: React.FC<DQNPredictionCardProps> = ({
           setIsTraining(false);
         }
       } else {
-        const errorMsg = response.error || '启动训练失败，请稍后重试';
+        const errorMsg = typeof response.error === 'string' ? (response.error || '启动训练失败，请稍后重试') : (response.error?.message || '启动训练失败，请稍后重试');
         console.error('启动训练失败:', errorMsg, response);
         setIsTraining(false);
         setError(errorMsg);

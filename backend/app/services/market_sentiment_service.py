@@ -91,9 +91,18 @@ class MarketSentimentService:
             
             # 获取市场数据（需要最近5天的数据用于计算连板股等）
             df = await self._get_market_data(target_date, days_back=5)
-            
+
             if df.empty:
-                raise Exception(f"未获取到{target_date}的市场数据")
+                # 尝试降级到最近可用的交易日
+                logger.warning(f"未获取到{target_date}的市场数据，尝试降级到最近可用交易日")
+                latest_trade_date = await self._get_latest_trade_date()
+                if latest_trade_date != target_date:
+                    target_date = latest_trade_date
+                    df = await self._get_market_data(target_date, days_back=5)
+                    logger.info(f"已降级到日期 {target_date}")
+
+                if df.empty:
+                    raise Exception(f"未获取到任何可用的市场数据")
             
             # 计算各项指标
             limit_up_down = await self._calculate_limit_up_down_ratio(df, target_date)
@@ -213,47 +222,36 @@ class MarketSentimentService:
         """
         try:
             start_date = target_date - timedelta(days=days_back)
-            
-            # 查询数据
-            query = text("""
-                SELECT 
-                    stock_code,
-                    trade_date,
-                    open_price,
-                    close_price,
-                    high_price,
-                    low_price,
-                    volume,
-                    turnover
-                FROM stock_kline_data
-                WHERE period = 'daily'
-                    AND trade_date >= :start_date
-                    AND trade_date <= :target_date
-                    AND stock_code NOT IN :index_codes
-                ORDER BY stock_code, trade_date
-            """)
-            
-            # 转换index_codes为元组（SQL IN子句需要）
-            index_codes_tuple = tuple(self.index_codes)
-            
-            result = self.db.execute(query, {
-                'start_date': start_date,
-                'target_date': target_date,
-                'index_codes': index_codes_tuple
-            })
-            
+
+            # 使用 SQLAlchemy ORM 查询数据
+            query = self.db.query(
+                StockKlineData.stock_code,
+                StockKlineData.trade_date,
+                StockKlineData.open_price,
+                StockKlineData.close_price,
+                StockKlineData.high_price,
+                StockKlineData.low_price,
+                StockKlineData.volume,
+                StockKlineData.turnover
+            ).filter(
+                StockKlineData.period == 'daily',
+                StockKlineData.trade_date >= start_date,
+                StockKlineData.trade_date <= target_date,
+                ~StockKlineData.stock_code.in_(self.index_codes)
+            ).order_by(StockKlineData.stock_code, StockKlineData.trade_date)
+
             # 转换为DataFrame
             data = []
-            for row in result.fetchall():
+            for row in query.all():
                 data.append({
-                    'stock_code': row[0],
-                    'trade_date': row[1],
-                    'open_price': float(row[2]) if row[2] else 0,
-                    'close_price': float(row[3]) if row[3] else 0,
-                    'high_price': float(row[4]) if row[4] else 0,
-                    'low_price': float(row[5]) if row[5] else 0,
-                    'volume': int(row[6]) if row[6] else 0,
-                    'turnover': float(row[7]) if row[7] else 0
+                    'stock_code': row.stock_code,
+                    'trade_date': row.trade_date,
+                    'open_price': float(row.open_price) if row.open_price else 0,
+                    'close_price': float(row.close_price) if row.close_price else 0,
+                    'high_price': float(row.high_price) if row.high_price else 0,
+                    'low_price': float(row.low_price) if row.low_price else 0,
+                    'volume': int(row.volume) if row.volume else 0,
+                    'turnover': float(row.turnover) if row.turnover else 0
                 })
             
             df = pd.DataFrame(data)

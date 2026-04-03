@@ -136,7 +136,7 @@ export const useSortingUpdate = (
         // 立即查询一次进度
         queryProgress(newTaskId);
       } else {
-        throw new Error(result.error || '启动排序批量更新失败');
+        const errorMsg = typeof result.error === 'string' ? result.error : (result.error as any)?.message || '启动排序批量更新失败'; throw new Error(errorMsg);
       }
     } catch (err) {
       console.error('启动排序批量更新失败:', err);
@@ -163,7 +163,7 @@ export const useSortingUpdate = (
           reset();
         }, autoCleanupDelay);
       } else {
-        throw new Error(result.error || '取消任务失败');
+        const errorMsg = typeof result.error === 'string' ? result.error : (result.error as any)?.message || '取消任务失败'; throw new Error(errorMsg);
       }
     } catch (err) {
       console.error('取消排序批量更新任务失败:', err);
@@ -186,7 +186,7 @@ export const useSortingUpdate = (
           setIsRunning(false);
         }
       } else {
-        throw new Error(result.error || '获取进度失败');
+        const errorMsg = typeof result.error === 'string' ? result.error : (result.error as any)?.message || '获取进度失败'; throw new Error(errorMsg);
       }
     } catch (err) {
       console.error('获取排序更新进度失败:', err);

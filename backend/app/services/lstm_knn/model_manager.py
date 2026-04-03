@@ -1,18 +1,22 @@
 """
 模型存储管理器
+支持模型量化功能（阶段三-B）
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, Optional, Tuple
 
 import torch
+import torch.quantization as quantization
 from sklearn.neighbors import KNeighborsRegressor
 
 from app.services.lstm_knn.knn_adapter import KNNAdapter
+from app.services.lstm_knn.model import StockLSTM
 
 logger = logging.getLogger(__name__)
 

@@ -3,6 +3,7 @@
 提供基本的数据库连接管理功能
 """
 import logging
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
@@ -12,22 +13,35 @@ logger = logging.getLogger(__name__)
 
 class DatabaseManager:
     """简化的数据库管理器"""
-    
+
     def __init__(self):
         self._engine: Optional[object] = None
         self._session_factory: Optional[object] = None
         self._base = declarative_base()
-        self._initialize_database()
+        self._initialized = False
+        # 不在__init__中自动初始化，改为懒加载避免循环依赖
+
+    def _ensure_initialized(self):
+        """确保数据库管理器已初始化（懒加载）"""
+        if not self._initialized:
+            self._initialize_database()
+            self._initialized = True
     
     def _initialize_database(self):
         """初始化数据库连接"""
         try:
+            # 延迟导入以避免循环依赖
             from app.core.config_manager import config_manager
-            database_url = config_manager.get_database_url()
+            # 直接使用环境变量数据库URL，不调用get_database_url()避免循环
+            database_url = os.getenv('DATABASE_URL')
+            if not database_url:
+                logger.warning("DATABASE_URL 环境变量未设置，使用默认值")
+                database_url = "postgresql://chenli:011235@localhost:5432/stock_analysis"
             self._create_engine(database_url)
             logger.info("数据库管理器初始化成功")
         except Exception as e:
             logger.error(f"数据库管理器初始化失败: {e}")
+            raise
             raise
     
     def _create_engine(self, database_url: str):
@@ -40,8 +54,8 @@ class DatabaseManager:
                 database_url,
                 pool_pre_ping=True,
                 pool_recycle=300,
-                pool_size=30,  # 恢复连接池大小
-                max_overflow=20,  # 恢复最大溢出连接数
+                pool_size=50,  # 【优化 1.3】从 30 增加到 50
+                max_overflow=30,  # 【优化 1.3】从 20 增加到 30（总计 80 连接）
                 pool_timeout=120,  # 连接超时时间
                 echo=False
             )
@@ -57,18 +71,21 @@ class DatabaseManager:
     
     def get_engine(self):
         """获取数据库引擎"""
+        self._ensure_initialized()
         if not self._engine:
             raise RuntimeError("数据库引擎未初始化")
         return self._engine
-    
+
     def get_session_factory(self):
         """获取会话工厂"""
+        self._ensure_initialized()
         if not self._session_factory:
             raise RuntimeError("数据库会话工厂未初始化")
         return self._session_factory
-    
+
     def get_base(self):
         """获取Base类"""
+        self._ensure_initialized()
         return self._base
     
     def test_connection(self) -> bool:

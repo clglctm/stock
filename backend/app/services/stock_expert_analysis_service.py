@@ -22,7 +22,7 @@ from sqlalchemy import and_, desc
 from app.models.stock_expert_analysis import StockExpertAnalysis
 from app.models.stock import StockKlineData
 from app.models.lstm_knn import LstmKnnTrainingConfig, LstmKnnModelVersion
-from app.services.knn.enhanced_knn_service import EnhancedKNNPredictionService
+from app.services.knn.enhanced_knn_v2_service import EnhancedKNNServiceV2
 from app.services.lstm_knn.service import LstmKnnService, LstmStateMismatchError
 from app.schemas.lstm_knn_schema import PredictionRequest, PredictionResponse, TrainingRequest
 
@@ -55,7 +55,7 @@ FAST_TRAINING_LSTM_PARAMS = {
 }
 
 # 初始化服务实例
-enhanced_knn_service = EnhancedKNNPredictionService()
+enhanced_knn_service = EnhancedKNNServiceV2()
 # LstmKnnService需要在调用时初始化（需要db参数）
 
 
@@ -299,16 +299,13 @@ class StockExpertAnalysisService:
             for days in [1, 2, 3]:
                 try:
                     # 调用KNN集成学习v3.0 API
-                    result = await enhanced_knn_service.predict_with_ensemble(
+                    result = await enhanced_knn_service.predict_stock_price(
                         stock_code=stock_code,
                         stock_name=stock_name,
                         prediction_days=days,
-                        use_dtw=False,
-                        use_feature_selection=True,
-                        n_features=40,
-                        ensemble_config=None,
-                        db=db,
-                        skip_save=False
+                        distance_metric='mahalanobis',
+                        use_advanced_features=True,
+                        db=db
                     )
                     
                     # 提取预测结果

@@ -89,7 +89,7 @@ const EvaluationPanel: React.FC<EvaluationPanelProps> = ({ stockCode, onStockCod
       if (response.success && response.data) {
         setBacktestResult(response.data);
       } else {
-        setError(response.error || '回测失败');
+        setError(typeof response.error === 'string' ? (response.error || '回测失败') : (response.error?.message || '回测失败'));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '回测失败');

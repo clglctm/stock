@@ -245,7 +245,7 @@ class EnhancedFeatureEngineeringService:
             return df
 
         except Exception as e:
-            logger.error(f"提取增强特征失败: {e}")
+            logger.debug(f"提取增强特征失败：{e}")
             raise
 
 
@@ -448,8 +448,8 @@ class EnhancedKNNPredictionService:
     ) -> Tuple:
         """准备分类数据"""
         try:
-            # 获取增强特征
-            lookback_days = max(500, prediction_days * 80)
+            # 获取增强特征（统一使用 250 天训练样本）
+            lookback_days = max(250, prediction_days * 80)
             features_df = await self.feature_service.extract_enhanced_features(
                 stock_code, lookback_days, db
             )
@@ -877,7 +877,6 @@ class EnhancedKNNPredictionService:
             quick_sample_count = await self._quick_check_sample_count(stock_code, prediction_days, db)
             
             if quick_sample_count < sample_thresholds['minimum_samples']:
-                logger.error(f"训练样本数量不足: 股票={stock_code}, 需要至少={sample_thresholds['minimum_samples']}, 实际={quick_sample_count}")
                 raise InsufficientSampleError(
                     stock_code=stock_code,
                     required_samples=sample_thresholds['minimum_samples'],
@@ -896,19 +895,17 @@ class EnhancedKNNPredictionService:
                     stock_code, prediction_days, actual_n_features, actual_use_feature_selection, db
                 )
             except InsufficientSampleError as e:
-                # 降级处理：不抛出堆栈，不中断批处理，返回跳过状态
-                logger.info(f"跳过 {stock_code}: 训练样本不足（{str(e)}）")
+                # 静默处理：样本不足直接跳过
                 return {
                     'success': False,
                     'status': 'skipped',
                     'stock_code': stock_code,
                     'stock_name': stock_name,
                     'prediction_days': prediction_days,
-                    'reason': str(e)
+                    'skip_reason': '训练样本不足'
                 }
             except ValueError as e:
                 # 例如：最新样本存在 NaN/Inf 等数据问题
-                logger.info(f"跳过 {stock_code}: 数据质量问题（{str(e)}）")
                 return {
                     'success': False,
                     'status': 'skipped',
@@ -950,8 +947,21 @@ class EnhancedKNNPredictionService:
                 except Exception as e:
                     logger.warning(f"市场状态检测失败，使用默认K值: {e}")
             
-            # 2. 优化K值（使用动态K值选择）
-            if k_selection_config.get('method') == 'dynamic':
+            # 2. 优化K值（优先使用缓存，提升预测速度）
+            # 2.1 首先检查缓存
+            cached_params = None
+            try:
+                from app.services.knn.knn_optimal_params_cache import knn_params_cache
+                cached_params = knn_params_cache.get_optimal_params(stock_code, db)
+            except Exception as e:
+                logger.warning(f"获取K值缓存失败: {e}")
+
+            if cached_params and cached_params.get('optimal_k'):
+                # 使用缓存的最优K值（跳过交叉验证，提升速度）
+                k_value = cached_params['optimal_k']
+                logger.info(f"🎯 使用缓存K值: {stock_code}, K={k_value}, 历史准确率={cached_params.get('k_accuracy', 0):.2%}")
+            elif k_selection_config.get('method') == 'dynamic':
+                # 动态K值选择
                 try:
                     from app.services.knn.k_selection.dynamic_k_selector import DynamicKSelector
                     k_selector = DynamicKSelector(
@@ -966,6 +976,7 @@ class EnhancedKNNPredictionService:
                     logger.warning(f"动态K值选择失败，使用传统方法: {e}")
                     k_value = self._optimize_k_value_classification(X_train, y_classification)
             else:
+                # 传统K值优化
                 k_value = self._optimize_k_value_classification(X_train, y_classification)
                 logger.info(f"传统K值优化完成: k={k_value}")
             
@@ -977,9 +988,9 @@ class EnhancedKNNPredictionService:
                 # 否则使用全局配置构建config
                 # 性能优化：尝试从performance_config读取简化模式和Faiss开关
                 try:
-                    from app.core.performance_config import performance_config
-                    simplified = performance_config.simplified_ensemble
-                    use_faiss = performance_config.use_faiss
+                    perf_config = knn_algorithm_config.get_performance_config()
+                    simplified = perf_config.get('simplified_ensemble', False)
+                    use_faiss = perf_config.get('use_faiss', False)
                     config = get_default_ensemble_config(simplified=simplified, use_faiss=use_faiss)
                 except Exception:
                     config = get_default_ensemble_config(simplified=False, use_faiss=False)
@@ -1026,11 +1037,11 @@ class EnhancedKNNPredictionService:
                 'individual_predictions': predictions['individual_predictions'],
                 'model_contributions': predictions['model_performance'],
                 'uncertainty': predictions.get('confidence_score', 0.5),
-                'weights': {
-                    'knn': 0.40,  # 使用优化后的权重
+                'weights': predictions.get('model_weights', {
+                    'knn': 0.40,
                     'random_forest': 0.30,
                     'xgboost': 0.30
-                }
+                })
             }
             
             result = fusion.fuse_predictions(
@@ -1111,7 +1122,7 @@ class EnhancedKNNPredictionService:
         try:
             # 计算需要的回溯天数（与_prepare_dual_targets保持一致）
             # 为了满足500样本要求，需要获取更多历史数据
-            lookback_days = max(800, prediction_days * 100)
+            lookback_days = max(250, prediction_days * 100)
             
             # 获取基础K线数据（不提取完整特征）
             from app.services.feature_engineering_service import FeatureEngineeringService
@@ -1165,7 +1176,7 @@ class EnhancedKNNPredictionService:
         try:
             # 计算需要的回溯天数（与_prepare_dual_targets保持一致）
             # 为了满足500样本要求，需要获取更多历史数据
-            lookback_days = max(800, prediction_days * 100)
+            lookback_days = max(250, prediction_days * 100)
             
             # 1. 获取增强特征（模拟_prepare_dual_targets的步骤）
             try:
@@ -1173,7 +1184,7 @@ class EnhancedKNNPredictionService:
                     stock_code, lookback_days, db
                 )
             except Exception as e:
-                logger.warning(f"增强特征提取失败，尝试基础特征: {e}")
+                logger.debug(f"增强特征提取失败，尝试基础特征 {stock_code}: {e}")
                 # 降级到基础特征工程服务
                 from app.services.feature_engineering_service import FeatureEngineeringService
                 base_service = FeatureEngineeringService()
@@ -1182,7 +1193,6 @@ class EnhancedKNNPredictionService:
                 )
             
             if features_df is None or len(features_df) == 0:
-                logger.warning(f"准确样本数检查: {stock_code} 无特征数据")
                 return 0
             
             # 2. 创建分类目标（模拟_prepare_dual_targets的步骤）
@@ -1194,7 +1204,6 @@ class EnhancedKNNPredictionService:
             training_df = features_df[:-prediction_days].copy()
             
             if len(training_df) == 0:
-                logger.warning(f"准确样本数检查: {stock_code} 减去{prediction_days}天后无数据")
                 return 0
             
             # 步骤2: 删除关键字段有NaN的行（价格、成交量等）
@@ -1204,7 +1213,6 @@ class EnhancedKNNPredictionService:
                 training_df = training_df.dropna(subset=available_critical)
             
             if len(training_df) == 0:
-                logger.warning(f"准确样本数检查: {stock_code} 删除关键字段NaN后无数据")
                 return 0
             
             # 获取特征列（与_prepare_dual_targets保持一致）
@@ -1218,7 +1226,6 @@ class EnhancedKNNPredictionService:
                 training_df = training_df.iloc[max_window:].copy()
             
             if len(training_df) == 0:
-                logger.warning(f"准确样本数检查: {stock_code} 删除前{max_window}行后无数据")
                 return 0
             
             # 步骤4: 处理Inf值：只对关键特征和滚动特征检查Inf，非关键特征替换为NaN
@@ -1235,7 +1242,6 @@ class EnhancedKNNPredictionService:
                 training_df = training_df[finite_mask]
             
             if len(training_df) == 0:
-                logger.warning(f"准确样本数检查: {stock_code} 删除关键特征Inf值后无数据")
                 return 0
             
             # 对于非关键特征的Inf值，替换为NaN（后续会填充）
@@ -1263,17 +1269,12 @@ class EnhancedKNNPredictionService:
             if remaining_nan_cols:
                 training_df[remaining_nan_cols] = training_df[remaining_nan_cols].fillna(0)
             
-            logger.info(f"准确样本数检查: {stock_code}, 预测天数={prediction_days}, "
-                        f"原始数据={len(features_df)}, 清理后样本数={len(training_df)}")
             actual_samples = len(training_df)
             
-            logger.debug(f"准确样本数检查: {stock_code}, 预测天数={prediction_days}, "
-                        f"原始数据={len(features_df)}, 清理后样本数={actual_samples}")
             
             return actual_samples
             
         except Exception as e:
-            logger.warning(f"准确样本数检查失败 {stock_code} {prediction_days}天: {e}，返回0")
             return 0
 
     async def _prepare_dual_targets(
@@ -1284,12 +1285,12 @@ class EnhancedKNNPredictionService:
         use_feature_selection: bool,
         db: Session
     ) -> Tuple:
-        """准备分类和回归双目标数据（支持智能降级）"""
+        """准备分类和回归双目标数据"""
         try:
             # 获取增强特征（增加训练窗口以提供更多数据）
             # 为了满足500样本要求，需要获取更多历史数据
             # 考虑数据清理会删除约30%的样本，需要获取约700-800天的数据
-            lookback_days = max(800, prediction_days * 100)  # 增加训练窗口到800天，确保清理后有足够样本
+            lookback_days = max(250, prediction_days * 100)  # 增加训练窗口到800天，确保清理后有足够样本
             
             # 先尝试获取增强特征
             try:
@@ -1297,7 +1298,7 @@ class EnhancedKNNPredictionService:
                     stock_code, lookback_days, db
                 )
             except Exception as e:
-                logger.warning(f"增强特征提取失败，尝试基础特征: {e}")
+                logger.debug(f"增强特征提取失败，尝试基础特征 {stock_code}: {e}")
                 # 降级到基础特征工程服务
                 from app.services.feature_engineering_service import FeatureEngineeringService
                 base_service = FeatureEngineeringService()
@@ -1337,10 +1338,7 @@ class EnhancedKNNPredictionService:
             market_extractor = MarketFeatureExtractor(db)
             freshness_info = market_extractor.check_market_data_freshness(features_df)
             
-            if freshness_info['is_stale']:
-                logger.warning(f"⚠️  市场数据滞后: {freshness_info['warning_message']}")
-            else:
-                logger.info(f"✓ 数据新鲜度检查通过: 估计滞后{freshness_info['lag_estimated_days']}天")
+            # 静默处理，不输出警告
             
             # 【关键】智能数据清理：改进NaN处理策略，避免过度删除样本
             training_df = features_df[:-prediction_days].copy()
@@ -1507,26 +1505,16 @@ class EnhancedKNNPredictionService:
             warn_threshold = sample_thresholds['warn_threshold']
             standard_samples = sample_thresholds['standard_samples']
             
-            # 三级判断逻辑（已提升阈值到500）
+            # 样本数量验证（统一使用 250 天样本）
             if sample_count < minimum_samples:
-                # 级别1: 低于最低阈值（<500），抛出异常跳过
-                logger.error(f"训练样本数量不足: 股票={stock_code}, 需要至少={minimum_samples}, 实际={sample_count}")
+                # 静默抛出异常，由上层捕获处理
                 raise InsufficientSampleError(
                     stock_code=stock_code,
                     required_samples=minimum_samples,
                     actual_samples=sample_count
                 )
-            elif sample_count < warn_threshold:
-                # 级别2: 低于警告阈值（<500），记录警告但继续执行（此情况理论上不应出现，因为warn_threshold=minimum_samples）
-                logger.warning(f"训练样本数量偏低: 股票={stock_code}, 标准={standard_samples}, "
-                              f"警告阈值={warn_threshold}, 实际={sample_count}，继续处理")
-            elif sample_count < standard_samples:
-                # 级别3: 低于标准但≥警告阈值（500-499，理论上不应出现），记录信息但继续执行
-                logger.info(f"训练样本数量低于标准: 股票={stock_code}, 标准={standard_samples}, "
-                           f"实际={sample_count}，继续处理")
             else:
-                # 级别4: ≥标准（≥500），正常处理
-                logger.info(f"训练样本数量验证通过: 股票={stock_code}, 样本数={sample_count}（标准={standard_samples}，已提升）")
+                logger.info(f"训练样本数量验证通过：股票={stock_code}, 样本数={sample_count}（标准={standard_samples}）")
             
             return (X_train_scaled, y_regression, y_classification, feature_cols, 
                    dates, prices, latest_price, scaler, latest_features_scaled, class_labels, 
@@ -1739,13 +1727,16 @@ class EnhancedKNNPredictionService:
             # 检查训练数据是否足够进行KNN训练
             if len(X_train) < 2:
                 logger.warning(f"训练数据不足，跳过KNN训练: {len(X_train)}个样本")
-                # 返回默认预测结果
+                # 返回默认预测结果（支持简化模式）
+                model_perf = {'knn': 0.0, 'random_forest': 0.0}
+                if 'xgboost' in models:
+                    model_perf['xgboost'] = 0.0
                 return {
                     'predicted_class': 'neutral',
                     'probabilities': {'neutral': 1.0},
                     'predicted_price': 1.0,
                     'confidence_score': 0.1,
-                    'model_performance': {'knn': 0.0, 'random_forest': 0.0, 'xgboost': 0.0}
+                    'model_performance': model_perf
                 }
             
             # 1. 训练分类器
@@ -1756,19 +1747,35 @@ class EnhancedKNNPredictionService:
             probabilities = classifier.predict_proba(latest_features)[0]
             prob_dict = dict(zip(classifier.classes_, probabilities))
             
-            # 2. 训练回归集成
+            # 2. 训练回归集成（支持简化模式）
+            # 动态构建回归模型字典，根据实际可用的模型
             regression_models = {
                 'knn_regressor': models['knn_regressor'],
                 'random_forest': models['random_forest'],
-                'xgboost': models['xgboost']
             }
-            
-            # 获取权重
-            weights = config.get('ensemble_weights', {
-                'knn_regressor': 0.35,
-                'random_forest': 0.30,
-                'xgboost': 0.35
-            })
+
+            # 如果简化模式未启用（有 XGBoost 模型），添加到字典
+            if 'xgboost' in models:
+                regression_models['xgboost'] = models['xgboost']
+
+            # 获取权重（根据可用模型自动调整）
+            default_weights = config.get('ensemble_weights', {})
+            weights = {}
+
+            if 'xgboost' in regression_models:
+                # 完整模式：KNN + RandomForest + XGBoost
+                weights = default_weights or {
+                    'knn_regressor': 0.35,
+                    'random_forest': 0.30,
+                    'xgboost': 0.35
+                }
+            else:
+                # 简化模式：仅 KNN + RandomForest
+                weights = default_weights or {
+                    'knn_regressor': 0.60,
+                    'random_forest': 0.40
+                }
+                logger.info("使用简化集成模式：KNN + RandomForest（无 XGBoost）")
             
             ensemble = EnsembleRegressor(
                 regression_models,

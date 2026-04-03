@@ -13,7 +13,7 @@ import {
   Filler,
 } from 'chart.js';
 
-// 注册Chart.js组件
+// 注册 Chart.js 组件
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -48,8 +48,68 @@ export const chartTheme = {
   }
 };
 
-// 默认图表选项
-export const defaultChartConfig: ChartConfig = {
+// 默认图表选项（用于各图表组件）
+export const defaultChartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      display: true,
+      position: 'top' as const,
+      labels: {
+        color: 'rgba(255, 255, 255, 0.9)',
+        font: {
+          size: 12,
+          family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+        },
+        usePointStyle: true,
+        padding: 20,
+      }
+    },
+    tooltip: {
+      backgroundColor: 'rgba(0, 0, 0, 0.8)',
+      titleColor: 'rgba(255, 255, 255, 0.9)',
+      bodyColor: 'rgba(255, 255, 255, 0.8)',
+      borderColor: 'rgba(255, 255, 255, 0.2)',
+      borderWidth: 1,
+      cornerRadius: 8,
+      displayColors: true,
+      intersect: false,
+      mode: 'index' as const,
+    }
+  },
+  scales: {
+    x: {
+      grid: {
+        color: 'rgba(255, 255, 255, 0.1)',
+        drawBorder: false,
+      },
+      ticks: {
+        color: 'rgba(255, 255, 255, 0.7)',
+        font: {
+          size: 11,
+          family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+        }
+      }
+    },
+    y: {
+      grid: {
+        color: 'rgba(255, 255, 255, 0.1)',
+        drawBorder: false,
+      },
+      ticks: {
+        color: 'rgba(255, 255, 255, 0.7)',
+        font: {
+          size: 11,
+          family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+        }
+      }
+    }
+  }
+};
+
+// 默认图表配置（用于 ChartConfig 类型）
+export const defaultChartConfig = {
   responsive: false,
   maintainAspectRatio: false,
   plugins: {
@@ -175,11 +235,11 @@ export const chartColors = {
 
 // 获取颜色函数
 export const getColor = (index: number, palette: string[] = chartColors.primary): string => {
-  // 确保palette不为空，如果为空则使用默认调色板
+  // 确保 palette 不为空，如果为空则使用默认调色板
   const safePalette = palette.length > 0 ? palette : chartColors.primary;
   const colorIndex = index % safePalette.length;
   const selectedColor = safePalette[colorIndex];
-  
+
   // 如果选中的颜色存在则返回，否则返回默认的第一个颜色
   return selectedColor ?? safePalette[0] ?? '#3b82f6';
 };

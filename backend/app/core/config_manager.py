@@ -9,9 +9,36 @@ from typing import Dict, Any, Optional, Callable
 from pathlib import Path
 import logging
 
-from app.core.config import settings
+# 延迟导入以避免循环依赖
+settings = None
+database_manager = None
 
 logger = logging.getLogger(__name__)
+
+# 辅助函数：安全导入依赖
+def _get_settings():
+    global settings
+    if settings is None:
+        try:
+            from app.core.config import settings as settings_import
+            settings = settings_import
+        except Exception as e:
+            logger.error(f"导入settings失败: {e}")
+            # 设置为None以避免无限循环
+            settings = None
+    return settings
+
+def _get_database_manager():
+    global database_manager
+    if database_manager is None:
+        try:
+            from app.core.database_manager import database_manager as database_manager_import
+            database_manager = database_manager_import
+        except Exception as e:
+            logger.error(f"导入database_manager失败: {e}")
+            # 设置为None以避免无限循环
+            database_manager = None
+    return database_manager
 
 class ConfigManager:
     """简化的配置管理器"""
@@ -85,13 +112,28 @@ class ConfigManager:
             raise
     
     def get_database_url(self) -> str:
-        """获取数据库URL"""
-        if 'DATABASE_URL' in self._runtime_config:
-            return self._runtime_config['DATABASE_URL']
-        return settings.DATABASE_URL
+        """获取数据库URL - 已废弃，使用 database_manager.get_engine() 代替"""
+        # 延迟导入以避免循环依赖
+        global settings, database_manager
+        if database_manager is None:
+            from app.core.database_manager import database_manager as database_manager_import
+            database_manager = database_manager_import
+        if settings is None:
+            from app.core.config import settings as settings_import
+            settings = settings_import
+
+        logger.warning("get_database_url() 已废弃，建议直接使用 database_manager.get_engine()")
+        engine = database_manager.get_engine()
+        return str(engine.url)
     
     def get_ai_config(self) -> Dict[str, Any]:
         """获取AI配置（嵌套结构）"""
+        # 延迟导入以避免循环依赖
+        global settings
+        if settings is None:
+            from app.core.config import settings as settings_import
+            settings = settings_import
+
         return {
             'selected_model': self.get_config('SELECTED_MODEL', 'deepseek'),
             'deepseek': {

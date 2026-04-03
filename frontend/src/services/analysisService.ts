@@ -113,7 +113,7 @@ export class AnalysisService {
     });
 
     if (!response.data.success) {
-      throw new Error(response.data.error?.message || '技术分析失败');
+      throw new Error(typeof response.data.error === 'string' ? response.data.error : response.data.error?.message || '技术分析失败');
     }
 
     return response.data.data!;
@@ -131,7 +131,7 @@ export class AnalysisService {
     });
 
     if (!response.data.success) {
-      throw new Error(response.data.error?.message || '批量分析失败');
+      throw new Error(typeof response.data.error === 'string' ? response.data.error : response.data.error?.message || '批量分析失败');
     }
 
     return response.data.data!;
@@ -155,7 +155,7 @@ export class AnalysisService {
     });
 
     if (!response.data.success) {
-      throw new Error(response.data.error?.message || '提交反馈失败');
+      throw new Error(typeof response.data.error === 'string' ? response.data.error : response.data.error?.message || '提交反馈失败');
     }
 
     return response.data.data!;

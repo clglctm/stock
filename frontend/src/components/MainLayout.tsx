@@ -48,6 +48,8 @@ import MarketSentimentScore from './MarketSentimentScore';
 import WeeklyTradingDayProbabilityPage from '../pages/WeeklyTradingDayProbabilityPage';
 import MonthlyTradingDayProbabilityPage from '../pages/MonthlyTradingDayProbabilityPage';
 import MultiDimensionalPriceAnalysisPage from '../pages/MultiDimensionalPriceAnalysisPage';
+import KNNBacktestPage from '../pages/KNNBacktestPage';
+import NewsSentimentPage from '../pages/NewsSentimentPage';
 import SettingsPage from '../pages/SettingsPage';
 import './MainLayout.css';
 
@@ -64,32 +66,51 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
   const [showDataPreparation, setShowDataPreparation] = useState(false);
   const [showMarketTrend, setShowMarketTrend] = useState(false);
   const [showKNNPrediction, setShowKNNPrediction] = useState(false);
-  const [showKNNPredictionAccuracy, setShowKNNPredictionAccuracy] = useState(false);
+  const [showKNNPredictionAccuracy, setShowKNNPredictionAccuracy] =
+    useState(false);
   const [showDQNStrategy, setShowDQNStrategy] = useState(false);
   const [showLstmKnnHybrid, setShowLstmKnnHybrid] = useState(false);
-  const [showComprehensiveAnalysis, setShowComprehensiveAnalysis] = useState(false);
+  const [showComprehensiveAnalysis, setShowComprehensiveAnalysis] =
+    useState(false);
   const [showMagicNineTurnFilter, setShowMagicNineTurnFilter] = useState(false);
-  const [showAIAnalysisComparison, setShowAIAnalysisComparison] = useState(false);
-  const [showWeeklyTradingDayProbability, setShowWeeklyTradingDayProbability] = useState(false);
-  const [showMonthlyTradingDayProbability, setShowMonthlyTradingDayProbability] = useState(false);
-  const [showMultiDimensionalPriceAnalysis, setShowMultiDimensionalPriceAnalysis] = useState(false);
+  const [showAIAnalysisComparison, setShowAIAnalysisComparison] =
+    useState(false);
+  const [showWeeklyTradingDayProbability, setShowWeeklyTradingDayProbability] =
+    useState(false);
+  const [
+    showMonthlyTradingDayProbability,
+    setShowMonthlyTradingDayProbability,
+  ] = useState(false);
+  const [
+    showMultiDimensionalPriceAnalysis,
+    setShowMultiDimensionalPriceAnalysis,
+  ] = useState(false);
   const [showStockExpertAnalysis, setShowStockExpertAnalysis] = useState(false);
-  const [showTodayPredictionResults, setShowTodayPredictionResults] = useState(false);
+  const [showTodayPredictionResults, setShowTodayPredictionResults] =
+    useState(false);
   const [showHotStocksAnalysis, setShowHotStocksAnalysis] = useState(false);
-  const [showIndustryRecommendation, setShowIndustryRecommendation] = useState(false);
-  const [showIndustryAnalysisReport, setShowIndustryAnalysisReport] = useState(false);
-  const [showMarketSentimentScore, setShowMarketSentimentScore] = useState(false);
+  const [showIndustryRecommendation, setShowIndustryRecommendation] =
+    useState(false);
+  const [showIndustryAnalysisReport, setShowIndustryAnalysisReport] =
+    useState(false);
+  const [showMarketSentimentScore, setShowMarketSentimentScore] =
+    useState(false);
   const [showGuliFeitian, setShowGuliFeitian] = useState(false);
   const [showQiangbao, setShowQiangbao] = useState(false);
   const [showYisizhangting, setShowYisizhangting] = useState(false);
   const [showSanyangkaitai, setShowSanyangkaitai] = useState(false);
+  const [showKNNBacktest, setShowKNNBacktest] = useState(false);
+  const [showNewsSentiment, setShowNewsSentiment] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [selectedIndustrySector, setSelectedIndustrySector] = useState<string>('');
+  const [selectedIndustrySector, setSelectedIndustrySector] =
+    useState<string>('');
   const [selectedIndustryName, setSelectedIndustryName] = useState<string>('');
 
   // 技术分析相关状态
-  const [selectedTechnicalFunction, setSelectedTechnicalFunction] = useState<string>('');
-  const [selectedTechnicalAnalysisStock, setSelectedTechnicalAnalysisStock] = useState<IndexStock | null>(null);
+  const [selectedTechnicalFunction, setSelectedTechnicalFunction] =
+    useState<string>('');
+  const [selectedTechnicalAnalysisStock, setSelectedTechnicalAnalysisStock] =
+    useState<IndexStock | null>(null);
 
   // 用户操作状态
   const [isUserOperating, setIsUserOperating] = useState(false);
@@ -130,6 +151,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowQiangbao(false);
     setShowYisizhangting(false);
     setShowSanyangkaitai(false);
+    setShowKNNBacktest(false);
+    setShowNewsSentiment(false);
     setShowSettings(false);
     setSelectedIndustrySector('');
     setSelectedIndustryName('');
@@ -165,17 +188,21 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowQiangbao(false);
     setShowYisizhangting(false);
     setShowSanyangkaitai(false);
+    setShowKNNBacktest(false);
+    setShowNewsSentiment(false);
     setShowSettings(false);
     setSelectedIndustrySector('');
     setSelectedIndustryName('');
-    setter(true);  // 最后设置目标页面为 true
+    setter(true); // 最后设置目标页面为 true
   }, []);
 
   // 根据用户点击的功能卡片类型，导航到对应页面
   const handleStartAnalysis = (action?: string) => {
     switch (action) {
       case 'searchStock':
-        const inputElement = document.querySelector('input[placeholder="输入股票代码或名称"]') as HTMLInputElement;
+        const inputElement = document.querySelector(
+          'input[placeholder="输入股票代码或名称"]'
+        ) as HTMLInputElement;
         if (inputElement) {
           inputElement.focus();
         }
@@ -211,7 +238,9 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
         break;
 
       default:
-        const inputElement2 = document.querySelector('input[placeholder="输入股票代码或名称"]') as HTMLInputElement;
+        const inputElement2 = document.querySelector(
+          'input[placeholder="输入股票代码或名称"]'
+        ) as HTMLInputElement;
         if (inputElement2) {
           inputElement2.focus();
         }
@@ -219,20 +248,23 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
   };
 
   // 读取股票数据
-  const handleReadData = useCallback((stockCode?: string, stockName?: string) => {
-    if (stockCode && stockName) {
-      const stock: IndexStock = {
-        code: stockCode,
-        name: stockName,
-        type: 'index'
-      };
-      setSelectedStock(stock);
-      setShowStockDataDialog(true);
-    } else {
-      // 如果没有传入股票信息，显示对话框让用户选择
-      setShowStockDataDialog(true);
-    }
-  }, []);
+  const handleReadData = useCallback(
+    (stockCode?: string, stockName?: string) => {
+      if (stockCode && stockName) {
+        const stock: IndexStock = {
+          code: stockCode,
+          name: stockName,
+          type: 'index',
+        };
+        setSelectedStock(stock);
+        setShowStockDataDialog(true);
+      } else {
+        // 如果没有传入股票信息，显示对话框让用户选择
+        setShowStockDataDialog(true);
+      }
+    },
+    []
+  );
 
   // 魔法排序
   const handleMagicSort = useCallback(() => {
@@ -245,22 +277,28 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
   }, [switchToPage]);
 
   // 技术分析功能选择
-  const handleTechnicalFunctionSelect = useCallback((functionId: string, showDataPreparation: boolean = false) => {
-    setSelectedTechnicalFunction(functionId);
-    setShowDataPreparation(showDataPreparation);
-    setShowTechnicalAnalysis(!showDataPreparation);
-  }, []);
+  const handleTechnicalFunctionSelect = useCallback(
+    (functionId: string, showDataPreparation: boolean = false) => {
+      setSelectedTechnicalFunction(functionId);
+      setShowDataPreparation(showDataPreparation);
+      setShowTechnicalAnalysis(!showDataPreparation);
+    },
+    []
+  );
 
   // 技术分析股票选择
-  const handleTechnicalAnalysisStockClick = useCallback((code: string, name: string) => {
-    const stock: IndexStock = {
-      code: code,
-      name: name,
-      type: 'index'
-    };
-    setSelectedTechnicalAnalysisStock(stock);
-    switchToPage(setShowTechnicalAnalysis);
-  }, [switchToPage]);
+  const handleTechnicalAnalysisStockClick = useCallback(
+    (code: string, name: string) => {
+      const stock: IndexStock = {
+        code: code,
+        name: name,
+        type: 'index',
+      };
+      setSelectedTechnicalAnalysisStock(stock);
+      switchToPage(setShowTechnicalAnalysis);
+    },
+    [switchToPage]
+  );
 
   // 趋势分析
   const handleTrendAnalysis = useCallback(() => {
@@ -363,18 +401,31 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     switchToPage(setShowSanyangkaitai);
   }, [switchToPage]);
 
+  // KNN回测
+  const handleKNNBacktest = useCallback(() => {
+    switchToPage(setShowKNNBacktest);
+  }, [switchToPage]);
+
+  // 新闻情感分析
+  const handleNewsSentiment = useCallback(() => {
+    switchToPage(setShowNewsSentiment);
+  }, [switchToPage]);
+
   // 跳转到行业板块卡片网格页面
   const handleIndustrySectorPage = useCallback(() => {
     switchToPage(setShowIndustrySector);
   }, [switchToPage]);
 
   // 处理行业卡片点击，切换到AI分析报告页面
-  const handleSectorCardClick = useCallback((sectorId: string, sectorName: string) => {
-    setSelectedIndustrySector(sectorId);
-    setSelectedIndustryName(sectorName);
-    setShowIndustrySector(false);
-    setShowIndustryAnalysisReport(true);
-  }, []);
+  const handleSectorCardClick = useCallback(
+    (sectorId: string, sectorName: string) => {
+      setSelectedIndustrySector(sectorId);
+      setSelectedIndustryName(sectorName);
+      setShowIndustrySector(false);
+      setShowIndustryAnalysisReport(true);
+    },
+    []
+  );
 
   // 设置
   const handleSettings = useCallback(() => {
@@ -391,9 +442,12 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     if (showKNNPredictionAccuracy) return 'knn-optimization-layout';
     if (showDQNStrategy) return 'dqn-strategy-layout';
     if (showStockExpertAnalysis) return 'stock-expert-analysis-layout';
-    if (showMultiDimensionalPriceAnalysis) return 'multi-dimensional-price-analysis-layout';
-    if (showWeeklyTradingDayProbability) return 'weekly-trading-day-probability-layout';
-    if (showMonthlyTradingDayProbability) return 'monthly-trading-day-probability-layout';
+    if (showMultiDimensionalPriceAnalysis)
+      return 'multi-dimensional-price-analysis-layout';
+    if (showWeeklyTradingDayProbability)
+      return 'weekly-trading-day-probability-layout';
+    if (showMonthlyTradingDayProbability)
+      return 'monthly-trading-day-probability-layout';
     if (showWelcome) return 'welcome-page-layout';
     if (showTechnicalAnalysis) return 'technical-analysis-layout';
     if (showLstmKnnHybrid) return 'lstm-knn-hybrid-layout';
@@ -405,7 +459,15 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     if (showIndustryRecommendation) return 'industry-recommendation-layout';
     if (showIndustryAnalysisReport) return 'industry-analysis-report-layout';
     if (showMarketSentimentScore) return 'market-sentiment-score-layout';
-    if (showGuliFeitian || showQiangbao || showYisizhangting || showSanyangkaitai) return 'short-term-technical-layout';
+    if (showKNNBacktest) return 'knn-backtest-layout';
+    if (showNewsSentiment) return 'news-sentiment-layout';
+    if (
+      showGuliFeitian ||
+      showQiangbao ||
+      showYisizhangting ||
+      showSanyangkaitai
+    )
+      return 'short-term-technical-layout';
     return '';
   };
 
@@ -442,13 +504,15 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
         onQiangbao={handleQiangbao}
         onYisizhangting={handleYisizhangting}
         onSanyangkaitai={handleSanyangkaitai}
+        onKNNBacktest={handleKNNBacktest}
+        onNewsSentiment={handleNewsSentiment}
       />
 
       <div className={`main-content ${getLayoutClassName()}`}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode='wait'>
           {showWelcome && (
             <motion.div
-              key="welcome"
+              key='welcome'
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
@@ -460,7 +524,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showIndustrySector && (
             <motion.div
-              key="industry-sector"
+              key='industry-sector'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -472,24 +536,26 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showMagicSortResults && (
             <motion.div
-              key="magic-sort"
+              key='magic-sort'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <MagicSortResults onClose={() => setShowMagicSortResults(false)} />
+              <MagicSortResults
+                onClose={() => setShowMagicSortResults(false)}
+              />
             </motion.div>
           )}
 
           {showKNNPrediction && (
             <motion.div
-              key="knn-prediction"
+              key='knn-prediction'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
-              className="knn-prediction-motion-container"
+              className='knn-prediction-motion-container'
             >
               <KNNPredictionPage />
             </motion.div>
@@ -497,7 +563,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showKNNPredictionAccuracy && (
             <motion.div
-              key="knn-accuracy"
+              key='knn-accuracy'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -509,7 +575,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showDQNStrategy && (
             <motion.div
-              key="dqn-strategy"
+              key='dqn-strategy'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -521,7 +587,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showLstmKnnHybrid && (
             <motion.div
-              key="lstm-knn"
+              key='lstm-knn'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -533,7 +599,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showStockExpertAnalysis && (
             <motion.div
-              key="stock-expert-analysis"
+              key='stock-expert-analysis'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -545,7 +611,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showComprehensiveAnalysis && (
             <motion.div
-              key="comprehensive"
+              key='comprehensive'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -557,7 +623,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showMagicNineTurnFilter && (
             <motion.div
-              key="magic-nine-turn"
+              key='magic-nine-turn'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -569,7 +635,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showAIAnalysisComparison && (
             <motion.div
-              key="ai-comparison"
+              key='ai-comparison'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -581,7 +647,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showTodayPredictionResults && (
             <motion.div
-              key="today-prediction-results"
+              key='today-prediction-results'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -593,7 +659,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showHotStocksAnalysis && (
             <motion.div
-              key="hot-stocks-analysis"
+              key='hot-stocks-analysis'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -605,7 +671,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showIndustryRecommendation && (
             <motion.div
-              key="industry-recommendation"
+              key='industry-recommendation'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -620,7 +686,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showIndustryAnalysisReport && (
             <motion.div
-              key="industry-analysis-report"
+              key='industry-analysis-report'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -635,7 +701,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showMarketSentimentScore && (
             <motion.div
-              key="market-sentiment-score"
+              key='market-sentiment-score'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -647,55 +713,55 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showGuliFeitian && (
             <motion.div
-              key="guli-feitian"
+              key='guli-feitian'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <ShortTermTechnicalPage technique="巨力飞天" />
+              <ShortTermTechnicalPage technique='巨力飞天' />
             </motion.div>
           )}
 
           {showQiangbao && (
             <motion.div
-              key="qiangbao"
+              key='qiangbao'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <ShortTermTechnicalPage technique="强暴技术" />
+              <ShortTermTechnicalPage technique='强暴技术' />
             </motion.div>
           )}
 
           {showYisizhangting && (
             <motion.div
-              key="yisizhangting"
+              key='yisizhangting'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <ShortTermTechnicalPage technique="一四涨停" />
+              <ShortTermTechnicalPage technique='一四涨停' />
             </motion.div>
           )}
 
           {showSanyangkaitai && (
             <motion.div
-              key="sanyangkaitai"
+              key='sanyangkaitai'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <ShortTermTechnicalPage technique="三阳开泰" />
+              <ShortTermTechnicalPage technique='三阳开泰' />
             </motion.div>
           )}
 
           {showMultiDimensionalPriceAnalysis && (
             <motion.div
-              key="multi-dimensional-price-analysis"
+              key='multi-dimensional-price-analysis'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -707,7 +773,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showWeeklyTradingDayProbability && (
             <motion.div
-              key="weekly-trading-day-probability"
+              key='weekly-trading-day-probability'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -719,7 +785,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
 
           {showMonthlyTradingDayProbability && (
             <motion.div
-              key="monthly-trading-day-probability"
+              key='monthly-trading-day-probability'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -729,9 +795,33 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
             </motion.div>
           )}
 
+          {showKNNBacktest && (
+            <motion.div
+              key='knn-backtest'
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              <KNNBacktestPage onBackToMain={resetToHome} />
+            </motion.div>
+          )}
+
+          {showNewsSentiment && (
+            <motion.div
+              key='news-sentiment'
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              <NewsSentimentPage onBackToMain={resetToHome} />
+            </motion.div>
+          )}
+
           {showSettings && (
             <motion.div
-              key="settings"
+              key='settings'
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
