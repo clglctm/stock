@@ -157,11 +157,10 @@ async def startup_event():
             logger.error(f"数据源注册失败: {e}")
 
         # 创建启动任务（异步后台执行）
-        from app.services.startup_task_service import startup_task_service
         import os
         
         # 检查是否跳过启动任务
-        if os.getenv('SKIP_STARTUP_TASKS', '').lower() != 'true':
+        if os.getenv('SKIP_STARTUP_TASKS', '').lower() == 'true':
             # 完全跳过启动任务：不执行任何数据库操作
             logger.info("检测到 SKIP_STARTUP_TASKS=true，跳过启动任务")
         else:
