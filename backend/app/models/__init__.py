@@ -19,6 +19,7 @@ from app.models.knn_optimization import (
     KnnOptimizationHistory,
     KnnModelPerformanceTracking
 )
+from app.models.knn_batch_prediction import KNNBatchPrediction
 
 __all__ = [
     'AIReport',
@@ -33,5 +34,6 @@ __all__ = [
     'KNNAlgorithmConfig',
     'KnnOptimizationHistory',
     'KnnModelPerformanceTracking',
+    'KNNBatchPrediction',
 ]
 
