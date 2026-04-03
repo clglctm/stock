@@ -16,7 +16,7 @@ type: project
 
 ## 当前状态
 
-**阶段**: 待启动（2026-04-03）
+**阶段**: 第三阶段已完成（2026-04-03）
 
 ## 计划工作
 
@@ -145,14 +145,36 @@ api_router.include_router(knn_new_prediction.router, prefix="/knn-new", tags=["K
 - `backend/app/services/stock_expert_analysis_service.py` - 更新为新系统引用
 - 多个旧服务文件需整体删除
 
+## 已完成工作
+
+### 旧系统下线（2026-04-03 完成）
+
+**删除文件统计**:
+- 旧 KNN 服务文件：~50 个（整个 `backend/app/services/knn/` 目录）
+- 旧 LSTM-KNN 服务文件：~15 个（整个 `backend/app/services/lstm_knn/` 目录及 API）
+- 旧 API 路由文件：10 个
+- 旧模型文件：12 个
+- **总计：~87 个文件**
+
+**更新的文件**:
+- `backend/app/models/__init__.py` - 删除旧模型导入
+- `backend/app/api/v1/api.py` - 删除旧系统路由注册
+- `backend/app/api/v1/lstm_new/*` - 更新为新 LSTM 系统接口
+- `backend/app/api/v1/knn_new/prediction.py` - 更新为新 KNN 系统接口
+
+**验证结果**:
+- API 导入成功：210 个路由
+- 新 KNN 系统路由：`/api/v1/knn-new/*`
+- 新 LSTM 系统路由：`/api/v1/lstm-new/*`
+
+**备份**:
+- 备份分支：`backup-old-knn-lstm` (本地)
+
 ## 待办事项
 
-1. [ ] 代码审查（2026-04-04 ~ 2026-04-05）
-2. [ ] 备份旧代码（2026-04-06）
-3. [ ] 删除旧文件（2026-04-07）
-4. [ ] 清理导入引用（2026-04-08）
-5. [ ] 验证测试（2026-04-09）
-6. [ ] DQN 系统重构支持
+1. [ ] DQN 系统重构支持
+2. [ ] 数据库模型清理（确认废弃表）
+3. [ ] 前端 API 调用迁移验证
 
 ## 相关文档
 
