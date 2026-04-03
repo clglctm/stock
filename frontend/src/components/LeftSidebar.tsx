@@ -34,6 +34,8 @@ interface LeftSidebarProps {
   onTodayPredictionResults?: () => void; // 新增：当天预测结果
   onKNNBacktest?: () => void; // 新增：KNN回测
   onNewsSentiment?: () => void; // 新增：新闻情感分析
+  onKNNNewPrediction?: () => void; // KNN 新系统预测
+  onLSTMNewPrediction?: () => void; // LSTM 新系统预测
   onGuliFeitian?: () => void; // 新增：巨力飞天
   onQiangbao?: () => void; // 新增：强暴技术
   onYisizhangting?: () => void; // 新增：一四涨停
@@ -68,6 +70,8 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onTodayPredictionResults,
   onKNNBacktest,
   onNewsSentiment,
+  onKNNNewPrediction,
+  onLSTMNewPrediction,
   onMarketSentimentScore,
   onGuliFeitian,
   onQiangbao,
@@ -443,6 +447,30 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
               >
                 <div className='submenu-icon'>📊</div>
                 <span className='submenu-name'>KNN 回测</span>
+              </button>
+
+              <button
+                className='submenu-button'
+                onClick={e => {
+                  e.stopPropagation();
+                  onKNNNewPrediction?.();
+                }}
+                title='KNN 新系统预测 (v3.0)'
+              >
+                <div className='submenu-icon'>🚀</div>
+                <span className='submenu-name'>KNN 新系统预测</span>
+              </button>
+
+              <button
+                className='submenu-button'
+                onClick={e => {
+                  e.stopPropagation();
+                  onLSTMNewPrediction?.();
+                }}
+                title='LSTM 新系统预测 (v2.0)'
+              >
+                <div className='submenu-icon'>🧠</div>
+                <span className='submenu-name'>LSTM 新系统预测</span>
               </button>
             </motion.div>
           )}

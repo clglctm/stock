@@ -192,6 +192,14 @@ api_router.include_router(dqn_prediction.router, prefix="/dqn", tags=["DQN预测
 api_router.include_router(dqn_evaluation.router, prefix="/dqn", tags=["DQN评估"])
 api_router.include_router(dqn_cleanup.router, prefix="/dqn", tags=["DQN清理"])
 
+# DQN 新系统 API（v2.0 重构版）
+from app.api.v1.dqn_new import training as dqn_new_training, prediction as dqn_new_prediction, evaluation as dqn_new_evaluation, models as dqn_new_models
+api_router.include_router(dqn_new_training.router, prefix="/dqn-new", tags=["DQN 新系统 - 训练"])
+api_router.include_router(dqn_new_prediction.router, prefix="/dqn-new", tags=["DQN 新系统 - 预测"])
+api_router.include_router(dqn_new_evaluation.router, prefix="/dqn-new", tags=["DQN 新系统 - 评估"])
+api_router.include_router(dqn_new_models.router, prefix="/dqn-new", tags=["DQN 新系统 - 模型管理"])
+
+
 # LSTM 专家系统 API（第 2 周新实现）
 from app.api.v1.lstm_new import training as lstm_new_training, prediction as lstm_new_prediction, models as lstm_new_models
 api_router.include_router(lstm_new_training.router, prefix="/lstm-new", tags=["LSTM 专家 - 训练"])

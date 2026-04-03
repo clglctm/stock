@@ -35,6 +35,8 @@ interface IndexStock {
 import KNNPredictionAccuracyPage from '../pages/KNNPredictionAccuracyPage';
 import DQNStrategyPage from '../pages/DQNStrategyPage';
 import LstmKnnHybridPage from '../pages/LstmKnnHybridPage';
+import KNNNewPredictionPage from '../pages/KNNNewPredictionPage';
+import LSTMNewPredictionPage from '../pages/LSTMNewPredictionPage';
 import MagicNineTurnFilterPage from '../pages/MagicNineTurnFilterPage';
 import AIAnalysisComparisonPage from '../pages/AIAnalysisComparisonPage';
 import ComprehensiveAnalysisPage from '../pages/ComprehensiveAnalysisPage';
@@ -102,6 +104,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
   const [showKNNBacktest, setShowKNNBacktest] = useState(false);
   const [showNewsSentiment, setShowNewsSentiment] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showKNNNewPrediction, setShowKNNNewPrediction] = useState(false);
+  const [showLSTMNewPrediction, setShowLSTMNewPrediction] = useState(false);
   const [selectedIndustrySector, setSelectedIndustrySector] =
     useState<string>('');
   const [selectedIndustryName, setSelectedIndustryName] = useState<string>('');
@@ -154,6 +158,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowKNNBacktest(false);
     setShowNewsSentiment(false);
     setShowSettings(false);
+    setShowKNNNewPrediction(false);
+    setShowLSTMNewPrediction(false);
     setSelectedIndustrySector('');
     setSelectedIndustryName('');
     setSelectedTechnicalFunction('');
@@ -191,6 +197,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowKNNBacktest(false);
     setShowNewsSentiment(false);
     setShowSettings(false);
+    setShowKNNNewPrediction(false);
+    setShowLSTMNewPrediction(false);
     setSelectedIndustrySector('');
     setSelectedIndustryName('');
     setter(true); // 最后设置目标页面为 true
@@ -411,6 +419,16 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     switchToPage(setShowNewsSentiment);
   }, [switchToPage]);
 
+  // KNN 新系统预测
+  const handleKNNNewPrediction = useCallback(() => {
+    switchToPage(setShowKNNNewPrediction);
+  }, [switchToPage]);
+
+  // LSTM 新系统预测
+  const handleLSTMNewPrediction = useCallback(() => {
+    switchToPage(setShowLSTMNewPrediction);
+  }, [switchToPage]);
+
   // 跳转到行业板块卡片网格页面
   const handleIndustrySectorPage = useCallback(() => {
     switchToPage(setShowIndustrySector);
@@ -461,6 +479,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     if (showMarketSentimentScore) return 'market-sentiment-score-layout';
     if (showKNNBacktest) return 'knn-backtest-layout';
     if (showNewsSentiment) return 'news-sentiment-layout';
+    if (showKNNNewPrediction) return 'knn-new-prediction-layout';
+    if (showLSTMNewPrediction) return 'lstm-new-prediction-layout';
     if (
       showGuliFeitian ||
       showQiangbao ||
@@ -816,6 +836,30 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
               transition={{ duration: 0.3 }}
             >
               <NewsSentimentPage onBackToMain={resetToHome} />
+            </motion.div>
+          )}
+
+          {showKNNNewPrediction && (
+            <motion.div
+              key='knn-new-prediction'
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              <KNNNewPredictionPage onBackToMain={resetToHome} />
+            </motion.div>
+          )}
+
+          {showLSTMNewPrediction && (
+            <motion.div
+              key='lstm-new-prediction'
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              <LSTMNewPredictionPage onBackToMain={resetToHome} />
             </motion.div>
           )}
 
