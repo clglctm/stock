@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773994714191-xqm1nthzz",
+  "title": "Get news updates",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773994714191,
+  "updatedAt": 1773997126894,
+  "lastResponseAt": 1773995577422,
+  "sessionId": null,
+  "sdkSessionId": "7cee7489-6798-48a1-ae3a-ac53334ad433",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

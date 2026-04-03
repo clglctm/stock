@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770995413722-w9wn1stc6",
+  "title": "Convert video to Markdown notes",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770995413722,
+  "updatedAt": 1770995742896,
+  "lastResponseAt": 1770995457920,
+  "sessionId": null,
+  "sdkSessionId": "0d8bdfa0-088a-43ed-b63d-8d31dd5e3d78",
+  "currentNote": "视频解析.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

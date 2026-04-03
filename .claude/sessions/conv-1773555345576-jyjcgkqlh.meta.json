@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773555345576-jyjcgkqlh",
+  "title": "Write AI implementation reality check",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773555345577,
+  "updatedAt": 1773555490324,
+  "lastResponseAt": 1773555405260,
+  "sessionId": null,
+  "sdkSessionId": "58a31dbc-562b-462e-a615-6d871e7292c1",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

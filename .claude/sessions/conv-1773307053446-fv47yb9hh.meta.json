@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773307053446-fv47yb9hh",
+  "title": "Fetch CSEPDI news",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773307053446,
+  "updatedAt": 1773368283674,
+  "lastResponseAt": 1773368114491,
+  "sessionId": null,
+  "sdkSessionId": "ea22d034-cf27-428a-b752-f92c516ec7fd",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

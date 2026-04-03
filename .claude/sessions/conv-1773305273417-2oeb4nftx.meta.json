@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773305273417-2oeb4nftx",
+  "title": "Process CSEPDI news",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773305273417,
+  "updatedAt": 1773307045226,
+  "lastResponseAt": 1773306863740,
+  "sessionId": null,
+  "sdkSessionId": "b4930f50-8bf9-4e5f-9e06-ec443db86646",
+  "currentNote": "日记/2026-03-12-中南院新闻.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

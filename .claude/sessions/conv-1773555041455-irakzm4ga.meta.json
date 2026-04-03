@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773555041455-irakzm4ga",
+  "title": "Check article with writer-check skill",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773555041456,
+  "updatedAt": 1773555324761,
+  "lastResponseAt": 1773555211587,
+  "sessionId": null,
+  "sdkSessionId": "586eeb44-abae-437a-94be-f21e46b78f80",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

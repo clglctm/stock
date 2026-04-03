@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772886839991-u1eys8s7n",
+  "title": "Greet user",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772886839992,
+  "updatedAt": 1773021767098,
+  "lastResponseAt": 1773021645349,
+  "sessionId": null,
+  "sdkSessionId": "bbf2c7a4-be08-4c09-a25d-3ccd0917b8de",
+  "currentNote": "Clippings/Troubleshooting.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773536392186-5tscra6lf",
+  "title": "Create writer skill with sub-skills",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773536392186,
+  "updatedAt": 1773537621283,
+  "lastResponseAt": 1773537621281,
+  "sessionId": null,
+  "sdkSessionId": "c9242cbd-60e9-425b-8d9c-edd1dd58e2ff",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

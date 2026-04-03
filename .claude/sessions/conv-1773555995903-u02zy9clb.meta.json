@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773555995903-u02zy9clb",
+  "title": "Review document",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773555995904,
+  "updatedAt": 1773556186126,
+  "lastResponseAt": 1773556106529,
+  "sessionId": null,
+  "sdkSessionId": "f5d003c8-ebdb-4339-ab65-3e6ea57d63f9",
+  "currentNote": "企业落地人工智能实践指南/渐进式转型框架：三阶段路径.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

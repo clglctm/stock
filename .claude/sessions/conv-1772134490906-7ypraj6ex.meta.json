@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772134490906-7ypraj6ex",
+  "title": "Execute news reporter skill",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772134490906,
+  "updatedAt": 1772136951388,
+  "lastResponseAt": 1772134583581,
+  "sessionId": null,
+  "sdkSessionId": "e3c73e1a-0e93-4ed5-9922-0cafdeec097a",
+  "currentNote": "日记/2026-02-27.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770913329055-pgiy2wg44",
+  "title": "Run News Reporter Skill",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770913329056,
+  "updatedAt": 1770913350257,
+  "lastResponseAt": 1770913346610,
+  "sessionId": null,
+  "sdkSessionId": "a04f4fc4-e48d-4772-b5c9-82a629c681b5",
+  "currentNote": "如何创建自己的 SKILL.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 776,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 26048,
+    "contextWindow": 200000,
+    "contextTokens": 26824,
+    "percentage": 13
+  }
+}

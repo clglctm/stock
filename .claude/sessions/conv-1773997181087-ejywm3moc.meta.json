@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773997181087-ejywm3moc",
+  "title": "Respond to user greeting",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773997181088,
+  "updatedAt": 1774146970851,
+  "lastResponseAt": 1774146965519,
+  "sessionId": null,
+  "sdkSessionId": "b3032ff3-f3e6-4bf1-ac76-3f7b178b1eef",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

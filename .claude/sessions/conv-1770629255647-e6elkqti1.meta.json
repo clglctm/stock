@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770629255647-e6elkqti1",
+  "title": "Draft information department leadership speech",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770629255648,
+  "updatedAt": 1770705170777,
+  "lastResponseAt": 1770693282099,
+  "sessionId": null,
+  "sdkSessionId": "5aea1896-092f-4e13-a1e0-72e3fab0f590",
+  "currentNote": "2026年数智科技公司第一次全体员工工作会.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 49858,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 13888,
+    "contextWindow": 200000,
+    "contextTokens": 63746,
+    "percentage": 32
+  }
+}

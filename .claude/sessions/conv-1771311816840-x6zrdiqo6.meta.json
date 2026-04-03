@@ -1,0 +1,20 @@
+{
+  "id": "conv-1771311816840-x6zrdiqo6",
+  "title": "Analyze skills documentation and update notes",
+  "titleGenerationStatus": "success",
+  "createdAt": 1771311816840,
+  "updatedAt": 1771559777563,
+  "lastResponseAt": 1771311933141,
+  "sessionId": null,
+  "sdkSessionId": "60052e5e-b7c3-4968-a38e-9b47963e634f",
+  "currentNote": "我的 skills 清单及说明.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

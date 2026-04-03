@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773130340315-fg404h6yg",
+  "title": "Generate local dining report",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773130340315,
+  "updatedAt": 1773132302569,
+  "lastResponseAt": 1773130789789,
+  "sessionId": null,
+  "sdkSessionId": "1bbc22c8-0d02-449a-ae3b-7db5df62fb9b",
+  "currentNote": "日记/2026-03-10.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 84,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 25938,
+    "contextWindow": 200000,
+    "contextTokens": 26022,
+    "percentage": 13
+  }
+}

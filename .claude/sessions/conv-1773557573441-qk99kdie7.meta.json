@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773557573441-qk99kdie7",
+  "title": "Provide technology selection guidance",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773557573442,
+  "updatedAt": 1773557773289,
+  "lastResponseAt": 1773557642376,
+  "sessionId": null,
+  "sdkSessionId": "9269694a-a93a-421d-bd16-417a539bb749",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

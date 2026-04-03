@@ -1,0 +1,20 @@
+{
+  "id": "conv-1774329622057-khca4fhb3",
+  "title": "阅读学习资料生成心得体会",
+  "titleGenerationStatus": "success",
+  "createdAt": 1774329622058,
+  "updatedAt": 1774329684883,
+  "lastResponseAt": 1774329636491,
+  "sessionId": null,
+  "sdkSessionId": "71a206de-9185-411a-b1bc-80acc7f5faef",
+  "currentNote": "3月份党员组织生活.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772882827232-hpq4x9jmd",
+  "title": "List available skills",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772882827233,
+  "updatedAt": 1772886823228,
+  "lastResponseAt": 1772883531551,
+  "sessionId": null,
+  "sdkSessionId": "afba5fdb-eabc-4d78-8a4b-ab472d137730",
+  "currentNote": "领域索引/AI 编程.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

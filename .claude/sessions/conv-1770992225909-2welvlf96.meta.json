@@ -1,0 +1,19 @@
+{
+  "id": "conv-1770992225909-2welvlf96",
+  "title": "Check status",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770992225915,
+  "updatedAt": 1770995069313,
+  "lastResponseAt": 1770992582389,
+  "sessionId": null,
+  "sdkSessionId": "9746b83b-7200-4245-a2c9-0444243bc586",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

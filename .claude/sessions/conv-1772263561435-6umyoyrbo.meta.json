@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772263561435-6umyoyrbo",
+  "title": "Assess development skills and growth opportunities",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772263561436,
+  "updatedAt": 1772408894862,
+  "lastResponseAt": 1772268327235,
+  "sessionId": null,
+  "sdkSessionId": "7d18ee48-f14a-4241-8877-1de5d3864ba0",
+  "currentNote": "如何创建自己的 SKILL.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

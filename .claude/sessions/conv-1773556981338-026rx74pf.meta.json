@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773556981338-026rx74pf",
+  "title": "审查企业AI实践文档",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773556981339,
+  "updatedAt": 1773557273587,
+  "lastResponseAt": 1773557127208,
+  "sessionId": null,
+  "sdkSessionId": "807d7832-bf20-42e0-83f1-61cff1813751",
+  "currentNote": "企业落地人工智能实践指南/避坑指南：常见失败原因分析.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

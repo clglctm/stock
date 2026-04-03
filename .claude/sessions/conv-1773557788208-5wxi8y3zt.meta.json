@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773557788208-5wxi8y3zt",
+  "title": "Review written content",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773557788209,
+  "updatedAt": 1773557881261,
+  "lastResponseAt": 1773557822593,
+  "sessionId": null,
+  "sdkSessionId": "92bdbabd-f4e5-437a-8a82-e69759c7988c",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

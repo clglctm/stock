@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773368296376-7uaukqvik",
+  "title": "Execute CSEPDI news command",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773368296377,
+  "updatedAt": 1773380739154,
+  "lastResponseAt": 1773371992611,
+  "sessionId": null,
+  "sdkSessionId": "44386c6b-d770-4759-a328-a467708a1ed9",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

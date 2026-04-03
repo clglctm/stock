@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773189837281-6m93eypcv",
+  "title": "Apply news-reporter skill to note",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773189837281,
+  "updatedAt": 1773282051832,
+  "lastResponseAt": 1773189987277,
+  "sessionId": null,
+  "sdkSessionId": "0fce4d82-37f8-416d-a699-3138af48711a",
+  "currentNote": "日记/2026-03-11.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

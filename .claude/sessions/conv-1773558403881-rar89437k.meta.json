@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773558403881-rar89437k",
+  "title": "Write conclusion for AI guide",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773558403882,
+  "updatedAt": 1773558515964,
+  "lastResponseAt": 1773558463630,
+  "sessionId": null,
+  "sdkSessionId": "69810779-0dde-4b1d-8c3a-6188ec15b47f",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

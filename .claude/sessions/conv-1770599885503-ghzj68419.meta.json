@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770599885503-ghzj68419",
+  "title": "Format Obsidian Markdown note",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770599885503,
+  "updatedAt": 1770605904886,
+  "lastResponseAt": 1770605777123,
+  "sessionId": null,
+  "sdkSessionId": "e6d3737e-86e9-4d2f-a47c-f06728d003a6",
+  "currentNote": "2026-02-09 综合分析结果.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

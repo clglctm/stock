@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770772008211-9pwh2ib2m",
+  "title": "Summarize China's 15th Five-Year Plan guidelines",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770772008211,
+  "updatedAt": 1770790269615,
+  "lastResponseAt": 1770772136810,
+  "sessionId": null,
+  "sdkSessionId": "02ccc144-3dfd-4dc7-902a-c6a9bd687d5c",
+  "currentNote": "“十五五”时期经济社会发展的指导思想、重大原则和根本保证学习心得体会.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 1696,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 24256,
+    "contextWindow": 200000,
+    "contextTokens": 25952,
+    "percentage": 13
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772137266068-lkz1ihkay",
+  "title": "Generate meeting insights from study materials",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772137266069,
+  "updatedAt": 1772137432833,
+  "lastResponseAt": 1772137345039,
+  "sessionId": null,
+  "sdkSessionId": "aa1dfa02-3b44-490b-bbe7-a8b2328642ea",
+  "currentNote": "2026 年 2 月学习内容.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

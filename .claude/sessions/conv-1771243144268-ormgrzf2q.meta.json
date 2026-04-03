@@ -1,0 +1,20 @@
+{
+  "id": "conv-1771243144268-ormgrzf2q",
+  "title": "Write Li Qingzhao style poem",
+  "titleGenerationStatus": "success",
+  "createdAt": 1771243144269,
+  "updatedAt": 1771311706416,
+  "lastResponseAt": 1771243158669,
+  "sessionId": null,
+  "sdkSessionId": "6a3ac535-dce7-4949-b1d9-42c5516144a1",
+  "currentNote": "日记/2026-02-16.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

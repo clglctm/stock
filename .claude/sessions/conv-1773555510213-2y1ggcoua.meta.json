@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773555510213-2y1ggcoua",
+  "title": "Review content with writer-check",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773555510214,
+  "updatedAt": 1773555684186,
+  "lastResponseAt": 1773555555283,
+  "sessionId": null,
+  "sdkSessionId": "54265b86-bee4-413a-9010-ebf9cc21f36e",
+  "currentNote": "企业落地人工智能实践指南/现状认知：AI 落地的现实困境.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

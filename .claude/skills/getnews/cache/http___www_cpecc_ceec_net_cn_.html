@@ -1,0 +1,91 @@
+<html><head><meta id="viewport" name="viewport" content="width=device-width; initial-scale=0.9; maximum-scale=2.0; minimum-scale=0.9;"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>禁止使用代理工具上网提醒</title><style type="text/css">
+.a-btn{
+  line-height:23px;
+  height:23px;
+  width:80px;
+  color:#333333;
+  background-color:#ededed;
+  font-size:12px;
+  font-weight:normal;
+  font-family:Arial;
+  background:-webkit-gradient(linear, left top, left bottom, color-start(0.05, #e5e5e5), color-stop(1, #eeeeee));
+  background:-moz-linear-gradient(top, #e5e5e5 5%, #eeeeee 100%);
+  background:-o-linear-gradient(top, #e5e5e5 5%, #eeeeee 100%);
+  background:-ms-linear-gradient(top, #e5e5e5 5%, #eeeeee 100%);
+  background:linear-gradient(to bottom, #e5e5e5 5%, #eeeeee 100%);
+  background:-webkit-linear-gradient(top, #e5e5e5 5%, #eeeeee 100%);
+  filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#e5e5e5', endColorstr='#eeeeee',GradientType=0);
+  border:1px solid #666666;
+  -webkit-border-top-left-radius:3px;
+  -moz-border-radius-topleft:3px;
+  border-top-left-radius:3px;
+  -webkit-border-top-right-radius:3px;
+  -moz-border-radius-topright:3px;
+  border-top-right-radius:3px;
+  -webkit-border-bottom-left-radius:3px;
+  -moz-border-radius-bottomleft:3px;
+  border-bottom-left-radius:3px;
+  -webkit-border-bottom-right-radius:3px;
+  -moz-border-radius-bottomright:3px;
+  border-bottom-right-radius:3px;
+  -moz-box-shadow: inset 0px 0px 0px 0px #ffffff;
+  -webkit-box-shadow: inset 0px 0px 0px 0px #ffffff;
+  box-shadow: inset 0px 0px 0px 0px #ffffff;
+  text-align:center;
+  display:inline-block;
+  text-decoration:none;
+}
+.a-btn:hover{
+  background-color:#f5f5f5;
+  background:-webkit-gradient(linear, left top, left bottom, color-start(0.05, #eeeeee), color-stop(1, #e5e5e5));
+  background:-moz-linear-gradient(top, #eeeeee 5%, #e5e5e5 100%);
+  background:-o-linear-gradient(top, #eeeeee 5%, #e5e5e5 100%);
+  background:-ms-linear-gradient(top, #eeeeee 5%, #e5e5e5 100%);
+  background:linear-gradient(to bottom, #eeeeee 5%, #e5e5e5 100%);
+  background:-webkit-linear-gradient(top, #eeeeee 5%, #e5e5e5 100%);
+  filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#eeeeee', endColorstr='#e5e5e5',GradientType=0);
+}
+
+</style><link href="../css/terminal.css" rel="stylesheet" type="text/css"><script>
+function init()
+{ 
+	var url = window.location.href;
+	if (window.top != window && url.indexOf("preview")===0)
+	{
+		var url = "/proxytool/remind.htm"; 
+		window.top.location.href=url;
+	}
+
+    set_param('btn_ok_close', 'url', url);
+}
+init();
+
+function getUrlAttr(name, url) {
+    var sindex = url.indexOf('?' + name + '=');
+    if (sindex >= 0) {
+        return url.substring(sindex + name.length + 2);
+    }
+    return '';
+}
+
+function set_param(nodeId, name, str)
+{
+    var arrValue = getUrlAttr(name,str);
+
+    if (arrValue){
+        var obj = document.getElementById(nodeId);
+        if (obj !== null && obj != undefined){
+            obj.setAttribute('href', arrValue);
+            obj.setAttribute('custom_' + name, arrValue);
+        }
+    }
+}
+</script></head><body onload="init()">
+<div id="content">
+    <h1 class="warning">禁止使用代理工具上网提醒</h1>
+    <div class="partition"> <span class="partition_left" style="width:150px;"></span> </div>
+    <p class="b_distance">检测到您有使用代理工具访问网络，违反组织信息安全策略。为了保证您的上网顺畅，请卸载或删除相关代理工具。如有任何疑问，请联系管理员。</p> 
+    <p> <a class="a-btn" href="http://www.cpecc.ceec.net.cn" id="btn_ok_close" style="cursor:pointer;" custom_url="http://www.cpecc.ceec.net.cn">我已知悉</a></p>
+</div>
+
+</body></html>

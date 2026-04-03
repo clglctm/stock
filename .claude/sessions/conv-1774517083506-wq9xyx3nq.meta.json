@@ -1,0 +1,19 @@
+{
+  "id": "conv-1774517083506-wq9xyx3nq",
+  "title": "继续技能创建工作",
+  "titleGenerationStatus": "success",
+  "createdAt": 1774517083506,
+  "updatedAt": 1774537491920,
+  "lastResponseAt": 1774537489621,
+  "sessionId": "7dd1448f-9e50-4012-906d-2e158aa21bd6",
+  "sdkSessionId": "7dd1448f-9e50-4012-906d-2e158aa21bd6",
+  "usage": {
+    "model": "sonnet[1m]",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 1000000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

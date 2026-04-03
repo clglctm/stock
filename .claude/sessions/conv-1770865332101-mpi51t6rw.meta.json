@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770865332101-mpi51t6rw",
+  "title": "Generate speech for party branch joint learning...",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770865332101,
+  "updatedAt": 1770913281674,
+  "lastResponseAt": 1770909495920,
+  "sessionId": null,
+  "sdkSessionId": "e1add3d4-b765-44a1-ae32-3e2fd0639341",
+  "currentNote": "信档部与数智公司联学联建.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 2055,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 41984,
+    "contextWindow": 200000,
+    "contextTokens": 44039,
+    "percentage": 22
+  }
+}

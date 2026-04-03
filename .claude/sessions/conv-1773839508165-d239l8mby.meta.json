@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773839508165-d239l8mby",
+  "title": "润色述职报告2026工作思路",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773839508165,
+  "updatedAt": 1773839539321,
+  "lastResponseAt": 1773839539321,
+  "sessionId": null,
+  "sdkSessionId": "e432fa67-c803-45a9-a819-3f3d70b23606",
+  "currentNote": "桂林 2025 年工作总结.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770792532549-1qwa7bjox",
+  "title": "Summarize learning content for insights",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770792532550,
+  "updatedAt": 1770794551249,
+  "lastResponseAt": 1770792655741,
+  "sessionId": null,
+  "sdkSessionId": "af99039a-569a-4812-a35b-52238607d3b2",
+  "currentNote": "“十五五”时期经济社会发展的指导思想、重大原则和根本保证学习心得体会.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 1097,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 33408,
+    "contextWindow": 200000,
+    "contextTokens": 34505,
+    "percentage": 17
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773556331292-lbq2sl4ap",
+  "title": "Review article content",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773556331292,
+  "updatedAt": 1773556510317,
+  "lastResponseAt": 1773556414937,
+  "sessionId": null,
+  "sdkSessionId": "a0f7654f-ef05-4afa-adc8-635c41ad9011",
+  "currentNote": "企业落地人工智能实践指南/关键成功要素.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+中南电力设计院新闻爬虫脚本
+从 http://10.64.133.221 爬取昨天和今天发布的信息
+使用 Playwright 支持动态网站（JavaScript 渲染）
+支持 HTTP Basic Authentication
+"""
+
+from playwright.sync_api import sync_playwright
+from datetime import datetime, timedelta
+import time
+import re
+import sys
+from typing import List, Dict, Optional
+
+# 认证信息
+AUTH_CREDENTIALS = {
+    'username': '1945',
+    'password': 'Clglctm011235',
+}
+
+# 目标网站配置
+TARGET_SITE = {
+    "name": "中南电力设计院",
+    "url": "http://10.64.133.221",
+}
+
+
+def parse_date(text: str, year: int = None) -> Optional[datetime]:
+    """
+    解析日期字符串，支持多种格式
+    year: 如果提供的日期没有年份（如03.11、03-12），使用此年份
+    """
+    # 首先尝试匹配带年份的格式
+    patterns = [
+        (r'(\d{4})-(\d{1,2})-(\d{1,2})', '%Y-%m-%d'),
+        (r'(\d{4})年(\d{1,2})月(\d{1,2})日', '%Y-%m-%d'),
+        (r'(\d{4})/(\d{1,2})/(\d{1,2})', '%Y-%m-%d'),
+        (r'(\d{4})\.(\d{1,2})\.(\d{1,2})', '%Y-%m-%d'),
+    ]
+
+    for pattern, _ in patterns:
+        match = re.search(pattern, text)
+        if match:
+            try:
+                y, m, d = map(int, match.groups())
+                return datetime(y, m, d)
+            except ValueError:
+                continue
+
+    # 尝试匹配只有月日的格式（如03.11、03-12）
+    month_day_patterns = [
+        r'(\d{1,2})\.(\d{1,2})',  # 03.11
+        r'(\d{1,2})-(\d{1,2})',  # 03-11
+    ]
+
+    for pattern in month_day_patterns:
+        match = re.search(pattern, text)
+        if match and year:
+            try:
+                month, day = map(int, match.groups())
+                return datetime(year, month, day)
+            except ValueError:
+                pass
+
+    # 尝试匹配中文月日格式（如3月11日）
+    cn_pattern = r'(\d{1,2})月(\d{1,2})日'
+    match = re.search(cn_pattern, text)
+    if match and year:
+        try:
+            month, day = map(int, match.groups())
+            return datetime(year, month, day)
+        except ValueError:
+            pass
+
+    return None
+
+
+def format_date_key(date_obj: datetime) -> str:
+    """
+    将日期对象格式化为标准的日期键（用于分组）
+    """
+    return date_obj.strftime('%m月%d日')
+
+
+def extract_news_from_text(text: str, target_dates: List[datetime]) -> List[Dict]:
+    """
+    从文本内容中提取新闻信息
+
+    处理两种格式：
+    1. "日期 + 标题 + 内容" 格式（中电工程要闻板块）
+    2. "标题 + 日期" 格式（公告栏、工作通知等板块）
+    """
+    news_list = []
+    lines = text.split('\n')
+
+    # 获取当前年份，用于解析只有月日的日期
+    current_year = datetime.now().year
+
+    # 目标日期集合（用于快速查找）
+    target_date_set = {d.date() for d in target_dates}
+
+    # 第一遍：标注每行类型
+    line_types = []  # (type, date_obj, date_text)
+    # type: 'date', 'title', 'separator', 'other'
+
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        line_type = 'other'
+        date_obj = None
+        date_text = ''
+
+        # 检查是否是日期行（只包含日期或日期+少量其他字符）
+        date_match = re.search(r'(\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}|\d{2}-\d{2}|\d{1,2}月\d{1,2}日)', stripped)
+        if date_match:
+            matched_text = date_match.group()
+            # 检查是否整行或主要是日期（短日期行）
+            if len(stripped) < 15 or matched_text == stripped:
+                date_obj = parse_date(matched_text, year=current_year)
+                if date_obj:
+                    line_type = 'date'
+                    date_text = matched_text
+
+        # 检查是否是分隔符
+        elif stripped in ['---', '更多', '工作通知', '培训通知', '公告栏', '会议通知', '会议管理', '工作台', '待办', '待阅', '信息报道']:
+            line_type = 'separator'
+
+        # 检查是否是标题行
+        elif len(stripped) > 5 and not date_match:
+            is_title = False
+            # 以 ◆ 开头（公告栏等）
+            if stripped.startswith('◆'):
+                is_title = True
+            # 包含关键词
+            elif any(kw in stripped for kw in ['座谈', '会议', '活动', '通知', '公告', '任免', '调整']):
+                is_title = True
+            # 中电工程要闻板块的标题（通常比较长，包含"公司"）
+            elif len(stripped) > 20 and '公司' in stripped and not stripped.startswith('关于'):
+                is_title = True
+            # 标题格式的通知（如"关于...的通知"）
+            elif stripped.startswith('关于') and len(stripped) > 10:
+                is_title = True
+
+            if is_title:
+                line_type = 'title'
+
+        line_types.append((line_type, date_obj, date_text))
+
+    # 第二遍：处理"日期 → 标题 → 内容"格式
+    i = 0
+    while i < len(lines):
+        line_type, date_obj, date_text = line_types[i]
+
+        # 如果是日期行且在目标日期范围内，查找后面的标题和内容
+        if line_type == 'date' and date_obj and date_obj.date() in target_date_set:
+            title_line = None
+            content_lines = []
+
+            j = i + 1
+            while j < len(lines):
+                next_type, next_date, _ = line_types[j]
+                next_stripped = lines[j].strip()
+
+                # 遇到分隔符，停止
+                if next_type == 'separator':
+                    break
+
+                # 遇到新日期，停止
+                if next_type == 'date':
+                    break
+
+                # 遇到标题
+                if next_type == 'title':
+                    if title_line is None:
+                        # 找到第一个标题
+                        title_line = next_stripped
+                    else:
+                        # 遇到第二个标题，停止
+                        break
+                elif title_line is not None and len(next_stripped) > 3:
+                    # 已找到标题，收集内容
+                    # 排除重复的标题行
+                    if next_stripped != title_line:
+                        content_lines.append(next_stripped)
+
+                j += 1
+
+            # 如果找到标题
+            if title_line:
+                # 清理标题
+                cleaned_title = re.sub(r'^◆\s*', '', title_line)
+                cleaned_title = cleaned_title.strip()
+
+                # 构建内容
+                if content_lines:
+                    content = cleaned_title + ' ' + ' '.join(content_lines)
+                else:
+                    content = cleaned_title
+
+                news_list.append({
+                    'title': cleaned_title[:120],
+                    'content': content,
+                    'date': date_obj,
+                    'date_text': format_date_key(date_obj),
+                    'url': TARGET_SITE['url']
+                })
+
+            i = j
+        else:
+            i += 1
+
+    # 第三遍：处理"标题 → 日期"格式（专门处理没有被第二遍捕获的新闻）
+    i = 0
+    captured_indices = set()  # 记录已处理的行索引
+
+    for news in news_list:
+        # 找出已处理新闻的大致位置（简单估算）
+        for j, line in enumerate(lines):
+            if news['title'][:50] in line:
+                captured_indices.add(j)
+                break
+
+    while i < len(lines):
+        line_type, date_obj, date_text = line_types[i]
+        stripped = lines[i].strip()
+
+        # 跳过已处理的行
+        if i in captured_indices:
+            i += 1
+            continue
+
+        # 如果是标题行，查找后面的日期
+        if line_type == 'title':
+            cleaned_title = re.sub(r'^◆\s*', '', stripped)
+            cleaned_title = cleaned_title.strip()
+
+            # 查找下一个日期
+            nearest_date = None
+            nearest_idx = -1
+
+            j = i + 1
+            while j < len(lines):
+                next_type, next_date, _ = line_types[j]
+                # 遇到新标题，停止
+                if next_type == 'title':
+                    break
+                # 遇到分隔符，停止
+                if next_type == 'separator':
+                    break
+                # 遇到日期
+                if next_type == 'date':
+                    nearest_date = next_date
+                    nearest_idx = j
+                    break
+                j += 1
+
+            # 如果找到日期且在目标范围内
+            if nearest_date and nearest_date.date() in target_date_set:
+                # 检查是否已存在（通过标题去重）
+                normalized_title = re.sub(r'[^\w\u4e00-\u9fff]', '', cleaned_title.lower())
+                if normalized_title not in [re.sub(r'[^\w\u4e00-\u9fff]', '', n['title'].lower()) for n in news_list]:
+                    # 收集内容（如果有）
+                    content_lines = []
+                    k = i + 1
+                    while k < j:
+                        if len(lines[k].strip()) > 3 and lines[k].strip() != cleaned_title:
+                            content_lines.append(lines[k].strip())
+                        k += 1
+
+                    if content_lines:
+                        content = cleaned_title + ' ' + ' '.join(content_lines)
+                    else:
+                        content = cleaned_title
+
+                    news_list.append({
+                        'title': cleaned_title[:120],
+                        'content': content,
+                        'date': nearest_date,
+                        'date_text': format_date_key(nearest_date),
+                        'url': TARGET_SITE['url']
+                    })
+                    captured_indices.add(i)
+
+        i += 1
+
+    return news_list
+
+
+def crawl_with_scroll(base_url: str, target_dates: List[datetime]) -> List[Dict]:
+    """
+    使用 Playwright 爬取页面，支持滚动加载更多内容
+    """
+    all_news = []
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(
+                user_agent='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                viewport={'width': 1920, 'height': 1080},
+                ignore_https_errors=True,
+                http_credentials=AUTH_CREDENTIALS
+            )
+            page = context.new_page()
+
+            print(f"正在访问: {base_url}")
+            page.goto(base_url, wait_until='networkidle', timeout=30000)
+
+            # 等待页面加载
+            time.sleep(5)
+
+            # 滚动页面多次来加载更多内容
+            print("  滚动页面加载更多内容...")
+            for scroll_step in range(30):
+                page.evaluate('() => window.scrollBy(0, 800)')
+                time.sleep(0.2)
+
+            # 获取最终页面内容
+            text = page.evaluate('() => document.body.innerText')
+
+            # 提取新闻
+            news_items = extract_news_from_text(text, target_dates)
+            all_news.extend(news_items)
+
+            print(f"  共找到 {len(all_news)} 条符合条件的新闻")
+
+            context.close()
+            browser.close()
+
+    except Exception as e:
+        print(f"  爬取失败: {e}", file=sys.stderr)
+
+    return all_news
+
+
+def format_news_as_markdown(news_list: List[Dict]) -> str:
+    """
+    将新闻数据格式化为完整的 Markdown 格式
+    保留完整的新闻正文内容
+    """
+    if not news_list:
+        return "# 中南院新闻汇总\n\n暂无符合条件的新闻。\n"
+
+    md_lines = [
+        "# 中南院新闻汇总",
+        "",
+        f"生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        "",
+        f"来源网站：[[http://10.64.133.221|中南电力设计院官网]]",
+        "",
+        "---",
+        "",
+    ]
+
+    # 按日期分组
+    news_by_date = {}
+    for news in news_list:
+        date_key = news.get('date_text') or '未知日期'
+        if date_key not in news_by_date:
+            news_by_date[date_key] = []
+        news_by_date[date_key].append(news)
+
+    # 按日期顺序输出
+    for date in sorted(news_by_date.keys()):
+        items = news_by_date[date]
+        md_lines.append(f"## {date}")
+        md_lines.append("")
+
+        # 按板块分类
+        gonggao = [n for n in items if '通知' in n['title'] or '公告' in n['title'] or '任免' in n['title'] or '调整' in n['title']]
+        yaowen = [n for n in items if n not in gonggao]
+
+        if gonggao:
+            md_lines.append("### 通知公告")
+            md_lines.append("")
+            for news in gonggao:
+                md_lines.append(f"**{news['title']}**")
+                md_lines.append("")
+                md_lines.append(news['content'])
+                md_lines.append("")
+                md_lines.append("---")
+                md_lines.append("")
+
+        if yaowen:
+            md_lines.append("### 新闻动态")
+            md_lines.append("")
+            for news in yaowen:
+                md_lines.append(f"**{news['title']}**")
+                md_lines.append("")
+                md_lines.append(news['content'])
+                md_lines.append("")
+                md_lines.append("---")
+                md_lines.append("")
+
+    return '\n'.join(md_lines)
+
+
+def main():
+    """
+    主函数
+    """
+    # 爬取新闻
+    today = datetime.now()
+    yesterday = today - timedelta(days=1)
+    target_dates = [today, yesterday]  # 今天和昨天
+
+    print(f"正在爬取 {TARGET_SITE['name']} 主页: {TARGET_SITE['url']}")
+    print(f"目标日期: {[d.strftime('%Y-%m-%d') for d in target_dates]}")
+    print()
+
+    news_list = crawl_with_scroll(TARGET_SITE['url'], target_dates)
+
+    # 格式化输出
+    markdown = format_news_as_markdown(news_list)
+
+    # 输出到标准输出
+    print(markdown)
+
+
+if __name__ == "__main__":
+    main()

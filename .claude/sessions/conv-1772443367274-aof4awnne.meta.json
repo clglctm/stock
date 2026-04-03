@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772443367274-aof4awnne",
+  "title": "Greet user",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772443367274,
+  "updatedAt": 1772876110067,
+  "lastResponseAt": 1772876105786,
+  "sessionId": null,
+  "sdkSessionId": "4b2ae2d0-bd3c-4109-a9e0-c4bc54e1df21",
+  "currentNote": "Clippings/Claude Code创始人Boris首次揭秘：Claude Code团队的10倍效率技巧.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

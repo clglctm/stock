@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773021999373-soezihgvf",
+  "title": "Start Chinese conversation",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773021999373,
+  "updatedAt": 1773022012527,
+  "lastResponseAt": 1773022003183,
+  "sessionId": null,
+  "sdkSessionId": "da7cb1fe-5b36-4327-b6d4-a409bb3c9846",
+  "currentNote": "API Key.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

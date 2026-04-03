@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770794572335-o45c6mb92",
+  "title": "Create Du Fu Style Poetry From Notes",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770794572335,
+  "updatedAt": 1770796155257,
+  "lastResponseAt": 1770794709269,
+  "sessionId": null,
+  "sdkSessionId": "d78d7d91-ddb0-4acd-a689-f9c36a6de56c",
+  "currentNote": "写诗.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 1673,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 36800,
+    "contextWindow": 200000,
+    "contextTokens": 38473,
+    "percentage": 19
+  }
+}

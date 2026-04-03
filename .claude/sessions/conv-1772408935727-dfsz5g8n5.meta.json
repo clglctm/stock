@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772408935727-dfsz5g8n5",
+  "title": "Run news reporter to current diary",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772408935727,
+  "updatedAt": 1772442091533,
+  "lastResponseAt": 1772409036945,
+  "sessionId": null,
+  "sdkSessionId": "d9a304d4-ce10-4cc4-a81d-5d44de858e5c",
+  "currentNote": "日记/2026-03-02.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

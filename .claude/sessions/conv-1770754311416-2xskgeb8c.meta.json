@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770754311416-2xskgeb8c",
+  "title": "Access Skill Directory",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770754311417,
+  "updatedAt": 1770762256937,
+  "lastResponseAt": 1770754547093,
+  "sessionId": null,
+  "sdkSessionId": "2643abfc-7795-42f8-8ec9-0f1e7b1b5977",
+  "currentNote": "test.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 83,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 50944,
+    "contextWindow": 200000,
+    "contextTokens": 51027,
+    "percentage": 26
+  }
+}

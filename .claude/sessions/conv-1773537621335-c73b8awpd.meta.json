@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773537621335-c73b8awpd",
+  "title": "Create Writer skill system",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773537621335,
+  "updatedAt": 1773553876754,
+  "lastResponseAt": 1773537754842,
+  "sessionId": null,
+  "sdkSessionId": "8c817310-1fa4-4051-aa70-6b4969e2a81d",
+  "currentNote": "创建写作技能.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

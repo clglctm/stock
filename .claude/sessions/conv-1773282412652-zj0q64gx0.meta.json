@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773282412652-zj0q64gx0",
+  "title": "Create getnews skill",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773282412652,
+  "updatedAt": 1773292001490,
+  "lastResponseAt": 1773291979103,
+  "sessionId": null,
+  "sdkSessionId": "611fbf5e-e77e-4814-b019-6b1581d465d5",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

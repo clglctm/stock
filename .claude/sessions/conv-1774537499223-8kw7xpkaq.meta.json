@@ -1,0 +1,20 @@
+{
+  "id": "conv-1774537499223-8kw7xpkaq",
+  "title": "转换PPT为HTML页面",
+  "titleGenerationStatus": "success",
+  "createdAt": 1774537499223,
+  "updatedAt": 1774537956714,
+  "lastResponseAt": 1774537776023,
+  "sessionId": "ef28298b-7956-43e9-ad6f-12c45885b98a",
+  "sdkSessionId": "ef28298b-7956-43e9-ad6f-12c45885b98a",
+  "currentNote": "《中南院十五五数字化规划》启动会汇报 PPT 串词.md",
+  "usage": {
+    "model": "sonnet[1m]",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 1000000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

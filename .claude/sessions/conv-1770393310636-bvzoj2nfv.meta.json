@@ -1,0 +1,23 @@
+{
+  "id": "conv-1770393310636-bvzoj2nfv",
+  "title": "总结这篇笔记",
+  "titleGenerationStatus": "failed",
+  "createdAt": 1770393310639,
+  "updatedAt": 1770595708356,
+  "lastResponseAt": 1770514586818,
+  "sessionId": null,
+  "sdkSessionId": "f472bb8c-9255-4e30-aea1-71ad25baac4c",
+  "previousSdkSessionIds": [
+    "e1748f24-709d-4dc8-8969-75bf2bc76b86"
+  ],
+  "currentNote": "中电工程关于组织开展 2024—2025 年度数字化先进评选活动的通知.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 52,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 25408,
+    "contextWindow": 200000,
+    "contextTokens": 25460,
+    "percentage": 13
+  }
+}

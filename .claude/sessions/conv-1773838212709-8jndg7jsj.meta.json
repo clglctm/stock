@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773838212709-8jndg7jsj",
+  "title": "编写个人述职报告",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773838212710,
+  "updatedAt": 1773838887055,
+  "lastResponseAt": 1773838418589,
+  "sessionId": null,
+  "sdkSessionId": "7bd987c0-dbdb-4ac5-9336-53ab0bc42e78",
+  "currentNote": "桂林 2025 年工作总结.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

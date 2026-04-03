@@ -1,0 +1,20 @@
+{
+  "id": "conv-1774337947901-j6c6vv2i6",
+  "title": "你好",
+  "titleGenerationStatus": "failed",
+  "createdAt": 1774337947902,
+  "updatedAt": 1774427717958,
+  "lastResponseAt": 1774427715558,
+  "sessionId": null,
+  "sdkSessionId": "e1d5c957-3571-479d-9160-ade26b51e2d0",
+  "currentNote": "2026年度部门例会.md",
+  "usage": {
+    "model": "qwen3",
+    "inputTokens": 42586,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 42586,
+    "percentage": 21
+  }
+}

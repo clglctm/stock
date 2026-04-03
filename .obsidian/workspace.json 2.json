@@ -1,0 +1,359 @@
+{
+  "main": {
+    "id": "82e3a23f08ed9f2a",
+    "type": "split",
+    "children": [
+      {
+        "id": "d797f8921042f279",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "11d7a58eb5135c88",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "领域索引/AI 编程.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "AI 编程"
+            }
+          },
+          {
+            "id": "20ddaac66f1007df",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "领域索引/龙虾 Openclaw.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "龙虾 Openclaw"
+            }
+          },
+          {
+            "id": "9d88b483b177abe5",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Clippings/小白也能看懂的Skill-Creator教程！.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "小白也能看懂的Skill-Creator教程！"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "4e8672f4076f0277",
+    "type": "split",
+    "children": [
+      {
+        "id": "0fd9cbef558e485d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "52b03dc9a520f804",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "byModifiedTime",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "1b9a6c438a99aacc",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": true,
+                "collapseAll": false,
+                "extraContext": true,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "be254edc0fce7c58",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          },
+          {
+            "id": "84e86fa866fcf101",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Markdown格式详解.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Markdown格式详解"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 320,
+    "collapsed": true
+  },
+  "right": {
+    "id": "71db489583c7c7cd",
+    "type": "split",
+    "children": [
+      {
+        "id": "9b7c40e669bdb265",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "3a04d4aebe988c13",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "工作相关提示词收集.md",
+                "collapseAll": false,
+                "extraContext": true,
+                "sortOrder": "byModifiedTime",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "工作相关提示词收集 的反向链接列表"
+            }
+          },
+          {
+            "id": "b9ce5d90918e8142",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "庄子《山木》.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "庄子《山木》 的出链列表"
+            }
+          },
+          {
+            "id": "bc9cb59b58a73990",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "3d19c13e30e55935",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "领域索引/龙虾 Openclaw.md",
+                "followCursor": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "龙虾 Openclaw 的大纲"
+            }
+          },
+          {
+            "id": "18c69fbcdd6b3f7a",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "356107b3c726661d",
+            "type": "leaf",
+            "state": {
+              "type": "file-properties",
+              "state": {
+                "file": "领域索引/龙虾 Openclaw.md"
+              },
+              "icon": "lucide-info",
+              "title": "龙虾 Openclaw的笔记属性"
+            }
+          },
+          {
+            "id": "44477a5fa08d9b03",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "claudian-view",
+              "state": {},
+              "pinned": true,
+              "icon": "bot",
+              "title": "Claudian"
+            }
+          },
+          {
+            "id": "72017e2f9171c5de",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "custom-frames-deepseek",
+              "state": {},
+              "pinned": true,
+              "icon": "lucide-fish",
+              "title": "DeepSeek"
+            }
+          },
+          {
+            "id": "581d11deb0253b23",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "custom-frames-千问",
+              "state": {},
+              "pinned": true,
+              "icon": "lucide-roller-coaster",
+              "title": "千问"
+            }
+          },
+          {
+            "id": "d66a5f8d655da88f",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "custom-frames-gemini",
+              "state": {},
+              "pinned": true,
+              "icon": "lucide-ghost",
+              "title": "custom-frames-gemini"
+            }
+          }
+        ],
+        "currentTab": 6
+      }
+    ],
+    "direction": "horizontal",
+    "width": 531
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "templates:插入模板": false,
+      "bases:新建数据库": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "workspaces:管理工作区布局": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "random-note:开始漫游笔记": false,
+      "audio-recorder:开始/结束录音": false,
+      "switcher:打开快速切换": false,
+      "command-palette:打开命令面板": false,
+      "zk-prefixer:创建时间戳笔记": false,
+      "markdown-importer:打开 Markdown 格式转换器": false,
+      "claudian:Open Claudian": false
+    }
+  },
+  "active": "11d7a58eb5135c88",
+  "lastOpenFiles": [
+    "领域索引/龙虾 Openclaw.md",
+    "Clippings/小白也能看懂的Skill-Creator教程！.md",
+    "Clippings/一个人的AI军团：OpenClaw 多 Agent 配置完全指南.md",
+    "Clippings/OpenClaw多Agent架构：从单兵作战到集团军，玩法的本质提升.md",
+    "Clippings/OpenClaw 进阶实战系列｜第6篇：多 Agent 编排——让多个 AI 分工协作.md",
+    "Clippings/太香了！用 OpenClaw×Obsidian 搭出自媒体第二大脑,效率提高N倍.md",
+    "Clippings/铁柱是你吗：防砸盘、筛牛股！OpenClaw这个隐藏玩法，A股散户请直接抄作业！最近OpenClaw彻底火了，但我发现 90% 的人都用错了！今天直接教你落地玩法：OpenClaw + Tushare Skill。不用写一行代码，张嘴说一句话，自动查A股数据。所有场景都是股民高频需求，直接抄作业，30秒出结果！ AI工具 股票知识 小白来理财话题 股市分析 新手....md",
+    "Clippings/铁柱是你吗：防砸盘、筛牛股！OpenClaw这个隐藏玩法，A股散户请直接抄作业！最近OpenClaw彻底火了，但我发现 90% 的人都用错了！今天直接教你落地玩法：OpenClaw + Tushare Skill。不用写一行代码.md",
+    "Clippings/OpenClaw Memory 深度解析.md",
+    "Clippings/OpenClaw配置Tavily搜索引擎终极指南！告别Brave和Perplexity.md",
+    "Clippings/拾光笔记：上篇｜Token龙虾（OpenClaw）A股实战指南：核心技能+基础指令全拆解 🔥新手必看！用龙虾量化炒A股，告别情绪交易，全是可直接复制的指令股票投资 量化分析 OpenClaw A股 智能选股 一、核心认知 Token龙虾=OpenClaw量化AI，Token=执行指令算力，全程数据驱动、无主观猜测，小白也能科学炒股。 二、上篇核心技能（基础必学） 1....md",
+    "拾光笔记：上篇｜Token龙虾（OpenClaw）A股实战指南：核心技能+基础指令全拆解 🔥新手必看！用龙虾量化炒A股，告别情绪交易，全是可直接复制的指令股票投资 量化分析 OpenClaw A股 智能选股.md",
+    "Clippings/拾光笔记：上篇｜Token龙虾（OpenClaw）A股实战指南：核心技能+基础指令全拆解 🔥新手必看！用龙虾量化炒A股，告别情绪交易，全是可直接复制的指令股票投资 量化分析 OpenClaw A股 智能选股 .md",
+    "Clippings/用 OpenClaw 搭建你的 AI 工作室：多 Agent 协作团队完整配置指南.md",
+    "Clippings/给你的OpenClaw装上全网搜索，Agent-Reach开源免费，全平台适配.md",
+    "Clippings/用 OpenClaw 搭建「多 Agent 协作系统」：架构介绍 + Obsidian 联动.md",
+    "Clippings/原来用Openclaw组建一个agent团队这么简单！.md",
+    "Clippings/Claude Code 配置指南：.claude 文件夹配置技术团队的“必修课”.md",
+    "领域索引/AI 编程.md",
+    "Clippings/Claude Code 处理大型代码库实战策略，从崩溃到效率翻倍的亲身经历.md",
+    "Clippings/🚀 OpenClaw 新版（3.23）小白最强插件组合.md",
+    "2026年度部门例会.md",
+    "全国安全生产和森林草原防灭火视频会议会议精神传达.md",
+    "在openclaw中创建skills.md",
+    "领域索引/职能管理工作.md",
+    "中电联〔2026〕67 号 - 人工智能 + 能源电力典型案例征集.md",
+    "src/components/ProgressBar.tsx",
+    "src/App.tsx",
+    "src/components/SlideDeck.tsx",
+    "src/components/QuoteSlide.tsx",
+    "src/components/ChartSlide.tsx",
+    "src/components/ContentSlide.tsx",
+    "src/components/TitleSlide.tsx",
+    "src/utils/contentParser.ts",
+    "src/styles/animations.ts",
+    "src/utils",
+    "Pasted image 20260324162404.png",
+    "Pasted image 20260324162327.png",
+    "Pasted image 20251004143439.png",
+    "Pasted image 20251004135117.png",
+    "Pasted image 20251002202223.png",
+    "Pasted image 20251002202205.png",
+    "Pasted image 20251002202143.png",
+    "Pasted image 20250923102724.png",
+    "Pasted image 20250923101947.png",
+    "Pasted image 20250923101546.png",
+    "中南院人工智能.canvas",
+    "人工智能项目白板.canvas"
+  ]
+}

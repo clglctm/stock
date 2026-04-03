@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773558166017-kwso21vcc",
+  "title": "Write future outlook content",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773558166018,
+  "updatedAt": 1773558263783,
+  "lastResponseAt": 1773558213175,
+  "sessionId": null,
+  "sdkSessionId": "bedc742c-59e6-48dc-85ab-629f2cb3dcf7",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

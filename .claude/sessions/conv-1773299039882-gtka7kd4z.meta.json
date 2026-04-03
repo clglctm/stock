@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773299039882-gtka7kd4z",
+  "title": "Fetch CSEPDI news",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773299039882,
+  "updatedAt": 1773305266202,
+  "lastResponseAt": 1773305261086,
+  "sessionId": null,
+  "sdkSessionId": "0a52ab2f-2b5e-4225-bcf1-113022b26c1a",
+  "currentNote": "日记/2026-03-12-中南院新闻.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 248,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 164105,
+    "contextWindow": 200000,
+    "contextTokens": 164353,
+    "percentage": 82
+  }
+}

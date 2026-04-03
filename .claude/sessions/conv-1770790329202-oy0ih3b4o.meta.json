@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770790329202-oy0ih3b4o",
+  "title": "Write Learning Insights From Notes",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770790329203,
+  "updatedAt": 1770791703761,
+  "lastResponseAt": 1770790422175,
+  "sessionId": null,
+  "sdkSessionId": "ad434b39-f0b0-491e-a391-c03dd7eed4e3",
+  "currentNote": "“十五五”时期经济社会发展的指导思想、重大原则和根本保证学习心得体会.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 470,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 28928,
+    "contextWindow": 200000,
+    "contextTokens": 29398,
+    "percentage": 15
+  }
+}

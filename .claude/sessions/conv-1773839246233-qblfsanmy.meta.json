@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773839246233-qblfsanmy",
+  "title": "撰写桂林财务述职报告",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773839246234,
+  "updatedAt": 1773839433021,
+  "lastResponseAt": 1773839275039,
+  "sessionId": null,
+  "sdkSessionId": "adde407e-3435-4ec2-b75b-cd9a02b0a4b7",
+  "currentNote": "桂林 2025 年工作总结.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

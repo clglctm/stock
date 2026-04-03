@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770605788642-s7c0ja1qd",
+  "title": "Debug TypeScript File content property",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770605788642,
+  "updatedAt": 1770606887760,
+  "lastResponseAt": 1770606783173,
+  "sessionId": null,
+  "sdkSessionId": "9c02a9ee-bfaa-4c48-bee9-c07a34e503f6",
+  "currentNote": "综合分析结果跟踪.base",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 81,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 58048,
+    "contextWindow": 200000,
+    "contextTokens": 58129,
+    "percentage": 29
+  }
+}

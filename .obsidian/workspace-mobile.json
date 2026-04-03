@@ -1,0 +1,269 @@
+{
+  "main": {
+    "id": "cc8155d217a43bfa",
+    "type": "split",
+    "children": [
+      {
+        "id": "3fde26eadb8498a7",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5c96831eea19db79",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "人工智能学习手册之安装篇.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "人工智能学习手册之安装篇"
+            }
+          },
+          {
+            "id": "84c94f4096048297",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "领域索引/龙虾 Openclaw.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "龙虾 Openclaw"
+            }
+          },
+          {
+            "id": "82cbc975006438b1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "陈立健身计划.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "陈立健身计划"
+            }
+          }
+        ],
+        "currentTab": 2
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "9ba8152a2c2cab7b",
+    "type": "mobile-drawer",
+    "children": [
+      {
+        "id": "fa6a77ec30793819",
+        "type": "leaf",
+        "state": {
+          "type": "file-explorer",
+          "state": {
+            "sortOrder": "alphabetical",
+            "autoReveal": false
+          },
+          "icon": "lucide-folder-closed",
+          "title": "文件列表"
+        }
+      },
+      {
+        "id": "4a3ff35288d5ff33",
+        "type": "leaf",
+        "state": {
+          "type": "search",
+          "state": {
+            "query": "",
+            "matchingCase": false,
+            "explainSearch": false,
+            "collapseAll": false,
+            "extraContext": false,
+            "sortOrder": "alphabetical"
+          },
+          "icon": "lucide-search",
+          "title": "Search"
+        }
+      },
+      {
+        "id": "0d6c9942e72efd5a",
+        "type": "leaf",
+        "state": {
+          "type": "tag",
+          "state": {
+            "sortOrder": "frequency",
+            "useHierarchy": true,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-tags",
+          "title": "Tags"
+        }
+      },
+      {
+        "id": "cd8fe5507ece3e96",
+        "type": "leaf",
+        "state": {
+          "type": "bookmarks",
+          "state": {},
+          "icon": "lucide-bookmark",
+          "title": "Bookmarks"
+        }
+      },
+      {
+        "id": "5da2012748ded4e3",
+        "type": "leaf",
+        "state": {
+          "type": "all-properties",
+          "state": {
+            "sortOrder": "frequency",
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-archive",
+          "title": "All properties"
+        }
+      }
+    ],
+    "currentTab": 0
+  },
+  "right": {
+    "id": "732c40259b0c3596",
+    "type": "mobile-drawer",
+    "children": [
+      {
+        "id": "7be58c88273ec54e",
+        "type": "leaf",
+        "state": {
+          "type": "backlink",
+          "state": {
+            "file": "投资界的”神奇公式“.md",
+            "collapseAll": true,
+            "extraContext": true,
+            "sortOrder": "alphabetical",
+            "showSearch": false,
+            "searchQuery": "",
+            "backlinkCollapsed": false,
+            "unlinkedCollapsed": true
+          },
+          "icon": "links-coming-in",
+          "title": "反向链接"
+        }
+      },
+      {
+        "id": "c418ce23e6c36624",
+        "type": "leaf",
+        "state": {
+          "type": "outgoing-link",
+          "state": {
+            "file": "学习obidian笔记.md",
+            "linksCollapsed": false,
+            "unlinkedCollapsed": true
+          },
+          "icon": "links-going-out",
+          "title": "Outgoing links"
+        }
+      },
+      {
+        "id": "a3b209fb3a7adb52",
+        "type": "leaf",
+        "state": {
+          "type": "outline",
+          "state": {
+            "file": "汇报串词_v2.md",
+            "followCursor": false,
+            "showSearch": false,
+            "searchQuery": ""
+          },
+          "icon": "lucide-list",
+          "title": "大纲"
+        }
+      }
+    ],
+    "currentTab": 2
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "bases:新建数据库": false,
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "markdown-importer:打开 Markdown 格式转换器": false,
+      "zk-prefixer:创建时间戳笔记": false,
+      "random-note:开始漫游笔记": false,
+      "audio-recorder:开始/结束录音": false,
+      "workspaces:管理工作区布局": false,
+      "terminal:Open terminal": false
+    }
+  },
+  "active": "82cbc975006438b1",
+  "lastOpenFiles": [
+    "领域索引/个人信息.md",
+    "领域索引/龙虾 Openclaw.md",
+    "领域索引/AI 编程.md",
+    "Tavily 搜索技能使用说明.md",
+    "Scrapling网页抓取技能使用指南.md",
+    "智谱开发文档.md",
+    "日记/2026-03-21.md",
+    "汇报串词_v2.md",
+    "日记/2026-03-20-新闻汇总.md",
+    "日记/ceec_news_weekly.md",
+    "中能建融光大模型发布相关工作.md",
+    "领域索引/专项工作.md",
+    "汇报串词.md",
+    "中能建融光大模型发布会汇报串词.md",
+    "平乐园地铁站附近美食推荐.md",
+    "日记/2026-03-10.md",
+    "🦞 龙虾操作指南 - 从新手到专家.md",
+    "OpenClaw 使用指南.md",
+    "人工智能学习手册之安装篇.md",
+    "Clippings/36.5K Star! 一个命令行替代4个收费软件，Mac清理免费了.md",
+    "未命名 1.md",
+    "领域索引/IT知识.md",
+    "领域索引/新闻爬虫.md",
+    "领域索引/工作临时信息归档.md",
+    "Clippings/Claude Code 完全指南：使用方式、技巧与最佳实践.md",
+    "Pasted image 20260226055547.png",
+    "Pasted image 20260226082802.png",
+    "Pasted image 20260226083116.png",
+    "Pasted image 20260226083139.png",
+    "Pasted image 20260226082901.png",
+    "Pasted image 20260226082929.png",
+    "2026-02-26 综合分析结果.md",
+    "Pasted image 20260226082736.png",
+    "Pasted image 20260226083019.png",
+    "Pasted image 20260226082957.png",
+    "Pasted image 20260226055613.png",
+    "transcript1.txt",
+    "transcript2.txt",
+    "Clippings",
+    "未命名",
+    "2026年工作文档.base",
+    "2026年笔记索引.base",
+    "2026年个人事务.base",
+    "2026年笔记管理总览.base",
+    "综合分析结果跟踪.base",
+    "中电工程数字化先进评选活动总结.canvas",
+    "2025 年桂林体检报告 1.pdf",
+    "人工智能项目白板.canvas"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "conv-1774147474316-yyzaco4ku",
+  "title": "Greet user",
+  "titleGenerationStatus": "success",
+  "createdAt": 1774147474316,
+  "updatedAt": 1774147478839,
+  "lastResponseAt": 1774147478839,
+  "sessionId": null,
+  "sdkSessionId": "df32a6e2-6aab-4b98-83da-b940031179d9",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

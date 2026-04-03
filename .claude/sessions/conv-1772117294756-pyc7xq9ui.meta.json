@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772117294756-pyc7xq9ui",
+  "title": "Generate party activity insights from learning ...",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772117294760,
+  "updatedAt": 1772134433546,
+  "lastResponseAt": 1772117517596,
+  "sessionId": null,
+  "sdkSessionId": "d6728545-47f9-471b-9dc4-d2989f6893ad",
+  "currentNote": "2026 年 2 月学习内容.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

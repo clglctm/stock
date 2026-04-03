@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772876763411-rjpsmhiaf",
+  "title": "Acknowledge greeting",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772876763411,
+  "updatedAt": 1772882815637,
+  "lastResponseAt": 1772876773272,
+  "sessionId": null,
+  "sdkSessionId": "34883b0a-79f4-4ed0-bb25-b663e0bf071a",
+  "currentNote": "人工智能学习手册之安装篇.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

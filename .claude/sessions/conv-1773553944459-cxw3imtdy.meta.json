@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773553944459-cxw3imtdy",
+  "title": "Create enterprise AI implementation outline",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773553944460,
+  "updatedAt": 1773554998747,
+  "lastResponseAt": 1773554892348,
+  "sessionId": null,
+  "sdkSessionId": "66393c53-87f0-4962-847d-5938eb52358e",
+  "currentNote": "创建写作技能.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

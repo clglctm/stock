@@ -13,16 +13,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.services.lstm_knn.service import LstmKnnService
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-
-
-def get_service(db: Session = Depends(get_db)) -> LstmKnnService:
-    """获取 LSTM-KNN 服务实例"""
-    return LstmKnnService(db=db)
 
 
 @router.post("/predict")
@@ -31,10 +25,10 @@ async def predict(
     period: str = Query("daily", description="数据周期 (daily/weekly/monthly)"),
     horizons: str = Query("1,2,3", description="预测天数，逗号分隔"),
     model_version: Optional[str] = Query(None, description="模型版本（默认使用最新）"),
-    service: LstmKnnService = Depends(get_service),
+    db: Session = Depends(get_db),
 ):
     """
-    执行 LSTM-KNN 预测
+    执行 LSTM 预测
 
     ### 参数
     - **stock_code**: 股票代码（必填）
@@ -48,28 +42,20 @@ async def predict(
         "success": true,
         "stock_code": "000001",
         "stock_name": "平安银行",
-        "current_price": 12.34,
         "predictions": [
             {
                 "horizon": 1,
-                "predicted_price": 12.56,
-                "change_percent": 1.78
+                "predicted_price": 15.23,
+                "change_percent": 0.023
             },
             {
                 "horizon": 2,
-                "predicted_price": 12.78,
-                "change_percent": 3.56
-            },
-            {
-                "horizon": 3,
-                "predicted_price": 12.45,
-                "change_percent": 0.89
+                "predicted_price": 15.45,
+                "change_percent": 0.045
             }
         ],
-        "signal": "BUY",
-        "confidence": 0.75,
         "model_version": "v20260402_143022",
-        "prediction_time": "2026-04-02T14:30:22"
+        "prediction_time": "2026-04-02T15:30:00"
     }
     ```
     """
@@ -77,226 +63,144 @@ async def predict(
         # 解析预测天数
         horizon_list = [int(x.strip()) for x in horizons.split(",")]
 
-        # 构建预测请求
-        from app.schemas.lstm_knn_schema import PredictionRequest
-        request = PredictionRequest(
+        # 导入新系统预测器
+        from app.services.lstm_new.predictor import LSTMPredictor
+        from app.services.lstm_new.gru_model import GRUPredictor
+        from app.services.lstm_new.config import GRUConfig
+        from app.services.stock_service import StockDataService
+
+        # 获取股票数据
+        stock_service = StockDataService()
+        kline_data = await stock_service.get_stock_kline_data(
             stock_code=stock_code,
             period=period,
-            horizons=horizon_list,
-            model_version=model_version,
+            start_date=None,
+            end_date=None,
+            limit=500
         )
 
+        if not kline_data or len(kline_data) < 250:
+            raise HTTPException(
+                status_code=400,
+                detail=f"数据不足：需要至少 250 天数据，实际获取 {len(kline_data) if kline_data else 0} 条"
+            )
+
+        # 获取股票名称
+        stock_name = kline_data[0].get("stock_name", "") if isinstance(kline_data[0], dict) else ""
+
+        # 加载模型
+        import os
+        from pathlib import Path
+
+        model_dir = Path(f"backend/backend/models/lstm_new/{stock_code}")
+        if not model_dir.exists():
+            raise HTTPException(
+                status_code=404,
+                detail=f"未找到模型：{stock_code}，请先训练模型"
+            )
+
+        # 查找模型文件
+        if model_version:
+            model_file = model_dir / f"model_{model_version}.pt"
+        else:
+            # 使用最新模型
+            model_files = sorted(model_dir.glob("model_*.pt"), key=lambda x: x.stat().st_mtime, reverse=True)
+            if not model_files:
+                raise HTTPException(status_code=404, detail="未找到任何模型文件")
+            model_file = model_files[0]
+            model_version = model_file.stem.replace("model_", "")
+
+        if not model_file.exists():
+            raise HTTPException(status_code=404, detail=f"模型文件不存在：{model_file}")
+
+        # 创建配置和模型
+        config = GRUConfig(
+            input_size=13,
+            hidden_size=64,
+            num_layers=1,
+            dropout=0.1,
+            sequence_length=60,
+            prediction_horizons=horizon_list,
+        )
+
+        model = GRUPredictor(config)
+
+        # 加载模型权重
+        import torch
+        model.load_state_dict(torch.load(model_file, map_location=torch.device('cpu'), weights_only=True))
+
+        # 创建预测器
+        predictor = LSTMPredictor(model, config)
+
+        # 准备预测数据
+        from app.services.lstm_new.feature_engineering import prepare_features
+        from app.services.lstm_new.data_loader import LSTMDataLoader
+
+        features_df = prepare_features(kline_data)
+        if features_df is None:
+            raise HTTPException(status_code=500, detail="特征工程失败")
+
         # 执行预测
-        response = await service.predict(request)
+        predictions = await predictor.predict(features_df)
 
         # 格式化返回结果
-        predictions = []
+        formatted_predictions = []
         for i, horizon in enumerate(horizon_list):
-            pred_price = getattr(response, f"prediction_{horizon}d_price", None)
-            change_pct = getattr(response, f"change_percent_{horizon}d", None)
-            predictions.append({
-                "horizon": horizon,
-                "predicted_price": float(pred_price) if pred_price else None,
-                "change_percent": float(change_pct) if change_pct else None,
-            })
-
-        # 判断信号（基于 1 天预测）
-        signal = "HOLD"
-        confidence = 0.5
-        if predictions:
-            first_pred = predictions[0]
-            change_pct = first_pred.get("change_percent", 0) or 0
-            if change_pct > 2:
-                signal = "STRONG_BUY"
-                confidence = 0.8
-            elif change_pct > 0.5:
-                signal = "BUY"
-                confidence = 0.65
-            elif change_pct < -2:
-                signal = "STRONG_SELL"
-                confidence = 0.8
-            elif change_pct < -0.5:
-                signal = "SELL"
-                confidence = 0.65
+            if i < len(predictions):
+                formatted_predictions.append({
+                    "horizon": horizon,
+                    "predicted_price": float(predictions[i]["price"]) if isinstance(predictions[i], dict) else float(predictions[i]),
+                    "change_percent": float(predictions[i]["change_percent"]) if isinstance(predictions[i], dict) else None,
+                })
 
         return {
             "success": True,
             "stock_code": stock_code,
-            "stock_name": response.stock_name,
-            "current_price": float(response.current_price) if response.current_price else None,
-            "predictions": predictions,
-            "signal": signal,
-            "confidence": confidence,
-            "model_version": response.model_version,
+            "stock_name": stock_name,
+            "predictions": formatted_predictions,
+            "model_version": model_version,
             "prediction_time": datetime.now().isoformat(),
-            "additional_info": {
-                "rmse": float(response.rmse) if hasattr(response, 'rmse') and response.rmse else None,
-                "direction_accuracy": float(response.direction_accuracy) if hasattr(response, 'direction_accuracy') and response.direction_accuracy else None,
-            }
         }
 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=f"模型不存在：{e}")
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception(f"预测失败：{e}")
         raise HTTPException(status_code=500, detail=f"预测失败：{e}")
 
 
-@router.post("/predict/batch")
-async def predict_batch(
-    stock_codes: str = Query(..., description="股票代码列表，逗号分隔"),
-    period: str = Query("daily", description="数据周期"),
-    horizons: str = Query("1,2,3", description="预测天数，逗号分隔"),
-    signal_threshold: float = Query(1.0, ge=0, le=5, description="信号强度阈值（%）"),
-    max_workers: int = Query(8, ge=1, le=16, description="并发数（1-16）"),
-    service: LstmKnnService = Depends(get_service),
+@router.get("/predictions")
+async def get_predictions(
+    stock_code: str = Query(..., description="股票代码"),
+    limit: int = Query(10, ge=1, le=100, description="返回最近 N 条预测"),
+    db: Session = Depends(get_db),
 ):
     """
-    批量预测
+    获取历史预测记录
 
     ### 参数
-    - **stock_codes**: 股票代码列表，逗号分隔（必填）
-    - **period**: 数据周期（默认：daily）
-    - **horizons**: 预测天数列表（默认：1,2,3）
-    - **signal_threshold**: 信号强度阈值，只返回超过阈值的股票（默认：1.0%）
-    - **max_workers**: 并发预测线程数（默认：8，范围：1-16）
+    - **stock_code**: 股票代码
+    - **limit**: 返回最近 N 条预测（默认：10）
 
     ### 返回
     ```json
     {
         "success": true,
-        "total_stocks": 100,
-        "predictions": 95,
-        "strong_signals": [
-            {
-                "stock_code": "000001",
-                "stock_name": "平安银行",
-                "signal": "BUY",
-                "confidence": 0.75,
-                "change_percent_1d": 1.78
-            }
-        ],
-        "duration_seconds": 120
+        "predictions": [...]
     }
     ```
     """
     try:
-        # 解析股票代码列表
-        codes = [s.strip() for s in stock_codes.split(",") if s.strip()]
-        if not codes:
-            raise ValueError("股票代码列表不能为空")
-
-        # 解析预测天数
-        horizon_list = [int(x.strip()) for x in horizons.split(",")]
-
-        # 执行批量预测
-        from app.schemas.lstm_knn_schema import BatchRunResponse
-        response: BatchRunResponse = await service.run_batch_prediction(
-            period=period,
-            horizons=horizon_list,
-            stock_codes=codes,
-            max_workers=max_workers,
-        )
-
-        # 获取信号列表
-        signals_response = await service.get_latest_signals()
-
-        # 过滤强信号
-        strong_signals = []
-        for signal in signals_response.signals:
-            change_pct = signal.change_percent_1d or 0
-            if abs(change_pct) >= signal_threshold:
-                signal_type = "BUY" if change_pct > 0 else "SELL"
-                if abs(change_pct) >= 2:
-                    signal_type = "STRONG_" + signal_type
-                strong_signals.append({
-                    "stock_code": signal.stock_code,
-                    "stock_name": signal.stock_name,
-                    "signal": signal_type,
-                    "confidence": abs(change_pct) / 5,  # 简单置信度计算
-                    "change_percent_1d": float(change_pct),
-                    "current_price": float(signal.current_price) if signal.current_price else None,
-                    "prediction_1d_price": float(signal.prediction_1d_price) if signal.prediction_1d_price else None,
-                })
-
+        # TODO: 从数据库获取历史预测记录
+        # 目前返回空列表
         return {
             "success": True,
-            "total_stocks": response.total_stocks,
-            "predictions": response.completed,
-            "failures": response.failures,
-            "strong_signals": strong_signals[:50],  # 限制返回数量
-            "strong_signals_count": len(strong_signals),
-            "duration_seconds": response.duration_seconds,
-        }
-
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        logger.exception(f"批量预测失败：{e}")
-        raise HTTPException(status_code=500, detail=f"批量预测失败：{e}")
-
-
-@router.get("/signals/latest")
-async def get_latest_signals(
-    limit: int = Query(50, ge=1, le=200, description="返回数量限制"),
-    signal_type: Optional[str] = Query(None, description="信号类型 (BUY/SELL/STRONG_BUY/STRONG_SELL)"),
-    service: LstmKnnService = Depends(get_service),
-):
-    """
-    获取最新预测信号
-
-    ### 参数
-    - **limit**: 返回数量限制（默认：50，范围：1-200）
-    - **signal_type**: 信号类型过滤（可选）
-
-    ### 返回
-    ```json
-    {
-        "success": true,
-        "batch_time": "2026-04-02T14:30:22",
-        "total": 50,
-        "signals": [...]
-    }
-    ```
-    """
-    try:
-        response = await service.get_latest_signals()
-
-        signals = []
-        for signal in response.signals:
-            # 信号类型过滤
-            change_pct = signal.change_percent_1d or 0
-            if signal_type:
-                if signal_type == "BUY" and change_pct <= 0:
-                    continue
-                if signal_type == "SELL" and change_pct >= 0:
-                    continue
-                if signal_type == "STRONG_BUY" and change_pct < 2:
-                    continue
-                if signal_type == "STRONG_SELL" and change_pct > -2:
-                    continue
-
-            signals.append({
-                "stock_code": signal.stock_code,
-                "stock_name": signal.stock_name,
-                "change_percent_1d": float(change_pct),
-                "change_percent_2d": float(signal.change_percent_2d) if signal.change_percent_2d else None,
-                "change_percent_3d": float(signal.change_percent_3d) if signal.change_percent_3d else None,
-                "current_price": float(signal.current_price) if signal.current_price else None,
-                "prediction_1d_price": float(signal.prediction_1d_price) if signal.prediction_1d_price else None,
-                "prediction_2d_price": float(signal.prediction_2d_price) if signal.prediction_2d_price else None,
-                "prediction_3d_price": float(signal.prediction_3d_price) if signal.prediction_3d_price else None,
-            })
-
-        return {
-            "success": True,
-            "batch_time": response.batch_time.isoformat() if response.batch_time else None,
-            "total": len(signals),
-            "signals": signals[:limit],
+            "predictions": [],
+            "message": "历史预测记录功能开发中",
         }
 
     except Exception as e:
-        logger.exception(f"获取信号失败：{e}")
-        raise HTTPException(status_code=500, detail=f"获取信号失败：{e}")
+        logger.exception(f"获取历史预测失败：{e}")
+        raise HTTPException(status_code=500, detail=f"获取历史预测失败：{e}")

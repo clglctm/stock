@@ -1,0 +1,18 @@
+# GetNews 配置文件
+# 这是可选配置文件，默认值已在脚本中设置
+
+# Obsidian 笔记本路径
+obsidian_vault: "/Users/chenli/Library/Mobile Documents/iCloud~md~obsidian/Documents/iCloud笔记本"
+
+# 日记文件夹名称
+diary_folder: "日记"
+
+# 摘要长度配置
+max_summary_length: 150  # 最大字数
+min_summary_length: 130  # 最小字数
+
+# 超时时间（秒）
+timeout: 30
+
+# 是否启用详细日志
+verbose: false

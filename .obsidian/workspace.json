@@ -1,0 +1,365 @@
+{
+  "main": {
+    "id": "82e3a23f08ed9f2a",
+    "type": "split",
+    "children": [
+      {
+        "id": "d797f8921042f279",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "11d7a58eb5135c88",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "参考文档/股票分析软件编程笔记.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "股票分析软件编程笔记"
+            }
+          },
+          {
+            "id": "0bbf958caff92111",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "算法重构实施方案.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "算法重构实施方案"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "4e8672f4076f0277",
+    "type": "split",
+    "children": [
+      {
+        "id": "0fd9cbef558e485d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "52b03dc9a520f804",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "byModifiedTime",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "1b9a6c438a99aacc",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": true,
+                "collapseAll": false,
+                "extraContext": true,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "be254edc0fce7c58",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          },
+          {
+            "id": "84e86fa866fcf101",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Markdown格式详解.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
+              "icon": "lucide-file",
+              "title": "Markdown格式详解"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 216,
+    "collapsed": true
+  },
+  "right": {
+    "id": "71db489583c7c7cd",
+    "type": "split",
+    "children": [
+      {
+        "id": "9b7c40e669bdb265",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "3a04d4aebe988c13",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "工作相关提示词收集.md",
+                "collapseAll": false,
+                "extraContext": true,
+                "sortOrder": "byModifiedTime",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "工作相关提示词收集 的反向链接列表"
+            }
+          },
+          {
+            "id": "b9ce5d90918e8142",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "庄子《山木》.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "庄子《山木》 的出链列表"
+            }
+          },
+          {
+            "id": "bc9cb59b58a73990",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "3d19c13e30e55935",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "领域索引/龙虾 Openclaw.md",
+                "followCursor": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "龙虾 Openclaw 的大纲"
+            }
+          },
+          {
+            "id": "18c69fbcdd6b3f7a",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "356107b3c726661d",
+            "type": "leaf",
+            "state": {
+              "type": "file-properties",
+              "state": {
+                "file": "领域索引/龙虾 Openclaw.md"
+              },
+              "icon": "lucide-info",
+              "title": "龙虾 Openclaw的笔记属性"
+            }
+          },
+          {
+            "id": "031cf8dea64abb87",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "terminal:terminal",
+              "state": {
+                "terminal:terminal": {
+                  "cwd": "/Users/chenli/Desktop/AI 编程/股票分析",
+                  "focus": false,
+                  "profile": {
+                    "args": [
+                      "--login"
+                    ],
+                    "executable": "/bin/zsh",
+                    "followTheme": true,
+                    "name": "",
+                    "platforms": {
+                      "darwin": true
+                    },
+                    "pythonExecutable": "python3",
+                    "restoreHistory": false,
+                    "rightClickAction": "copyPaste",
+                    "successExitCodes": [
+                      "0",
+                      "SIGINT",
+                      "SIGTERM"
+                    ],
+                    "terminalOptions": {
+                      "fontSize": 18,
+                      "documentOverride": null
+                    },
+                    "type": "integrated",
+                    "useWin32Conhost": true
+                  },
+                  "serial": null
+                }
+              },
+              "pinned": true,
+              "icon": "terminal",
+              "title": "终端：⠂ Continue project management planning work"
+            }
+          },
+          {
+            "id": "44477a5fa08d9b03",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "claudian-view",
+              "state": {},
+              "pinned": true,
+              "icon": "bot",
+              "title": "Claudian"
+            }
+          },
+          {
+            "id": "72017e2f9171c5de",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "custom-frames-deepseek",
+              "state": {},
+              "pinned": true,
+              "icon": "lucide-fish",
+              "title": "DeepSeek"
+            }
+          }
+        ],
+        "currentTab": 6
+      }
+    ],
+    "direction": "horizontal",
+    "width": 855.5
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "templates:插入模板": false,
+      "bases:新建数据库": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "workspaces:管理工作区布局": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "random-note:开始漫游笔记": false,
+      "audio-recorder:开始/结束录音": false,
+      "switcher:打开快速切换": false,
+      "command-palette:打开命令面板": false,
+      "zk-prefixer:创建时间戳笔记": false,
+      "markdown-importer:打开 Markdown 格式转换器": false,
+      "claudian:Open Claudian": false,
+      "terminal:Open terminal": false,
+      "vscode-editor:新建代码文件": false
+    }
+  },
+  "active": "11d7a58eb5135c88",
+  "lastOpenFiles": [
+    "backend/venv_clean/lib/python3.13/site-packages/anyio/_backends/__pycache__/_asyncio.cpython-313.pyc",
+    "backend/venv_clean/lib/python3.13/site-packages/anyio/_backends/__pycache__/__init__.cpython-313.pyc",
+    "backend/venv_clean/lib/python3.13/site-packages/anyio/_backends/__pycache__",
+    "参考文档/股票分析软件编程笔记.md",
+    "backend/docs/legacy_system_removal_plan.md",
+    "backend/scripts/accuracy_comparison.py",
+    "backend/scripts/simple_benchmark.py",
+    "backend/memory/api_expert.md",
+    "backend/memory/test_expert.md",
+    "backend/memory/backend_developer.md",
+    "backend/memory/frontend_designer.md",
+    "backend/memory/dqn_expert.md",
+    "backend/memory/lstm_expert.md",
+    "backend/memory/knn_expert.md",
+    "backend/memory/project_manager.md",
+    "backend/memory/README.md",
+    "算法重构实施方案.md",
+    "KNN 新系统实施总结.md",
+    "backend/docs/knn_new_implementation_report_20260402.md",
+    "backend/scripts/benchmark_knn_new.py",
+    "backend/venv/lib/python3.14/site-packages/anyio/_backends/__pycache__/_asyncio.cpython-314.pyc",
+    "backend/venv/lib/python3.14/site-packages/anyio/_backends/__pycache__/__init__.cpython-314.pyc",
+    "backend/venv/lib/python3.14/site-packages/anyio/_backends/__pycache__",
+    "backend/app/services/knn/ann/__pycache__/hnsw_index.cpython-314.pyc",
+    "backend/app/services/knn/ann/__pycache__/faiss_enhanced.cpython-314.pyc",
+    "backend/docs/lstm_expert_week2_progress.md",
+    "CLAUDE.md",
+    "backend/docs/knn_new_architecture_report.md",
+    "backend/memory/knn_prediction_fixes.md",
+    "backend/docs/optimization_implementation_complete_20260401.md",
+    "backend/docs/backtest_validation_report_20260401.md",
+    "backend/docs/phase2_optimization_complete_20260401.md",
+    "backend/docs/optimization_summary_20260401.md",
+    "沟通记录.md",
+    "CLAUDE_errors_log.md",
+    "backend/docs/lstm_knn_optimization_summary_20260331.md",
+    "Pasted image 20260328210551.png",
+    "Pasted image 20260324162404.png",
+    "Pasted image 20260324162327.png",
+    "Pasted image 20251004143439.png",
+    "Pasted image 20251004135117.png",
+    "Pasted image 20251002202223.png",
+    "Pasted image 20251002202205.png",
+    "Pasted image 20251002202143.png",
+    "Pasted image 20250923102724.png",
+    "Pasted image 20250923101947.png",
+    "中南院人工智能.canvas",
+    "人工智能项目白板.canvas"
+  ]
+}

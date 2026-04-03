@@ -1,0 +1,19 @@
+{
+  "id": "conv-1771898989356-qgw3zh8v5",
+  "title": "你好",
+  "titleGenerationStatus": "failed",
+  "createdAt": 1771898989356,
+  "updatedAt": 1772056875000,
+  "lastResponseAt": 1771981994103,
+  "sessionId": null,
+  "sdkSessionId": "a43d898a-9462-4250-99a9-18f8f7d78828",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

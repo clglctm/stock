@@ -1,0 +1,41 @@
+{
+  "frames": [
+    {
+      "url": "https://chat.deepseek.com",
+      "displayName": "DeepSeek",
+      "icon": "fish",
+      "hideOnMobile": true,
+      "addRibbonIcon": false,
+      "openInCenter": false,
+      "zoomLevel": 1,
+      "forceIframe": false,
+      "customCss": "",
+      "customJs": ""
+    },
+    {
+      "url": "https://gemini.google.com/app",
+      "displayName": "Gemini",
+      "icon": "sparkles",
+      "hideOnMobile": true,
+      "addRibbonIcon": false,
+      "openInCenter": false,
+      "zoomLevel": 1,
+      "forceIframe": false,
+      "customCss": "",
+      "customJs": ""
+    },
+    {
+      "url": "https://www.qianwen.com",
+      "displayName": "千问",
+      "icon": "roller-coaster",
+      "hideOnMobile": true,
+      "addRibbonIcon": false,
+      "openInCenter": false,
+      "zoomLevel": 1,
+      "forceIframe": false,
+      "customCss": "",
+      "customJs": ""
+    }
+  ],
+  "padding": 5
+}

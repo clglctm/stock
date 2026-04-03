@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773556214020-btlssz4i8",
+  "title": "Execute writer-go for success factors",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773556214021,
+  "updatedAt": 1773556303560,
+  "lastResponseAt": 1773556281015,
+  "sessionId": null,
+  "sdkSessionId": "c8dee375-4042-4a7e-a852-af1e3124ddb8",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773380754102-0qwd3su41",
+  "title": "Process CSE/PDI news",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773380754103,
+  "updatedAt": 1773499584047,
+  "lastResponseAt": 1773380857308,
+  "sessionId": null,
+  "sdkSessionId": "274a47b9-59d2-4c7b-9b31-a42defbaed40",
+  "currentNote": "如何创建自己的 SKILL.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

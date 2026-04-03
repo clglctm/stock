@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773555723666-yxanqr4al",
+  "title": "Write progressive transformation framework",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773555723666,
+  "updatedAt": 1773555968466,
+  "lastResponseAt": 1773555840855,
+  "sessionId": null,
+  "sdkSessionId": "dc771793-75cb-4e0b-8fc0-dd736c6cec27",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

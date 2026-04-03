@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773558279303-6ljz4gu84",
+  "title": "审核未来展望文章",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773558279303,
+  "updatedAt": 1773558355846,
+  "lastResponseAt": 1773558334121,
+  "sessionId": null,
+  "sdkSessionId": "e5aa12c6-05fa-4145-b15f-cf3782a858d5",
+  "currentNote": "企业落地人工智能实践指南/未来展望.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773992294828-w59uueivg",
+  "title": "Get current news",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773992294829,
+  "updatedAt": 1773994702635,
+  "lastResponseAt": 1773994611256,
+  "sessionId": null,
+  "sdkSessionId": "0bc72137-0a09-4c06-821f-91a275076a88",
+  "currentNote": "日记/2026-03-20.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

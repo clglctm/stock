@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773022021856-h9n12284r",
+  "title": "翻译笔记为中文",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773022021857,
+  "updatedAt": 1773130336505,
+  "lastResponseAt": 1773022107529,
+  "sessionId": null,
+  "sdkSessionId": "29395bab-17d8-4677-862e-e27a8188e1a6",
+  "currentNote": "Clippings/Troubleshooting.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

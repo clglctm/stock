@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773499612331-7oeft7f88",
+  "title": "List available skills让我先使用 `using-superpowers` ...",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773499612331,
+  "updatedAt": 1773534862180,
+  "lastResponseAt": 1773500021335,
+  "sessionId": null,
+  "sdkSessionId": "5cfc16c7-0f21-4a82-a77a-0c91095ac8a1",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

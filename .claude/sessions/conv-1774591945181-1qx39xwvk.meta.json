@@ -1,0 +1,19 @@
+{
+  "id": "conv-1774591945181-1qx39xwvk",
+  "title": "/getnews",
+  "titleGenerationStatus": "failed",
+  "createdAt": 1774591945185,
+  "updatedAt": 1774594787671,
+  "lastResponseAt": 1774594595101,
+  "sessionId": "237e71e7-4129-4419-9a7e-05b5fce649f9",
+  "sdkSessionId": "237e71e7-4129-4419-9a7e-05b5fce649f9",
+  "usage": {
+    "model": "sonnet[1m]",
+    "inputTokens": 190727,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 1000000,
+    "contextTokens": 190727,
+    "percentage": 19
+  }
+}

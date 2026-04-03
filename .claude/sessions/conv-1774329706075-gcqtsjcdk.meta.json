@@ -1,0 +1,23 @@
+{
+  "id": "conv-1774329706075-gcqtsjcdk",
+  "title": "Generate insights from learning materials",
+  "titleGenerationStatus": "success",
+  "createdAt": 1774329706076,
+  "updatedAt": 1774337233631,
+  "lastResponseAt": 1774336884727,
+  "sessionId": null,
+  "sdkSessionId": "b3c21aac-a8fe-4cd5-921e-9bd76ff5745d",
+  "previousSdkSessionIds": [
+    "e39f2b14-da1d-4966-91e8-afa9e6491efa"
+  ],
+  "currentNote": "3月份党员组织生活.md",
+  "usage": {
+    "model": "qwen3",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

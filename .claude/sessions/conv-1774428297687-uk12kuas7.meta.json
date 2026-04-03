@@ -1,0 +1,20 @@
+{
+  "id": "conv-1774428297687-uk12kuas7",
+  "title": "你好",
+  "titleGenerationStatus": "failed",
+  "createdAt": 1774428297687,
+  "updatedAt": 1774428652435,
+  "lastResponseAt": 1774428554140,
+  "sessionId": null,
+  "sdkSessionId": "b9b643e6-afd2-4783-b88a-b0c77a8afa63",
+  "currentNote": "2026年度部门例会.md",
+  "usage": {
+    "model": "haiku",
+    "inputTokens": 42064,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 42064,
+    "percentage": 21
+  }
+}

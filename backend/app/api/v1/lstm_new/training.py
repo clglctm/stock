@@ -13,16 +13,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.services.lstm_knn.service import LstmKnnService
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-
-
-def get_service(db: Session = Depends(get_db)) -> LstmKnnService:
-    """获取 LSTM-KNN 服务实例"""
-    return LstmKnnService(db=db)
 
 
 @router.post("/train")
@@ -32,10 +26,10 @@ async def train_model(
     horizons: str = Query("1,2,3", description="预测天数，逗号分隔"),
     force: bool = Query(False, description="是否强制重新训练"),
     client_id: Optional[str] = Query(None, description="WebSocket 客户端 ID"),
-    service: LstmKnnService = Depends(get_service),
+    db: Session = Depends(get_db),
 ):
     """
-    训练单个股票的 LSTM-KNN 模型
+    训练单个股票的 LSTM 模型
 
     ### 参数
     - **stock_code**: 股票代码（必填）
@@ -66,18 +60,73 @@ async def train_model(
         # 解析预测天数
         horizon_list = [int(x.strip()) for x in horizons.split(",")]
 
-        # 构建训练请求
-        from app.schemas.lstm_knn_schema import TrainingRequest
-        request = TrainingRequest(
+        # 导入新系统训练器
+        from app.services.lstm_new.trainer import LSTMTrainer
+        from app.services.lstm_new.gru_model import GRUPredictor
+        from app.services.lstm_new.config import GRUConfig
+        from app.services.stock_service import StockDataService
+
+        # 获取数据
+        stock_service = StockDataService()
+        kline_data = await stock_service.get_stock_kline_data(
             stock_code=stock_code,
             period=period,
-            horizons=horizon_list,
-            force_retrain=force,
-            client_id=client_id,
+            start_date=None,
+            end_date=None,
+            limit=500
         )
 
+        if not kline_data or len(kline_data) < 250:
+            raise HTTPException(
+                status_code=400,
+                detail=f"数据不足：需要至少 250 天数据，实际获取 {len(kline_data) if kline_data else 0} 条"
+            )
+
+        # 创建配置和模型
+        config = GRUConfig(
+            input_size=13,
+            hidden_size=64,
+            num_layers=1,
+            dropout=0.1,
+            sequence_length=60,
+            prediction_horizons=horizon_list,
+            learning_rate=1e-3,
+            batch_size=32,
+            epochs=50,
+            early_stopping_patience=10,
+        )
+
+        model = GRUPredictor(config)
+
+        # 创建训练器
+        trainer = LSTMTrainer(model, config)
+
+        # 准备训练数据
+        from app.services.lstm_new.feature_engineering import prepare_features
+        from app.services.lstm_new.data_loader import LSTMDataLoader
+
+        # 提取特征
+        features_df = prepare_features(kline_data)
+        if features_df is None or len(features_df) < 250:
+            raise HTTPException(
+                status_code=400,
+                detail="特征工程失败：数据不足或格式错误"
+            )
+
+        # 创建数据加载器
+        data_loader = LSTMDataLoader(features_df, config)
+        train_loader, val_loader = data_loader.get_dataloaders()
+
         # 执行训练
-        response = await service.train_model(request)
+        metrics = await trainer.train(train_loader, val_loader)
+
+        # 保存模型
+        model_dir = f"backend/backend/models/lstm_new/{stock_code}"
+        import os
+        os.makedirs(model_dir, exist_ok=True)
+        model_version = f"v{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        model_path = f"{model_dir}/model_{model_version}.pt"
+        trainer.save_model(model_path)
 
         return {
             "success": True,
@@ -85,17 +134,20 @@ async def train_model(
             "stock_code": stock_code,
             "period": period,
             "horizons": horizon_list,
-            "training_time_seconds": response.duration_seconds,
+            "training_time_seconds": metrics.get("training_time", 0),
             "metrics": {
-                "rmse": float(response.rmse),
-                "mae": float(response.mae),
-                "direction_accuracy": float(response.direction_accuracy),
+                "rmse": float(metrics.get("rmse", 0)),
+                "mae": float(metrics.get("mae", 0)),
+                "direction_accuracy": float(metrics.get("direction_accuracy", 0)),
             },
-            "model_version": response.model_version,
+            "model_version": model_version,
+            "model_path": model_path,
         }
 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception(f"训练失败：{e}")
         raise HTTPException(status_code=500, detail=f"训练失败：{e}")
@@ -109,7 +161,7 @@ async def train_batch(
     force: bool = Query(False, description="是否强制重新训练"),
     max_workers: int = Query(4, ge=1, le=16, description="并发数（1-16）"),
     background_tasks: BackgroundTasks = None,
-    service: LstmKnnService = Depends(get_service),
+    db: Session = Depends(get_db),
 ):
     """
     批量训练多个股票
@@ -143,31 +195,39 @@ async def train_batch(
         # 生成任务 ID
         task_id = f"batch_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
 
-        # TODO: 实现后台任务支持
-        # 目前直接执行并返回结果
+        # 统计信息
+        stats = {
+            "total_stocks": len(codes),
+            "successful": 0,
+            "failed": 0,
+            "skipped": 0,
+            "errors": [],
+        }
 
-        from backend.scripts.train_lstm import train_batch as run_batch_training
-
-        # 执行批量训练（异步）
-        stats = await run_batch_training(
-            service=service,
-            stock_codes=codes,
-            period=period,
-            horizons=horizon_list,
-            force=force,
-            max_workers=max_workers,
-        )
+        # 逐个训练（简化实现，实际应该用后台任务）
+        for code in codes:
+            try:
+                await train_model(
+                    stock_code=code,
+                    period=period,
+                    horizons=horizons,
+                    force=force,
+                    db=db
+                )
+                stats["successful"] += 1
+            except Exception as e:
+                stats["failed"] += 1
+                stats["errors"].append(f"{code}: {str(e)}")
 
         return {
             "success": True,
             "task_id": task_id,
-            "total_stocks": stats.total_stocks,
-            "successful": stats.successful,
-            "failed": stats.failed,
-            "skipped": stats.skipped,
-            "total_duration_seconds": round(stats.total_duration, 2),
-            "success_rate": stats.success_rate,
-            "errors": stats.errors[-5:],  # 返回最近 5 个错误
+            "total_stocks": stats["total_stocks"],
+            "successful": stats["successful"],
+            "failed": stats["failed"],
+            "skipped": stats["skipped"],
+            "success_rate": stats["successful"] / stats["total_stocks"] if stats["total_stocks"] > 0 else 0,
+            "errors": stats["errors"][-5:],  # 返回最近 5 个错误
         }
 
     except ValueError as e:
@@ -181,7 +241,7 @@ async def train_batch(
 async def get_training_status(
     stock_code: str = Query(..., description="股票代码"),
     period: str = Query("daily", description="数据周期"),
-    service: LstmKnnService = Depends(get_service),
+    db: Session = Depends(get_db),
 ):
     """
     获取训练状态和模型信息
@@ -206,25 +266,38 @@ async def get_training_status(
     ```
     """
     try:
-        from app.schemas.lstm_knn_schema import ModelListResponse
-        response: ModelListResponse = await service.list_models(stock_code, period)
+        import os
+        import json
+        from pathlib import Path
+
+        model_dir = Path(f"backend/backend/models/lstm_new/{stock_code}")
+        models = []
+
+        if model_dir.exists():
+            for model_file in model_dir.glob("model_*.pt"):
+                version = model_file.stem.replace("model_", "")
+                # 尝试读取元数据
+                meta_file = model_file.with_suffix(".json")
+                meta = {}
+                if meta_file.exists():
+                    with open(meta_file, "r", encoding="utf-8") as f:
+                        meta = json.load(f)
+
+                models.append({
+                    "version": version,
+                    "created_at": meta.get("created_at", model_file.stat().st_mtime),
+                    "status": "completed",
+                    "rmse": float(meta.get("rmse", 0)),
+                    "mae": float(meta.get("mae", 0)),
+                    "direction_accuracy": float(meta.get("direction_accuracy", 0)),
+                })
 
         return {
             "success": True,
             "stock_code": stock_code,
             "period": period,
-            "models": [
-                {
-                    "version": m.version,
-                    "created_at": m.created_at.isoformat() if hasattr(m.created_at, 'isoformat') else str(m.created_at),
-                    "status": m.status,
-                    "rmse": float(m.rmse) if m.rmse else None,
-                    "mae": float(m.mae) if m.mae else None,
-                    "direction_accuracy": float(m.direction_accuracy) if m.direction_accuracy else None,
-                }
-                for m in response.models
-            ],
-            "total_models": response.total,
+            "models": models,
+            "total_models": len(models),
         }
 
     except Exception as e:
@@ -237,7 +310,7 @@ async def resume_training(
     stock_code: str = Query(..., description="股票代码"),
     period: str = Query("daily", description="数据周期"),
     version: str = Query(..., description="模型版本"),
-    service: LstmKnnService = Depends(get_service),
+    db: Session = Depends(get_db),
 ):
     """
     从检查点恢复训练（断点续训）

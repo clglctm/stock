@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772443013046-c7lxjepny",
+  "title": "Create JSON Canvas from note content",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772443013047,
+  "updatedAt": 1772443325446,
+  "lastResponseAt": 1772443145354,
+  "sessionId": null,
+  "sdkSessionId": "6d2dfd1b-842a-41a1-aca0-a23a57bdea77",
+  "currentNote": "我的 skills 清单及说明.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

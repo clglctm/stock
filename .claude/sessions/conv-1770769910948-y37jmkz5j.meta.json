@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770769910948-y37jmkz5j",
+  "title": "List available skills",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770769910949,
+  "updatedAt": 1770770299151,
+  "lastResponseAt": 1770770089683,
+  "sessionId": null,
+  "sdkSessionId": "187a648c-a2a2-42d2-9375-812d3c5c82d5",
+  "currentNote": "暖通专业软件使用问题沟通会.md",
+  "usage": {
+    "model": "deepseek-chat",
+    "inputTokens": 55,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 30464,
+    "contextWindow": 200000,
+    "contextTokens": 30519,
+    "percentage": 15
+  }
+}

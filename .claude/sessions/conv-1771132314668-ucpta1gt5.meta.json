@@ -1,0 +1,19 @@
+{
+  "id": "conv-1771132314668-ucpta1gt5",
+  "title": "List available skills",
+  "titleGenerationStatus": "success",
+  "createdAt": 1771132314668,
+  "updatedAt": 1771243018876,
+  "lastResponseAt": 1771134911496,
+  "sessionId": null,
+  "sdkSessionId": "27d18ea6-69f1-4f32-b203-1a27760ec39d",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

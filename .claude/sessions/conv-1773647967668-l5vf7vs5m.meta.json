@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773647967668-l5vf7vs5m",
+  "title": "我需要先了解您指的是哪篇笔记。请告诉我笔记的文件名或路径，这样我才能读取内容、总结四位董事长的...",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773647967670,
+  "updatedAt": 1773648220503,
+  "lastResponseAt": 1773648220503,
+  "sessionId": null,
+  "sdkSessionId": "b3aa7874-d3a1-4fbe-8f5b-0a9e786f21db",
+  "currentNote": "20260316_企业在 2026 年如何推进人工智能.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

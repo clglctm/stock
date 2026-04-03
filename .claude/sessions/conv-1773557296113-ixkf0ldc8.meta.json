@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773557296113-ixkf0ldc8",
+  "title": "Write industry practice cases",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773557296114,
+  "updatedAt": 1773557452533,
+  "lastResponseAt": 1773557366971,
+  "sessionId": null,
+  "sdkSessionId": "a290929c-aeed-400c-a048-bed4e130f2be",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

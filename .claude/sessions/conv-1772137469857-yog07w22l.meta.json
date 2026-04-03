@@ -1,0 +1,20 @@
+{
+  "id": "conv-1772137469857-yog07w22l",
+  "title": "Write party study experience insights",
+  "titleGenerationStatus": "success",
+  "createdAt": 1772137469857,
+  "updatedAt": 1772263299491,
+  "lastResponseAt": 1772137596650,
+  "sessionId": null,
+  "sdkSessionId": "9ede725d-28d7-4301-917a-093281524919",
+  "currentNote": "2026 年 2 月学习内容.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1770996987891-fdobi9wos",
+  "title": "Extract video content to notes",
+  "titleGenerationStatus": "success",
+  "createdAt": 1770996987892,
+  "updatedAt": 1771132240711,
+  "lastResponseAt": 1770998669944,
+  "sessionId": null,
+  "sdkSessionId": "baa9e96b-5fd8-449e-83e0-333e0d27fa74",
+  "currentNote": "Obsidian+Claude+Skills+云同步，打造AI笔记.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

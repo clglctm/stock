@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773557902477-z6s00ziri",
+  "title": "Write risk management content",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773557902477,
+  "updatedAt": 1773558009187,
+  "lastResponseAt": 1773557965555,
+  "sessionId": null,
+  "sdkSessionId": "1a9c258d-737f-438e-b0b4-8d225cb5b4a3",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773558659635-9sezfc8u1",
+  "title": "编辑附录内容",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773558659635,
+  "updatedAt": 1773558806407,
+  "lastResponseAt": 1773558738158,
+  "sessionId": null,
+  "sdkSessionId": "79ce82b3-c731-421c-aeb0-06bd5f8acdd6",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

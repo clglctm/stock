@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773292631016-6pdtwe4ud",
+  "title": "Process CSEPDI news",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773292631017,
+  "updatedAt": 1773299030632,
+  "lastResponseAt": 1773294089959,
+  "sessionId": null,
+  "sdkSessionId": "ba35d7d8-bb2d-4456-99a8-084890c5ca3e",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

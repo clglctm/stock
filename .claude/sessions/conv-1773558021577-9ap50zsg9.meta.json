@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773558021577-9ap50zsg9",
+  "title": "Review document",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773558021578,
+  "updatedAt": 1773558125565,
+  "lastResponseAt": 1773558094149,
+  "sessionId": null,
+  "sdkSessionId": "6994f7df-3a6f-4368-b81c-fbf5c44fd076",
+  "currentNote": "企业落地人工智能实践指南/风险管控.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

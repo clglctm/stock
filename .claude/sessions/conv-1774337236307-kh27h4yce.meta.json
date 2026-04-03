@@ -1,0 +1,20 @@
+{
+  "id": "conv-1774337236307-kh27h4yce",
+  "title": "Greet user in Chinese",
+  "titleGenerationStatus": "success",
+  "createdAt": 1774337236307,
+  "updatedAt": 1774337942436,
+  "lastResponseAt": 1774337237123,
+  "sessionId": null,
+  "sdkSessionId": "be82fbd1-c629-41a2-9a9b-a201defa03c7",
+  "currentNote": "人工智能学习手册之安装篇.md",
+  "usage": {
+    "model": "qwen3",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

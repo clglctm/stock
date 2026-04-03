@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773558833306-i9qtg9e4c",
+  "title": "Review document with writer-check",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773558833307,
+  "updatedAt": 1773619527707,
+  "lastResponseAt": 1773558847504,
+  "sessionId": null,
+  "sdkSessionId": "f24060c8-c1ee-4087-8289-a2a2810edfef",
+  "currentNote": "企业落地人工智能实践指南/附录.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

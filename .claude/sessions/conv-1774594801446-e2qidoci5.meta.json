@@ -1,0 +1,20 @@
+{
+  "id": "conv-1774594801446-e2qidoci5",
+  "title": "/ppt-html",
+  "titleGenerationStatus": "failed",
+  "createdAt": 1774594801446,
+  "updatedAt": 1774595034527,
+  "lastResponseAt": 1774595034527,
+  "sessionId": "6caf6b0b-1336-48ed-a07a-44965ce93930",
+  "sdkSessionId": "6caf6b0b-1336-48ed-a07a-44965ce93930",
+  "currentNote": "全国安全生产和森林草原防灭火视频会议会议精神传达.md",
+  "usage": {
+    "model": "sonnet[1m]",
+    "inputTokens": 69565,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 1000000,
+    "contextTokens": 69565,
+    "percentage": 7
+  }
+}

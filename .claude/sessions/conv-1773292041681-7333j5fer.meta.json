@@ -1,0 +1,19 @@
+{
+  "id": "conv-1773292041681-7333j5fer",
+  "title": "调用技能爬取中南院新闻",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773292041682,
+  "updatedAt": 1773292130526,
+  "lastResponseAt": 1773292126590,
+  "sessionId": null,
+  "sdkSessionId": "a3b0bc70-7091-4f49-9573-958e27be01e7",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

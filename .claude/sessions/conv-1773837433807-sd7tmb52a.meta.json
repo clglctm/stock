@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773837433807-sd7tmb52a",
+  "title": "Write 2025 Guilin work report",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773837433808,
+  "updatedAt": 1773837944954,
+  "lastResponseAt": 1773837601235,
+  "sessionId": null,
+  "sdkSessionId": "e320e53b-d6cb-4c6b-bd07-2f25385f7cd5",
+  "currentNote": "桂林 2025 年工作总结.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

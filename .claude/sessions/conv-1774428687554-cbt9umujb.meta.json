@@ -1,0 +1,20 @@
+{
+  "id": "conv-1774428687554-cbt9umujb",
+  "title": "企业编制《自研软件版权管理办法》应该包括哪些内容",
+  "titleGenerationStatus": "failed",
+  "createdAt": 1774428687555,
+  "updatedAt": 1774430052809,
+  "lastResponseAt": 1774429498718,
+  "sessionId": null,
+  "sdkSessionId": "d95fb9de-6af4-44cd-8e9c-7555c448bf48",
+  "currentNote": "2026年度部门例会.md",
+  "usage": {
+    "model": "haiku",
+    "inputTokens": 72106,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 72106,
+    "percentage": 36
+  }
+}

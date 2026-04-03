@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773556543547-o2ppb9dff",
+  "title": "Create 避坑指南文档",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773556543548,
+  "updatedAt": 1773556731155,
+  "lastResponseAt": 1773556664999,
+  "sessionId": null,
+  "sdkSessionId": "22ca7f03-a2b6-4107-86ab-8ad9fe21d8b6",
+  "currentNote": "企业落地人工智能实践指南-大纲.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}

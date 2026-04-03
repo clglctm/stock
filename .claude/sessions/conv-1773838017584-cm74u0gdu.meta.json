@@ -1,0 +1,20 @@
+{
+  "id": "conv-1773838017584-cm74u0gdu",
+  "title": "Draft 2025 work summary",
+  "titleGenerationStatus": "success",
+  "createdAt": 1773838017584,
+  "updatedAt": 1773838182891,
+  "lastResponseAt": 1773838035451,
+  "sessionId": null,
+  "sdkSessionId": "bf887621-b107-4aed-bd28-9e9f53e7b13e",
+  "currentNote": "桂林 2025 年工作总结.md",
+  "usage": {
+    "model": "GLM-4.7",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}
