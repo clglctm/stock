@@ -14,6 +14,11 @@ from app.models.dqn_model import (
 from app.models.stock_expert_analysis import StockExpertAnalysis
 from app.models.short_term_investing import ShortTermInvesting
 from app.models.today_stock import TodayStock
+from app.models.knn_optimization import (
+    KNNAlgorithmConfig,
+    KnnOptimizationHistory,
+    KnnModelPerformanceTracking
+)
 
 __all__ = [
     'AIReport',
@@ -25,5 +30,8 @@ __all__ = [
     'StockExpertAnalysis',
     'ShortTermInvesting',
     'TodayStock',
+    'KNNAlgorithmConfig',
+    'KnnOptimizationHistory',
+    'KnnModelPerformanceTracking',
 ]
 
