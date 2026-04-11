@@ -40,21 +40,14 @@ class LSTMDataLoader:
     - 增量支持：支持只加载新增数据
     """
 
-    # 默认特征列
+    # 默认特征列（映射到 StockKlineData 表字段）
     DEFAULT_FEATURES = [
-        "open",
-        "high",
-        "low",
-        "close",
+        "open_price",
+        "high_price",
+        "low_price",
+        "close_price",
         "volume",
-        "ma5",
-        "ma10",
-        "ma20",
-        "rsi",
-        "macd",
-        "boll_upper",
-        "boll_lower",
-        "atr",
+        "turnover",
     ]
 
     def __init__(
@@ -102,23 +95,19 @@ class LSTMDataLoader:
         Returns:
             StockDataBatch 对象，如果数据不足则返回 None
         """
-        from app.models.stock_data import StockData
+        from app.models.stock import StockKlineData
 
-        # 确定日期范围
-        if end_date is None:
-            end_date = datetime.now()
+        # 直接查询最新的 N+max(predict_days) 条数据（按交易日数量，而非日期范围）
+        required_length = self.sequence_length + max(self.predict_days) + 10  # 额外缓冲
 
-        start_date = end_date - timedelta(days=self.sequence_length + 30)
-
-        # 查询数据
         query = (
-            db.query(StockData)
+            db.query(StockKlineData)
             .filter(
-                StockData.stock_code == stock_code,
-                StockData.trade_date >= start_date,
-                StockData.trade_date <= end_date,
+                StockKlineData.stock_code == stock_code,
+                StockKlineData.period == 'daily',
             )
-            .order_by(StockData.trade_date.asc())
+            .order_by(StockKlineData.trade_date.desc())
+            .limit(required_length)
         )
 
         df = pd.read_sql(query.statement, db.bind)
@@ -126,6 +115,9 @@ class LSTMDataLoader:
         if df.empty:
             logger.warning("股票 %s 无数据", stock_code)
             return None
+
+        # 反转为升序
+        df = df.sort_values('trade_date').reset_index(drop=True)
 
         # 检查数据长度
         if check_length and len(df) < self.sequence_length + max(self.predict_days):
@@ -137,8 +129,8 @@ class LSTMDataLoader:
             )
             return None
 
-        # 获取股票名称
-        stock_name = df["stock_name"].iloc[0] if "stock_name" in df.columns else ""
+        # 获取股票名称（需要从 Stock 表联立查询，这里先留空）
+        stock_name = ""
 
         # 构建特征矩阵
         features = self._extract_features(df)
@@ -152,13 +144,20 @@ class LSTMDataLoader:
         # 提取日期
         dates = df["trade_date"].values if "trade_date" in df.columns else None
 
+        # 获取最新收盘价作为当前价格
+        current_price = float(df["close_price"].iloc[-1]) if "close_price" in df.columns else 0
+
         return StockDataBatch(
             stock_code=stock_code,
             stock_name=stock_name,
             features=features,
             labels=labels,
             dates=dates,
-            metadata={"raw_length": len(df), "feature_length": len(features)},
+            metadata={
+                "raw_length": len(df),
+                "feature_length": len(features),
+                "current_price": current_price,
+            },
         )
 
     def load_batch(
@@ -261,13 +260,18 @@ class LSTMDataLoader:
     def _extract_features(self, df: pd.DataFrame) -> Optional[np.ndarray]:
         """从 DataFrame 提取特征矩阵
 
+        改进策略：
+        1. 价格特征：保留原始价格尺度，使用价格比率而非对数收益率
+        2. 成交量特征：使用相对比率保留原始信号
+        3. 避免过度压缩极端值，让模型能学习大幅波动模式
+
         Args:
             df: 股票数据 DataFrame
 
         Returns:
             特征矩阵 (n_samples, feature_dim)
         """
-        # 标准化处理
+        # 复制数据，避免修改原数据
         feature_df = pd.DataFrame()
 
         for col in self.feature_columns:
@@ -278,22 +282,28 @@ class LSTMDataLoader:
             return None
 
         # 处理缺失值
-        feature_df = feature_df.fillna(method="ffill").fillna(method="bfill")
+        feature_df = feature_df.ffill().bfill()
 
-        # 价格归一化：使用收益率形式
-        # 对于 OHLCV 数据，使用对数收益率
-        price_cols = ["open", "high", "low", "close"]
+        # 【改进】价格归一化：使用价格比率（保留原始尺度）
+        # 相比对数收益率，价格比率更能保留大幅波动信号
+        price_cols = ["open_price", "high_price", "low_price", "close_price"]
         for col in price_cols:
             if col in feature_df.columns:
-                # 对数收益率
-                feature_df[col] = np.log(feature_df[col] / feature_df[col].shift(1))
+                # 使用价格比率：当前价格 / 前一日价格
+                # 这种形式保留原始价格尺度，让模型能学习极端波动
+                feature_df[col] = feature_df[col] / feature_df[col].shift(1)
+                # 减 1 转换为变化率形式，但保留原始尺度信息
+                feature_df[col] = feature_df[col] - 1
 
-        # 成交量标准化
+        # 【改进】成交量标准化：使用相对比率，保留异常放量信号
         if "volume" in feature_df.columns:
             # 使用 20 日移动平均标准化
-            feature_df["volume"] = feature_df["volume"] / feature_df["volume"].rolling(
-                20, min_periods=1
-            ).mean()
+            rolling_mean = feature_df["volume"].rolling(20, min_periods=1).mean()
+            # 避免除以 0
+            rolling_mean = rolling_mean.replace(0, 1)
+            # 成交量比率：当日成交量 / 20 日均量
+            # 保留异常放量信号（如 2 倍、3 倍等极端值）
+            feature_df["volume"] = feature_df["volume"] / rolling_mean
 
         # 删除 NaN
         feature_df = feature_df.dropna()
@@ -315,10 +325,10 @@ class LSTMDataLoader:
         Returns:
             标签数组 (len(predict_days),)
         """
-        if "close" not in df.columns or len(df) < max(self.predict_days) + 1:
+        if "close_price" not in df.columns or len(df) < max(self.predict_days) + 1:
             return None
 
-        close_prices = df["close"].values
+        close_prices = df["close_price"].values
         current_price = close_prices[-1]
 
         labels = []

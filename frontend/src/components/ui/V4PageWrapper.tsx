@@ -8,7 +8,7 @@ export interface V4PageWrapperProps {
   subtitle?: string;
   showParticles?: boolean;
   particleCount?: number;
-  backgroundColor?: 'main' | 'subtle' | 'mesh' | 'custom';
+  backgroundColor?: 'main' | 'subtle' | 'mesh' | 'custom' | 'transparent';
   customBackground?: string;
   showAmbientGlow?: boolean;
   className?: string;
@@ -65,6 +65,8 @@ export const V4PageWrapper: React.FC<V4PageWrapperProps> = ({
   // 根据背景类型选择背景类
   const getBackgroundClass = () => {
     switch (backgroundColor) {
+      case 'transparent':
+        return 'v4-page-bg-transparent';
       case 'subtle':
         return 'v4-page-bg-subtle';
       case 'mesh':

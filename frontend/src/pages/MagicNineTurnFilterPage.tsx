@@ -66,7 +66,7 @@ const MagicNineTurnFilterPage: React.FC<MagicNineTurnFilterPageProps> = ({
       subtitle='基于均线与成交量的智能过滤算法'
       showParticles={true}
       particleCount={35}
-      backgroundColor='subtle'
+      backgroundColor='transparent'
       contentClassName='v4-magic-nine-content'
     >
       <style>{`

@@ -4,6 +4,9 @@
 # 版本: v4.0-fast
 # 功能: 快速启动后端和前端服务
 
+# 确保 PATH 包含基本命令
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+
 # 颜色定义
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -11,11 +14,22 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
+# 获取脚本目录（兼容 dirname 不存在的情况）
+if command -v dirname >/dev/null 2>&1; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+else
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+    if [ -z "$SCRIPT_DIR" ]; then
+        SCRIPT_DIR="."
+    fi
+    SCRIPT_DIR="$(cd "$SCRIPT_DIR" && pwd)"
+fi
+
 # 配置文件路径
-CONFIG_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/configs/fast_startup_config.json"
+CONFIG_FILE="$SCRIPT_DIR/../configs/fast_startup_config.json"
 
 # 全局变量
-PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$SCRIPT_DIR/.."
 BACKEND_DIR="$PROJECT_ROOT/backend"
 FRONTEND_DIR="$PROJECT_ROOT/frontend"
 BACKEND_PID=""

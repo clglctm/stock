@@ -1,5 +1,5 @@
 """
-今天股票预测结果API
+今天股票预测结果 API
 ==================
 提供今天股票预测结果的查询接口
 """
@@ -14,35 +14,25 @@ router = APIRouter()
 
 @router.get("/latest")
 async def get_latest_today_stocks(
-    limit: int = 10,
+    limit: int = 100,
     db: Session = Depends(get_db)
 ):
     """
-    获取最新日期的股票预测结果
+    获取 today_stocks 表中的所有股票预测结果
 
     Args:
-        limit: 返回记录数量限制，默认10条
+        limit: 返回记录数量限制，默认 100 条
 
     Returns:
-        最新日期的股票记录列表
+        股票记录列表
     """
-    # 查询最新日期
-    latest_date_query = db.query(
-        TodayStock.created_at
-    ).order_by(TodayStock.created_at.desc()).first()
-
-    if not latest_date_query:
-        return {"success": True, "data": [], "message": "暂无数据"}
-
-    latest_date = latest_date_query[0]
-
-    # 获取该日期的股票记录
-    stocks = db.query(TodayStock).filter(
-        TodayStock.created_at == latest_date
-    ).order_by(TodayStock.id.desc()).limit(limit).all()
+    # 直接查询表中所有数据，按 id 降序排列
+    stocks = db.query(TodayStock).order_by(
+        TodayStock.id.desc()
+    ).limit(limit).all()
 
     return {
         "success": True,
         "data": [stock.to_dict() for stock in stocks],
-        "latest_date": latest_date.isoformat()
+        "total": len(stocks)
     }

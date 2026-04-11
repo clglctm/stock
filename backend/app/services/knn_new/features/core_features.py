@@ -92,7 +92,9 @@ class CoreFeatureCalculator:
     def calculate_all(
         self,
         df: pd.DataFrame,
-        include_all: bool = True
+        include_all: bool = True,
+        fill_nan: bool = True,
+        fill_method: str = 'ffill'
     ) -> FeatureSet:
         """
         计算所有核心特征
@@ -106,6 +108,11 @@ class CoreFeatureCalculator:
                 - close: 收盘价
                 - volume: 成交量
             include_all: 是否包含所有特征
+            fill_nan: 是否填充 NaN 值
+            fill_method: NaN 填充方法
+                - 'ffill': 前向填充 + 后向填充（可能导致前 60 行数据污染）
+                - 'interpolate': 线性插值 + 后向填充
+                - 'dropna': 直接丢弃包含 NaN 的行（推荐，避免数据污染）
 
         Returns:
             FeatureSet 对象
@@ -113,6 +120,11 @@ class CoreFeatureCalculator:
         try:
             # 确保数据按日期排序
             df = df.sort_values('trade_date').reset_index(drop=True)
+
+            # 将 Decimal 类型转换为 float，避免运算错误
+            for col in ['close', 'open', 'high', 'low', 'volume']:
+                if col in df.columns:
+                    df[col] = df[col].astype(float)
 
             feature_set = FeatureSet()
 
@@ -154,12 +166,59 @@ class CoreFeatureCalculator:
                 feature_set.roc_5 = self._calculate_roc(df['close'], 5)
                 feature_set.roc_10 = self._calculate_roc(df['close'], 10)
 
+            # NaN 处理
+            if fill_nan:
+                feature_set = self._fill_feature_nans(feature_set, method=fill_method)
+
             logger.debug(f"核心特征计算完成，共{len(feature_set.get_feature_names())}个特征")
             return feature_set
 
         except Exception as e:
             logger.error(f"核心特征计算失败：{e}")
             raise
+
+    def _fill_feature_nans(self, feature_set: FeatureSet, method: str = 'ffill') -> FeatureSet:
+        """
+        填充特征集中的 NaN 值
+
+        Args:
+            feature_set: FeatureSet 对象
+            method: 填充方法
+                - 'ffill': 前向填充 + 后向填充（可能导致前 60 行数据污染）
+                - 'interpolate': 线性插值 + 后向填充
+                - 'dropna': 直接丢弃包含 NaN 的行（推荐，避免数据污染）
+
+        Returns:
+            填充后的 FeatureSet
+        """
+        # 转换为 DataFrame 方便批量处理
+        df = feature_set.to_dataframe()
+
+        if df.empty:
+            return feature_set
+
+        # 应用填充方法
+        if method == 'ffill':
+            df = df.ffill()
+            # 对于开头的 NaN（前向填充无法处理的），使用第一个有效值填充
+            df = df.bfill()
+        elif method == 'interpolate':
+            df = df.interpolate(method='linear')
+            df = df.bfill()  # 处理开头的 NaN
+        elif method == 'dropna':
+            # 【修复方案】直接丢弃包含 NaN 的行，避免数据污染
+            # 这是最安全的做法，虽然会损失前 60 行数据，但保证了数据真实性
+            df = df.dropna()
+        else:
+            # 默认前向填充
+            df = df.ffill().bfill()
+
+        # 将填充后的数据写回 FeatureSet
+        for col in df.columns:
+            if hasattr(feature_set, col):
+                setattr(feature_set, col, df[col])
+
+        return feature_set
 
     def _calculate_rsi(self, close: pd.Series, period: int = 14) -> pd.Series:
         """计算 RSI"""

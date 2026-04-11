@@ -36,6 +36,15 @@ from app.services.knn_new.algorithms.base_knn import BaseKNN, KNNConfig
 from app.services.knn_new.algorithms.faiss_knn import FaissKNN, FaissConfig
 from app.services.knn_new.algorithms.mahalanobis_knn import MahalanobisKNN, MahalanobisConfig
 from app.services.knn_new.algorithms.lightweight_knn import LightweightKNN, LightweightConfig
+from app.services.knn_new.algorithms.adaptive_knn import AdaptiveKNN, AdaptiveKNNConfig
+from app.services.knn_new.algorithms.time_decay_knn import TimeDecayKNN, TimeDecayConfig
+from app.services.knn_new.algorithms.quality_knn import QualityKNN, QualityKNNConfig
+from app.services.knn_new.algorithms.cosine_knn import (
+    CosineKNN,
+    CosineKNNConfig,
+    HybridCosineEuclideanKNN,
+)
+from app.services.knn_new.sample_processor import SampleProcessor, SampleProcessorConfig, SampleProcessorResult
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +57,14 @@ class PredictionStatus(Enum):
     CACHE_HIT = "cache_hit"
 
 
+class DistanceMetricType(Enum):
+    """距离度量类型（Phase 3）"""
+    EUCLIDEAN = "euclidean"           # 欧氏距离
+    MAHALANOBIS = "mahalanobis"       # 马氏距离
+    COSINE = "cosine"                 # 余弦相似度
+    HYBRID = "hybrid"                 # 混合距离（余弦 + 欧氏）
+
+
 @dataclass
 class PredictionRequest:
     """预测请求"""
@@ -58,6 +75,24 @@ class PredictionRequest:
     model_type: ModelType = ModelType.BASE_KNN
     profile: ProfileType = ProfileType.BALANCED
     custom_config: Optional[Dict[str, Any]] = None
+
+    # Phase 2 优化选项
+    use_adaptive_k: bool = False           # 使用自适应 K 值
+    use_time_decay: bool = False           # 使用时间衰减加权
+    use_quality_filter: bool = False       # 使用样本质量筛选
+
+    # Phase 2 高级参数
+    adaptive_k_config: Optional[AdaptiveKNNConfig] = None
+    time_decay_config: Optional[TimeDecayConfig] = None
+    quality_config: Optional[QualityKNNConfig] = None
+
+    # Phase 2 样本数据（用于时间衰减）
+    sample_dates: Optional[List[datetime]] = None  # 样本日期列表
+    current_date: Optional[datetime] = None        # 当前日期
+
+    # Phase 3 距离度量选项
+    distance_metric: DistanceMetricType = DistanceMetricType.EUCLIDEAN
+    hybrid_weight: float = 0.5  # 混合距离权重（余弦相似度权重）
 
 
 @dataclass
@@ -95,6 +130,13 @@ class PredictionResult:
     feature_count: int = 0
     selected_features: List[str] = field(default_factory=list)
 
+    # Phase 2 优化信息
+    phase2_optimization: Optional[Dict[str, Any]] = field(default_factory=dict)
+
+    # Phase 3 距离度量信息
+    distance_metric: str = "euclidean"
+    distance_metric_info: Optional[Dict[str, Any]] = field(default_factory=dict)
+
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典"""
         return {
@@ -118,6 +160,9 @@ class PredictionResult:
             "feature_count": self.feature_count,
             "selected_features": self.selected_features,
             "created_at": self.created_at,
+            "phase2_optimization": self.phase2_optimization,
+            "distance_metric": self.distance_metric,
+            "distance_metric_info": self.distance_metric_info,
         }
 
 
@@ -190,10 +235,27 @@ class KNNEngine:
             )
             return LightweightKNN(config)
 
+        def cosine_factory(**kwargs):
+            config = CosineKNNConfig(
+                n_neighbors=self._config.knn.n_neighbors,
+                use_normalized=True,
+            )
+            return CosineKNN(config)
+
+        def hybrid_factory(**kwargs):
+            config = CosineKNNConfig(
+                n_neighbors=self._config.knn.n_neighbors,
+                use_hybrid=True,
+                hybrid_weight=self._config.knn.get('hybrid_weight', 0.5) if hasattr(self._config.knn, 'get') else 0.5,
+            )
+            return HybridCosineEuclideanKNN(config)
+
         self._registry.register_factory(ModelType.BASE_KNN, base_factory)
         self._registry.register_factory(ModelType.FAISS_KNN, faiss_factory)
         self._registry.register_factory(ModelType.MAHALANOBIS_KNN, mahal_factory)
         self._registry.register_factory(ModelType.LIGHTWEIGHT_KNN, lightweight_factory)
+        self._registry.register_factory(ModelType.COSINE_KNN, cosine_factory)
+        self._registry.register_factory(ModelType.HYBRID_KNN, hybrid_factory)
 
     def predict(
         self,
@@ -246,14 +308,22 @@ class KNNEngine:
                     created_at=cached.get("created_at", now.isoformat()),
                 )
 
-        # 2. 创建/获取模型
+        # 2. 应用 Phase 2 优化（如果启用）
+        optimization_info = {}
+        if request.use_adaptive_k or request.use_time_decay or request.use_quality_filter:
+            X_train, y_train, optimization_info = self._apply_phase2_optimizations(
+                X_train, y_train, request,
+                sample_dates=request.sample_dates,
+                current_date=request.current_date
+            )
+
+        # 3. 创建/获取模型
         model_id = f"knn_{request.stock_code}_{request.model_type.value}"
         model = self._get_or_create_model(request, model_id)
 
-        # 3. 训练模型
+        # 4. 训练模型
         try:
-            is_classification = True  # 默认使用分类模式
-            model.fit(X_train, y_train, feature_names, is_classification=is_classification)
+            model.fit(X_train, y_train, feature_names)
         except Exception as e:
             execution_time = (time.time() - start_time) * 1000
             logger.error(f"模型训练失败：{e}")
@@ -302,7 +372,7 @@ class KNNEngine:
                 prob_dict = {pred_class: 0.5}
                 confidence = 0.5
 
-            predicted_price = current_price * (1 + predicted_change)
+            predicted_price = float(current_price) * (1 + predicted_change)
 
         except Exception as e:
             execution_time = (time.time() - start_time) * 1000
@@ -322,6 +392,12 @@ class KNNEngine:
 
         # 6. 构建结果
         execution_time = (time.time() - start_time) * 1000
+
+        # Phase 3 距离度量信息
+        distance_metric_info = {
+            "metric_type": request.distance_metric.value,
+            "hybrid_weight": request.hybrid_weight if request.distance_metric == DistanceMetricType.HYBRID else None,
+        }
 
         result = PredictionResult(
             stock_code=request.stock_code,
@@ -343,6 +419,9 @@ class KNNEngine:
             created_at=now.isoformat(),
             feature_count=len(feature_names) if feature_names else X_train.shape[1],
             selected_features=(feature_names[:20] if feature_names else []),
+            phase2_optimization=optimization_info if optimization_info else None,
+            distance_metric=request.distance_metric.value,
+            distance_metric_info=distance_metric_info,
         )
 
         # 7. 缓存结果
@@ -402,6 +481,332 @@ class KNNEngine:
     def get_registry_stats(self) -> Dict[str, Any]:
         """获取模型注册表统计"""
         return self._registry.get_stats()
+
+    def _apply_phase2_optimizations(
+        self,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        request: PredictionRequest,
+        sample_dates: Optional[List[datetime]] = None,
+        current_date: Optional[datetime] = None
+    ) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]]:
+        """
+        应用 Phase 2 样本选择优化（使用 SampleProcessor 统一处理）
+
+        Args:
+            X_train: 原始训练特征
+            y_train: 原始训练标签
+            request: 预测请求（包含优化选项）
+            sample_dates: 样本日期列表（用于时间衰减）
+            current_date: 当前日期
+
+        Returns:
+            (X_optimized, y_optimized, optimization_info) 元组
+        """
+        # 如果未启用任何 Phase 2 优化，直接返回
+        if not (request.use_adaptive_k or request.use_time_decay or request.use_quality_filter):
+            return X_train, y_train, {}
+
+        optimization_info = {
+            "original_samples": len(X_train),
+            "sample_processor_applied": False,
+        }
+
+        try:
+            # 构建 SampleProcessorConfig
+            processor_config = SampleProcessorConfig(
+                use_adaptive_k=request.use_adaptive_k,
+                use_time_decay=request.use_time_decay,
+                use_quality_filter=request.use_quality_filter,
+                # 使用自定义参数或默认值
+                k_min=request.adaptive_k_config.k_min if request.adaptive_k_config else 5,
+                k_max=request.adaptive_k_config.k_max if request.adaptive_k_config else 30,
+                decay_factor=request.time_decay_config.decay_factor if request.time_decay_config else 0.95,
+                quality_threshold=request.quality_config.threshold if request.quality_config else 0.7,
+            )
+
+            # 创建 SampleProcessor 实例
+            processor = SampleProcessor(config=processor_config)
+
+            # 执行样本处理
+            result: SampleProcessorResult = processor.process(
+                X=X_train,
+                y=y_train,
+                sample_dates=sample_dates,
+                stock_code=request.stock_code,
+                current_date=current_date or datetime.now()
+            )
+
+            # 更新优化信息
+            optimization_info["sample_processor_applied"] = True
+            optimization_info["processed_samples"] = result.processed_n_samples
+            optimization_info["selected_k"] = result.selected_k
+            optimization_info["elbow_k"] = result.elbow_k
+            optimization_info["density_k"] = result.density_k
+            optimization_info["quality_score"] = result.quality_score
+            optimization_info["retained_ratio"] = result.retained_ratio
+            optimization_info["time_weight_mean"] = result.time_weight_mean
+            optimization_info["execution_time_ms"] = result.execution_time_ms
+            optimization_info["steps_applied"] = result.steps_applied
+
+            # 更新 KNN 配置的 K 值（如果使用了自适应 K）
+            if request.use_adaptive_k and result.selected_k:
+                self._config.knn.n_neighbors = result.selected_k
+
+            logger.info(
+                f"SampleProcessor 处理：{result.original_n_samples} → {result.processed_n_samples}, "
+                f"selected_k={result.selected_k}, "
+                f"steps={result.steps_applied}"
+            )
+
+            return result.X_processed, result.y_processed, optimization_info
+
+        except Exception as e:
+            logger.error(f"SampleProcessor 处理失败：{e}，使用原始数据")
+            optimization_info["error"] = str(e)
+            return X_train, y_train, optimization_info
+
+    def predict_with_adaptive_k(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        current_price: float,
+        feature_names: Optional[List[str]] = None
+    ) -> PredictionResult:
+        """
+        使用自适应 K 值的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            current_price: 当前价格
+            feature_names: 特征名称列表
+
+        Returns:
+            预测结果
+        """
+        request.use_adaptive_k = True
+        return self.predict(request, X_train, y_train, current_price, feature_names)
+
+    def predict_with_time_decay(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        sample_dates: List[datetime],
+        current_price: float,
+        feature_names: Optional[List[str]] = None,
+        current_date: Optional[datetime] = None
+    ) -> PredictionResult:
+        """
+        使用时间衰减加权的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            sample_dates: 样本日期列表
+            current_price: 当前价格
+            feature_names: 特征名称列表
+            current_date: 当前日期
+
+        Returns:
+            预测结果
+        """
+        request.use_time_decay = True
+        request.sample_dates = sample_dates
+        request.current_date = current_date
+        return self.predict(request, X_train, y_train, current_price, feature_names)
+
+    def predict_with_quality_filter(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        current_price: float,
+        feature_names: Optional[List[str]] = None
+    ) -> PredictionResult:
+        """
+        使用样本质量筛选的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            current_price: 当前价格
+            feature_names: 特征名称列表
+
+        Returns:
+            预测结果
+        """
+        request.use_quality_filter = True
+        return self.predict(request, X_train, y_train, current_price, feature_names)
+
+    def predict_with_all_optimizations(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        sample_dates: Optional[List[datetime]] = None,
+        current_price: float = 0.0,
+        feature_names: Optional[List[str]] = None,
+        current_date: Optional[datetime] = None
+    ) -> PredictionResult:
+        """
+        使用全部 Phase 2 优化的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            sample_dates: 样本日期列表（用于时间衰减）
+            current_price: 当前价格
+            feature_names: 特征名称列表
+            current_date: 当前日期
+
+        Returns:
+            预测结果
+        """
+        request.use_adaptive_k = True
+        request.use_time_decay = True
+        request.use_quality_filter = True
+        request.sample_dates = sample_dates
+        request.current_date = current_date
+        return self.predict(request, X_train, y_train, current_price, feature_names)
+
+    # ==================== Phase 3 距离度量便捷方法 ====================
+
+    def predict_with_cosine(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        current_price: float,
+        feature_names: Optional[List[str]] = None
+    ) -> PredictionResult:
+        """
+        使用余弦相似度的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            current_price: 当前价格
+            feature_names: 特征名称列表
+
+        Returns:
+            预测结果
+        """
+        request.distance_metric = DistanceMetricType.COSINE
+        request.model_type = ModelType.COSINE_KNN
+        return self.predict(request, X_train, y_train, current_price, feature_names)
+
+    def predict_with_hybrid(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        current_price: float,
+        feature_names: Optional[List[str]] = None,
+        hybrid_weight: float = 0.5
+    ) -> PredictionResult:
+        """
+        使用混合距离的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            current_price: 当前价格
+            feature_names: 特征名称列表
+            hybrid_weight: 混合权重（余弦相似度权重，0-1 之间）
+
+        Returns:
+            预测结果
+        """
+        request.distance_metric = DistanceMetricType.HYBRID
+        request.model_type = ModelType.HYBRID_KNN
+        request.hybrid_weight = hybrid_weight
+        return self.predict(request, X_train, y_train, current_price, feature_names)
+
+    def predict_with_mahalanobis(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        current_price: float,
+        feature_names: Optional[List[str]] = None
+    ) -> PredictionResult:
+        """
+        使用马氏距离的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            current_price: 当前价格
+            feature_names: 特征名称列表
+
+        Returns:
+            预测结果
+        """
+        request.distance_metric = DistanceMetricType.MAHALANOBIS
+        request.model_type = ModelType.MAHALANOBIS_KNN
+        return self.predict(request, X_train, y_train, current_price, feature_names)
+
+    def predict_with_full_optimization(
+        self,
+        request: PredictionRequest,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        sample_dates: Optional[List[datetime]] = None,
+        current_price: float = 0.0,
+        feature_names: Optional[List[str]] = None,
+        current_date: Optional[datetime] = None,
+        distance_metric: DistanceMetricType = DistanceMetricType.COSINE,
+        hybrid_weight: float = 0.5
+    ) -> PredictionResult:
+        """
+        使用全部 Phase 2 + Phase 3 优化的预测（便捷方法）
+
+        Args:
+            request: 预测请求
+            X_train: 训练特征
+            y_train: 训练目标
+            sample_dates: 样本日期列表（用于时间衰减）
+            current_price: 当前价格
+            feature_names: 特征名称列表
+            current_date: 当前日期
+            distance_metric: 距离度量类型
+            hybrid_weight: 混合权重（如果使用混合距离）
+
+        Returns:
+            预测结果
+        """
+        # Phase 2 优化
+        request.use_adaptive_k = True
+        request.use_time_decay = True
+        request.use_quality_filter = True
+        request.sample_dates = sample_dates
+        request.current_date = current_date
+
+        # Phase 3 距离度量
+        request.distance_metric = distance_metric
+        request.hybrid_weight = hybrid_weight
+
+        # 根据距离度量选择模型类型
+        if distance_metric == DistanceMetricType.HYBRID:
+            request.model_type = ModelType.HYBRID_KNN
+        elif distance_metric == DistanceMetricType.COSINE:
+            request.model_type = ModelType.COSINE_KNN
+        elif distance_metric == DistanceMetricType.MAHALANOBIS:
+            request.model_type = ModelType.MAHALANOBIS_KNN
+        else:
+            request.model_type = ModelType.BASE_KNN
+
+        return self.predict(request, X_train, y_train, current_price, feature_names)
 
 
 # 全局单例

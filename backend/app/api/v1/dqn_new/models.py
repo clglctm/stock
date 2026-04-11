@@ -52,7 +52,7 @@ async def delete_model(
             raise HTTPException(status_code=404, detail=f"模型不存在：{stock_code} {version}")
 
         # 删除模型文件
-        model_dir = Path(f"backend/backend/models/dqn/{stock_code}")
+        model_dir = Path(f"/Users/chenli/Desktop/AI 编程/股票分析/backend/models/dqn/{stock_code}")
         model_file = model_dir / f"model_{version}.zip"
         meta_file = model_dir / f"metadata_{version}.json"
 
@@ -130,7 +130,7 @@ async def cleanup_old_models(
         for model in models_to_delete:
             try:
                 # 删除文件
-                model_dir = Path(f"backend/backend/models/dqn/{stock_code}")
+                model_dir = Path(f"/Users/chenli/Desktop/AI 编程/股票分析/backend/models/dqn/{stock_code}")
                 model_file = model_dir / f"model_{model.version}.zip"
                 meta_file = model_dir / f"metadata_{model.version}.json"
 

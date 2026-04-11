@@ -12,7 +12,7 @@
   max-width: 1400px;
   margin: 0 auto;
   color: rgba(255, 255, 255, 0.9);
-  background: linear-gradient(135deg, #0A1628 0%, #0F1B2E 50%, #1A2332 100%);
+  background: transparent;
   min-height: 100vh;
 }
 
@@ -362,7 +362,7 @@
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 20px;
-  min-height: 320px;
+  height: 400px;
   transition: all 0.3s ease;
 }
 

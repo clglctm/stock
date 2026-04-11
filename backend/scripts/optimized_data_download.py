@@ -20,12 +20,22 @@ from sqlalchemy.dialects.postgresql import insert
 # Project models
 from app.models.stock import Stock, StockKlineData
 
-# Use baostock as the only data source
+# Use AkShare as the primary data source (supports flexible date ranges)
+# Baostock only provides real historical data and rejects "future" dates
+try:
+    import akshare as ak
+    import pandas as pd
+    print("[AkShare] 导入成功", flush=True)
+except Exception as e:
+    print(f"[WARNING] AkShare import failed: {e}", flush=True)
+
+# Fallback to baostock (for historical data only)
 try:
     import baostock as bs
+    print("[Baostock] 导入成功", flush=True)
 except Exception as e:
-    print(f"[FATAL] baostock import failed: {e}")
-    sys.exit(1)
+    print(f"[WARNING] baostock import failed: {e}", flush=True)
+    bs = None
 
 # 配置
 DB_URL = os.environ.get("DB_URL_OVERRIDE", "postgresql://chenli:011235@127.0.0.1:5432/stock_analysis")
@@ -76,9 +86,27 @@ def is_after_market_close() -> bool:
     return now >= market_close_time
 
 
+def get_previous_trading_day(today: date, days_back: int = 1) -> date:
+    """
+    获取指定天数前的交易日（跳过周末）
+
+    Args:
+        today: 今天日期
+        days_back: 往前推几天
+
+    Returns:
+        交易日日期
+    """
+    current = today - timedelta(days=days_back)
+    # 如果是周六 (5) 或周日 (6)，回退到周五
+    while current.weekday() >= 5:
+        current -= timedelta(days=1)
+    return current
+
+
 def calculate_date_range() -> Tuple[date, date]:
     """
-    根据当前时间计算下载日期范围
+    根据当前时间计算下载日期范围（自动跳过周末）
 
     Returns:
         (start_date, end_date): 下载起止日期
@@ -87,66 +115,73 @@ def calculate_date_range() -> Tuple[date, date]:
 
     if is_after_market_close():
         # 17:30 之后：下载 3 天内数据（今天 -2 到今天）
-        start_date = today - timedelta(days=AFTER_CLOSE_WINDOW_DAYS)
+        # 需要跳过周末，获取实际的交易日
+        start_date = get_previous_trading_day(today, days_back=2)
         end_date = today
+        # 如果今天是周末，end_date 也应该是上一个交易日
+        if end_date.weekday() >= 5:
+            end_date = get_previous_trading_day(today, days_back=0)
         print(f"[时间判断] 当前时间在 17:30 之后，使用 3 天内下载模式：{start_date} 至 {end_date}", flush=True)
     else:
         # 17:30 之前：下载 7 天内数据（用于检查缺失，截止到前一天）
-        start_date = today - timedelta(days=BEFORE_CLOSE_WINDOW_DAYS)
+        start_date = get_previous_trading_day(today, days_back=6)
         end_date = today - timedelta(days=1)  # 截止到前一天
+        # 如果前一天是周末，调整到周五
+        if end_date.weekday() >= 5:
+            end_date = get_previous_trading_day(today, days_back=1)
         print(f"[时间判断] 当前时间在 17:30 之前，使用 7 天内检查模式：{start_date} 至 {end_date}", flush=True)
 
     return start_date, end_date
 
 
-def check_data_complete(session, code: str, expected_end_date: date) -> Tuple[bool, Optional[str]]:
+def check_data_complete(session, code: str, window_start: date, window_end: date) -> Tuple[bool, Optional[date]]:
     """
-    检查股票数据是否完整
+    检查股票数据是否有今天的数据
 
     Args:
         session: 数据库会话
         code: 股票代码
-        expected_end_date: 期望的最新日期（前一天或今天）
+        window_start: 窗口起始日期
+        window_end: 窗口结束日期（今天）
 
     Returns:
-        (is_complete, missing_start_date):
-        - is_complete: 数据是否完整（True=可跳过，False=需要下载）
-        - missing_start_date: 缺失数据的起始日期（如果需要补充，Baostock 格式）
+        (has_data, download_start_date):
+        - has_data: 是否有今天的数据（True=可跳过，False=需要下载）
+        - download_start_date: 需要下载的起始日期（date 对象）
     """
-    check_start = expected_end_date - timedelta(days=6)  # 7 天窗口
-
     try:
-        # 查询该股票在 7 天窗口内的最新日期
+        # 查询该股票在数据库中的最新日期
         result = session.execute(text("""
             SELECT MAX(trade_date) FROM stock_kline_data
             WHERE stock_code = :code
             AND period = 'daily'
-            AND trade_date >= :start_date
         """), {
-            'code': code,
-            'start_date': check_start
+            'code': code
         }).scalar()
 
         if result is None:
-            # 没有任何数据，需要下载完整 7 天
-            return False, check_start.strftime('%Y%m%d')
+            # 没有任何数据，需要下载
+            return False, window_start
 
+        # 将结果转换为日期进行比较
         if isinstance(result, str):
             latest_date = datetime.strptime(result, '%Y-%m-%d').date()
         else:
             latest_date = result
 
-        # 检查最新数据是否是预期日期
-        if latest_date >= expected_end_date:
-            return True, None  # 数据完整，可跳过
+        # 只有当最新数据日期 >= 今天时，才跳过
+        # 这意味着数据库中已经有今天的数据
+        if latest_date >= window_end:
+            return True, None
 
-        # 数据不完整，需要从 latest_date + 1 开始补充
-        missing_start = latest_date + timedelta(days=1)
-        return False, missing_start.strftime('%Y%m%d')
+        # 需要下载缺失的数据
+        # 从最新数据的下一天开始下载
+        download_start = latest_date + timedelta(days=1)
+        return False, download_start
 
     except Exception as e:
-        print(f"[WARNING] 检查股票 {code} 数据完整性失败：{e}", flush=True)
-        return False, check_start.strftime('%Y%m%d')
+        print(f"[WARNING] 检查股票 {code} 数据失败：{e}", flush=True)
+        return False, window_start
 
 
 def format_stock_code_for_baostock(code: str) -> str:
@@ -357,7 +392,10 @@ def main():
 
         print(f"[开始] 共 {len(codes)} 支股票", flush=True)
         print(f"[下载范围] {download_start.strftime('%Y-%m-%d')} 至 {download_end.strftime('%Y-%m-%d')}", flush=True)
-        print(f"[模式] 智能检查 + 按需补充下载", flush=True)
+        if is_after_market_close():
+            print(f"[模式] 17:30 之后模式：下载 3 天内数据", flush=True)
+        else:
+            print(f"[模式] 17:30 之前模式：检查并补充 7 天内缺失数据", flush=True)
         print("", flush=True)
 
         start_ts = time.time()
@@ -365,28 +403,28 @@ def main():
         # 单线程顺序处理
         for idx, code in enumerate(codes, 1):
             try:
-                # 检查数据完整性（新逻辑：只检查 7 天内数据，智能判断是否需要补充）
-                is_complete, missing_start = check_data_complete(session, code, download_end)
+                # 检查 7 天内是否有数据（新逻辑：遵循 Baostock 17:30 发布规则）
+                has_data, download_start_date = check_data_complete(session, code, download_start, download_end)
 
-                if is_complete:
+                if has_data:
                     progress_stats['skipped_stocks'] += 1
                     progress_stats['successful_stocks'] += 1
                     update_progress()
-                    continue  # 数据完整，跳过下载
+                    continue  # 有 7 天内数据，跳过下载
 
-                # 数据不完整，需要补充下载缺失的日期范围
+                # 没有今天的数据，需要下载
                 time.sleep(BASE_DELAY)
 
-                # 计算下载结束日期（Baostock 格式：YYYY-MM-DD）
+                # 计算下载日期范围（Baostock 需要 YYYY-MM-DD 格式）
+                download_start_str = download_start_date.strftime('%Y-%m-%d')
                 download_end_str = download_end.strftime('%Y-%m-%d')
 
-                # missing_start 需要转换为 Baostock 格式（YYYY-MM-DD）
-                missing_start_formatted = missing_start  # 已经是 YYYYMMDD 格式
-                # 将 YYYYMMDD 转换为 YYYY-MM-DD
-                if len(missing_start) == 8:
-                    missing_start_formatted = f"{missing_start[0:4]}-{missing_start[4:6]}-{missing_start[6:8]}"
+                # 使用 Baostock 获取数据（主数据源）
+                records, success = fetch_kline_baostock(code, download_start_str, download_end_str)
 
-                records, success = fetch_kline_baostock(code, missing_start_formatted, download_end_str)
+                # 如果 Baostock 失败，尝试 AkShare 作为备用
+                if not success:
+                    records, success = fetch_kline_akshare(code, download_start_str, download_end_str)
 
                 if success:
                     new_count = 0

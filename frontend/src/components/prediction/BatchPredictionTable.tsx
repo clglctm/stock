@@ -13,6 +13,7 @@
 import React, { useState, useMemo } from 'react';
 import { BatchPredictionResult } from '../../types/knnPrediction';
 import { formatPrice, formatPercent, formatConfidence } from '../../utils/helpers';
+import ConfidenceDisplay, { getConfidenceColor } from './ConfidenceDisplay';
 import './BatchPredictionTable.css';
 
 // 日期格式化函数
@@ -38,6 +39,8 @@ interface BatchPredictionTableProps {
   totalCount?: number;
   pageSize?: number;
   onPageChange?: (page: number) => void;
+  // KNN-UI-001: 优化模式
+  optimizationEnabled?: boolean;
 }
 
 type SortField = 'stock_code' | 'stock_name' | 'current_price' | 'change_percent_1day' | 'change_percent_2day' | 'change_percent_3day' | 'confidence_3day' | 'recommendation';
@@ -51,7 +54,8 @@ const BatchPredictionTable: React.FC<BatchPredictionTableProps> = ({
   totalPages = 1,
   totalCount = 0,
   pageSize = 50,
-  onPageChange
+  onPageChange,
+  optimizationEnabled = false
 }) => {
   const [sortField, setSortField] = useState<SortField>('confidence_3day');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -203,6 +207,11 @@ const BatchPredictionTable: React.FC<BatchPredictionTableProps> = ({
               <th onClick={() => handleSort('confidence_3day')} className="sortable">
                 置信度 {getSortIcon('confidence_3day')}
               </th>
+              {optimizationEnabled && (
+                <th className="sortable">
+                  K 值
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -245,17 +254,22 @@ const BatchPredictionTable: React.FC<BatchPredictionTableProps> = ({
                       </span>
                     </td>
                     <td className="cell-confidence">
-                      <div className="confidence-bar-wrapper">
-                        <div 
-                          className="confidence-bar-fill"
-                          style={{ 
-                            width: `${result.confidence_3day * 100}%`,
-                            backgroundColor: result.confidence_3day > 0.7 ? '#4caf50' : result.confidence_3day > 0.5 ? '#ff9800' : '#f44336'
-                          }}
-                        />
-                      </div>
-                      <span className="confidence-text">{formatConfidence(result.confidence_3day)}</span>
+                      <ConfidenceDisplay
+                        value={result.confidence_3day}
+                        mode="bar"
+                        size="small"
+                        showLabel={true}
+                        showColorLevel={false}
+                        width={100}
+                      />
                     </td>
+                    {optimizationEnabled && (
+                      <td className="cell-k-value">
+                        <span className="k-value-badge">
+                          K={result.selected_k || '--'}
+                        </span>
+                      </td>
+                    )}
                   </>
                 ) : (
                   <>

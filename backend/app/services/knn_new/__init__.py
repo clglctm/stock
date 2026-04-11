@@ -1,5 +1,5 @@
 """
-KNN 预测系统重构版 v3.0
+KNN 预测系统重构版 v3.1
 =======================
 
 全新模块化架构的 KNN 预测系统：
@@ -8,12 +8,13 @@ KNN 预测系统重构版 v3.0
 - 模型热插拔
 - 预测结果缓存
 - 性能/准确模式切换
+- Phase 2 样本选择优化（自适应 K 值、时间衰减、质量筛选）
 
 架构设计:
 ```
 knn_new/
 ├── __init__.py              # 本文件，统一导出接口
-├── knn_engine.py            # 核心预测引擎（统一入口）
+├── knn_engine.py            # 核心预测引擎（统一入口，支持 Phase 2 优化）
 ├── feature_pipeline.py      # 特征管道（流式处理）
 ├── model_registry.py        # 模型注册表（热插拔）
 ├── prediction_cache.py      # 预测结果缓存
@@ -21,10 +22,15 @@ knn_new/
 │   ├── base_knn.py         # 基础 KNN 接口
 │   ├── faiss_knn.py        # Faiss 加速版
 │   ├── mahalanobis_knn.py  # 马氏距离版
-│   └── lightweight_knn.py  # 轻量版（CPU 优化）
+│   ├── lightweight_knn.py  # 轻量版（CPU 优化）
+│   ├── adaptive_knn.py     # 自适应 K 值选择器（Phase 2）
+│   ├── time_decay_knn.py   # 时间衰减加权（Phase 2）
+│   └── quality_knn.py      # 样本质量筛选（Phase 2）
 ├── features/               # 特征工程
 │   ├── core_features.py    # 核心 20 特征
-│   └── feature_cache.py    # 特征缓存
+│   ├── attention_features.py    # 注意力特征加权（Phase 1）
+│   ├── regime_features.py       # 市场状态特征（Phase 1）
+│   └── multi_period_features.py # 多周期特征（Phase 1）
 └── config/                 # 配置管理
     ├── default_config.py   # 默认配置
     └── profile_config.py   # 性能/准确模式切换
@@ -35,11 +41,13 @@ knn_new/
 |------|------|------|
 | 单股预测耗时 | 1-3 秒 | <200ms |
 | 批量预测吞吐 | ~20 股/分钟 | ~150 股/分钟 |
-| 代码行数 | ~8000 行 | ~3000 行 |
+| 代码行数 | ~8000 行 | ~4000 行 |
+| 方向准确率 | ~48% | 60-65% (Phase 1+2 完成后) |
 
 作者：KNN 重构团队
-版本：v3.0.0
+版本：v3.1.0
 创建时间：2026-04-02
+Phase 2 更新时间：2026-04-27
 """
 
 from app.services.knn_new.knn_engine import (
@@ -92,6 +100,31 @@ from app.services.knn_new.algorithms.lightweight_knn import (
     LightweightConfig
 )
 
+# Phase 2 优化模块导出
+from app.services.knn_new.algorithms.adaptive_knn import (
+    AdaptiveKNN,
+    AdaptiveKNNConfig,
+    AdaptiveKNNSelector,
+    ElbowResult,
+    DensityResult,
+)
+
+from app.services.knn_new.algorithms.time_decay_knn import (
+    TimeDecayKNN,
+    TimeDecayConfig,
+    TimeWeightResult,
+    TimeDecayCalculator,
+)
+
+from app.services.knn_new.algorithms.quality_knn import (
+    QualityKNN,
+    QualityKNNConfig,
+    QualityScoreResult,
+    QualityFilterResult,
+    QualityScoreCalculator,
+    QualityFilter,
+)
+
 # 特征模块导出
 from app.services.knn_new.features.core_features import (
     CoreFeatureCalculator,
@@ -116,7 +149,7 @@ from app.services.knn_new.config.profile_config import (
     ProfileType,
 )
 
-__version__ = "3.0.0"
+__version__ = "3.1.0"
 
 __all__ = [
     # 核心引擎
@@ -151,6 +184,23 @@ __all__ = [
     "MahalanobisConfig",
     "LightweightKNN",
     "LightweightConfig",
+
+    # Phase 2 优化算法
+    "AdaptiveKNN",
+    "AdaptiveKNNConfig",
+    "AdaptiveKNNSelector",
+    "ElbowResult",
+    "DensityResult",
+    "TimeDecayKNN",
+    "TimeDecayConfig",
+    "TimeWeightResult",
+    "TimeDecayCalculator",
+    "QualityKNN",
+    "QualityKNNConfig",
+    "QualityScoreResult",
+    "QualityFilterResult",
+    "QualityScoreCalculator",
+    "QualityFilter",
 
     # 特征工程
     "CoreFeatureCalculator",

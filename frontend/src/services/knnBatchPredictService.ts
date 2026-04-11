@@ -353,7 +353,8 @@ class KNNBatchPredictService {
     page: number = 1,
     pageSize: number = 50,
     recommendationFilter?: string,
-    highPotentialOnly?: boolean
+    highPotentialOnly?: boolean,
+    useOptimization?: boolean
   ): Promise<ApiResponse<BatchPredictionResult[]>> {
     try {
       const filterParam = recommendationFilter
@@ -362,12 +363,15 @@ class KNNBatchPredictService {
       const highPotentialParam = highPotentialOnly
         ? `&high_potential_only=true`
         : '';
+      const optimizationParam = useOptimization
+        ? `&use_optimization=true`
+        : '';
       console.log(
         '🔍 [Service] 开始调用API:',
-        `${API_BASE_URL}/latest?page=${page}&page_size=${pageSize}${filterParam}${highPotentialParam}`
+        `${API_BASE_URL}/latest?page=${page}&page_size=${pageSize}${filterParam}${highPotentialParam}${optimizationParam}`
       );
       const response = await fetch(
-        `${API_BASE_URL}/latest?page=${page}&page_size=${pageSize}${filterParam}${highPotentialParam}`
+        `${API_BASE_URL}/latest?page=${page}&page_size=${pageSize}${filterParam}${highPotentialParam}${optimizationParam}`
       );
 
       console.log(
@@ -417,7 +421,8 @@ class KNNBatchPredictService {
    */
   async getLatestPredictionsCount(
     recommendationFilter?: string,
-    highPotentialOnly?: boolean
+    highPotentialOnly?: boolean,
+    useOptimization?: boolean
   ): Promise<ApiResponse<number>> {
     try {
       const params = new URLSearchParams();

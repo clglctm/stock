@@ -2,17 +2,19 @@
 DQN 新系统训练 API
 ==================
 
-提供简化的训练接口，集成 Redis 缓存和向量化数据服务
+提供简化的训练接口，集成 DQNTrainer 训练逻辑
 """
 
 import logging
 from typing import Optional, Dict, Any
+from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.services.dqn_market_data_service import DQNMarketDataService, get_dqn_market_data_service
-from app.services.redis_cache_service import RedisCacheService, get_cache_service
+from app.services.dqn_new.trainer import DQNTrainer
+from app.models.dqn_model import DQNTrainingConfig, DQNModelVersion
+from app.services.dqn_new.config import DEFAULT_HYPERPARAMETERS, DEFAULT_ENV_CONFIG, DEFAULT_REWARD_CONFIG
 
 logger = logging.getLogger(__name__)
 
@@ -26,10 +28,9 @@ async def train(
     period: str = Query("daily", description="数据周期 (daily/weekly/monthly)"),
     sequence_length: int = Query(60, description="序列长度"),
     train_ratio: float = Query(0.8, description="训练集比例"),
-    use_cache: bool = Query(True, description="是否使用缓存"),
+    total_timesteps: int = Query(100000, description="总训练步数"),
+    client_id: Optional[str] = Query(None, description="WebSocket 客户端 ID"),
     db: Session = Depends(get_db),
-    cache_service: RedisCacheService = Depends(get_cache_service),
-    data_service: DQNMarketDataService = Depends(get_dqn_market_data_service),
 ):
     """
     执行 DQN 训练
@@ -40,48 +41,78 @@ async def train(
     - **period**: 数据周期（默认：daily）
     - **sequence_length**: 序列长度（默认：60）
     - **train_ratio**: 训练集比例（默认：0.8）
-    - **use_cache**: 是否使用缓存（默认：true）
+    - **total_timesteps**: 总训练步数（默认：100000）
+    - **client_id**: WebSocket 客户端 ID（可选，用于进度推送）
 
     ### 返回
     ```json
     {
         "success": true,
         "stock_code": "000001",
-        "train_size": 320,
-        "feature_count": 5,
-        "message": "数据准备完成，开始训练..."
+        "model_version_id": 123,
+        "version": "v20260406_143022",
+        "training_time": 180,
+        "training_episodes": 500,
+        "metrics": {
+            "final_balance": 115000,
+            "total_return": 0.15,
+            "sharpe_ratio": 1.2,
+            "max_drawdown": -0.08
+        }
     }
     ```
     """
     try:
-        logger.info(f"开始 DQN 训练：{stock_code}")
+        logger.info(f"开始 DQN 训练：stock_code={stock_code}")
 
-        # 准备训练数据
-        X_train, y_train, metadata = data_service.prepare_training_data(
+        # 创建训练配置
+        version = f"v{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        model_version = DQNModelVersion(
             stock_code=stock_code,
-            period=period,
-            sequence_length=sequence_length,
-            train_ratio=train_ratio,
-            use_cache=use_cache,
+            version=version,
+            config_id=None,
+            training_episodes=0,
+            initial_balance=DEFAULT_ENV_CONFIG["initial_balance"],
+            status="training"
+        )
+        db.add(model_version)
+        db.commit()
+        db.refresh(model_version)
+
+        # 创建默认训练配置
+        default_config = DQNTrainingConfig(
+            stock_code=stock_code,
+            config_name=f"default_{stock_code}",
+            state_features={},
+            reward_config=DEFAULT_REWARD_CONFIG,
+            hyperparameters=DEFAULT_HYPERPARAMETERS,
+            is_active=True
+        )
+        db.add(default_config)
+        db.commit()
+        db.refresh(default_config)
+
+        # 创建训练器并执行训练
+        trainer = DQNTrainer(db=db, config={})
+
+        result = await trainer.train(
+            stock_code=stock_code,
+            training_config_id=default_config.id,
+            total_timesteps=total_timesteps,
+            client_id=client_id,
+            model_version_id=model_version.id
         )
 
-        if X_train is None or y_train is None:
-            raise HTTPException(
-                status_code=400,
-                detail=f"数据准备失败：数据不足或特征计算错误"
-            )
-
-        # TODO: 集成实际训练逻辑
-        # 目前返回数据准备结果
         return {
             "success": True,
             "stock_code": stock_code,
             "stock_name": stock_name,
-            "train_size": int(len(X_train)),
-            "feature_count": int(metadata.get('feature_count', 0)),
-            "features": ['returns', 'log_returns', 'volatility', 'volume_ratio', 'price_range'],
-            "message": "数据准备完成，训练逻辑开发中...",
-            "metadata": metadata,
+            "model_version_id": result.get("model_version_id"),
+            "version": result.get("version"),
+            "model_path": result.get("model_path"),
+            "training_time": result.get("training_time"),
+            "training_episodes": result.get("training_episodes"),
+            "metrics": result.get("metrics"),
         }
 
     except ValueError as e:
@@ -94,45 +125,3 @@ async def train(
         raise HTTPException(status_code=500, detail=f"训练失败：{e}")
 
 
-@router.get("/data-summary/{stock_code}")
-async def get_data_summary(
-    stock_code: str,
-    period: str = Query("daily", description="数据周期"),
-    db: Session = Depends(get_db),
-    data_service: DQNMarketDataService = Depends(get_dqn_market_data_service),
-):
-    """
-    获取数据摘要
-
-    ### 参数
-    - **stock_code**: 股票代码
-    - **period**: 数据周期（默认：daily）
-
-    ### 返回
-    ```json
-    {
-        "success": true,
-        "stock_code": "000001",
-        "total_records": 500,
-        "date_range": {"start": "2024-01-01", "end": "2026-04-03"},
-        "price_stats": {"current": 15.23, "min": 10.5, "max": 20.1, "avg": 15.8},
-        "volatility": 0.023
-    }
-    ```
-    """
-    try:
-        summary = await data_service.get_data_summary(stock_code, period)
-
-        if not summary:
-            raise HTTPException(status_code=404, detail="未找到数据")
-
-        return {
-            "success": True,
-            **summary,
-        }
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.exception(f"获取数据摘要失败：{e}")
-        raise HTTPException(status_code=500, detail=f"获取数据摘要失败：{e}")

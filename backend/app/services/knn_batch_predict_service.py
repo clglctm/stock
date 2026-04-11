@@ -20,16 +20,25 @@ import asyncio
 from typing import List, Dict, Any, Optional
 from datetime import date, datetime, timedelta
 from sqlalchemy.orm import Session
-from sqlalchemy import text, and_, or_, desc
+from sqlalchemy import text, and_, or_, desc, insert
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.models.knn_batch_prediction import KNNBatchPrediction
 from app.models.financial import MagicSort
-from app.services.knn.enhanced_knn_service import enhanced_knn_service, InsufficientSampleError, EnhancedKNNPredictionService
+# 导入新 KNN 模块 (knn_new)
+from app.services.knn_new.knn_engine import get_knn_engine, PredictionRequest, PredictionStatus
+from app.services.knn_new.features.core_features import CoreFeatureCalculator
+from app.services.knn_new.model_registry import ModelType
+import numpy as np
+import pandas as pd
+
+# 自定义异常类（替代已删除的 InsufficientSampleError）
+class InsufficientSampleError(Exception):
+    """样本不足异常"""
+    pass
 from app.services.kline_cache_service import kline_cache_service  # 新增：K线缓存服务
-# from app.services.knn_hybrid_integrated import knn_hybrid_integrated_service  # 已禁用：模块已被删除
 from app.core.exceptions import DataSourceError
 from app.core.database import SessionLocal
-from app.core.knn_config import knn_algorithm_config
 from app.utils.trading_calendar import get_valid_trading_days, count_trading_days_between
 
 logger = logging.getLogger(__name__)
@@ -369,6 +378,7 @@ class KNNBatchPredictService:
                 'total': len(results),
                 'success': success_count,
                 'failed': failed_count,
+                'saved_count': self.prediction_progress['saved_count'],
                 'batch_date': batch_date.isoformat(),
                 'results': results
             }
@@ -640,19 +650,18 @@ class KNNBatchPredictService:
                             )
 
                     # 预测前准确检查样本数量（预防层：提前跳过样本不足的股票）
-                    # 使用独立数据库会话进行样本数检查，避免影响主预测流程
-                    check_service = EnhancedKNNPredictionService()
-                    check_db = SessionLocal()
+                    # 使用简化样本检查：直接查询数据库中的 K 线数据条数
                     try:
-                        sample_thresholds = knn_algorithm_config.get_sample_thresholds()
-                        minimum_samples = sample_thresholds['minimum_samples']
-                        
-                        # 【性能优化】合并样本检查：只检查 3 天预测的样本数（最严格条件）
-                        # 原理：3 天预测需要的回溯天数最多，如果 3 天样本充足，则 1 天、2 天也一定充足
-                        # 这样可以减少 2/3 的样本检查开销（从 3 次降到 1 次）
-                        sample_count = await check_service._accurate_check_sample_count(
-                            stock.stock_code, 3, check_db  # 使用最大预测天数 3 天
-                        )
+                        from app.models.stock import StockKlineData as SKD
+                        sample_count = stock_db.query(SKD).filter(
+                            and_(
+                                SKD.stock_code == stock.stock_code,
+                                SKD.period == 'daily'
+                            )
+                        ).count()
+
+                        # 最少需要 200 天数据用于训练
+                        minimum_samples = 200
 
                         if sample_count < minimum_samples:
                             # 静默跳过，只更新计数
@@ -662,29 +671,25 @@ class KNNBatchPredictService:
                                 'stock_code': stock.stock_code,
                                 'stock_name': stock.stock_name,
                                 'status': 'skipped',
-                                'skip_reason': '训练样本不足'
+                                'skip_reason': f'训练样本不足 ({sample_count}/{minimum_samples})'
                             }
 
                         logger.debug(f"样本检查通过：{stock.stock_code}, 可用样本={sample_count}")
-                    finally:
-                        # 确保检查用的数据库会话被正确关闭
-                        try:
-                            check_db.close()
-                        except Exception as close_error:
-                            logger.warning(f"关闭样本检查数据库会话时出错: {close_error}")
+                    except Exception as sample_error:
+                        logger.debug(f"样本检查失败 {stock.stock_code}: {sample_error}")
                     
                     # 样本数检查通过，继续预测流程
                     
                     # 预测1天、2天、3天 - 每个预测都使用独立的数据库会话
                     predictions = await asyncio.gather(
                         self._predict_with_independent_session(
-                            stock.stock_code, stock.stock_name, 1
+                            stock.stock_code, stock.stock_name, 1, stock_db
                         ),
                         self._predict_with_independent_session(
-                            stock.stock_code, stock.stock_name, 2
+                            stock.stock_code, stock.stock_name, 2, stock_db
                         ),
                         self._predict_with_independent_session(
-                            stock.stock_code, stock.stock_name, 3
+                            stock.stock_code, stock.stock_name, 3, stock_db
                         ),
                         return_exceptions=True
                     )
@@ -846,67 +851,125 @@ class KNNBatchPredictService:
         self,
         stock_code: str,
         stock_name: str,
-        prediction_days: int
+        prediction_days: int,
+        db: Session
     ) -> Dict[str, Any]:
         """
-        使用全局连接池的数据库会话进行预测（性能优化）
+        使用新 KNN 模块 (knn_new) 进行预测
 
         Args:
             stock_code: 股票代码
             stock_name: 股票名称
             prediction_days: 预测天数
+            db: 数据库会话
 
         Returns:
             预测结果字典
         """
-        # 性能优化：使用全局连接池而非独立引擎
-        from app.core.database_manager import database_manager
+        # 使用新 KNN 模块 (knn_new) 进行预测
+        from app.services.knn_new.knn_engine import get_knn_engine, PredictionRequest, PredictionStatus
+        from app.services.knn_new.features.core_features import CoreFeatureCalculator
+        from app.services.knn_new.model_registry import ModelType
+        from app.models.stock import StockKlineData as SKD
+        import numpy as np
+        import pandas as pd
 
-        # 使用全局会话工厂创建数据库会话（复用连接池）
-        SessionFactory = database_manager.get_session_factory()
-        db = SessionFactory()
-
-        try:
-            # 创建一个新的EnhancedKNNPredictionService实例，确保完全独立
-            from app.services.knn.enhanced_knn_service import EnhancedKNNPredictionService
-            independent_knn_service = EnhancedKNNPredictionService()
-
-            # 性能优化：使用配置中的特征数量而非硬编码40
-            try:
-                from app.core.performance_config import performance_config
-                actual_n_features = performance_config.n_features
-            except Exception:
-                actual_n_features = 40  # 默认值
-
-            result = await independent_knn_service.predict_with_ensemble(
-                stock_code=stock_code,
-                stock_name=stock_name,
-                prediction_days=prediction_days,
-                use_feature_selection=True,
-                n_features=actual_n_features,
-                db=db,
-                skip_save=False
+        # 从数据库直接查询 K 线数据
+        kline_rows = db.query(SKD).filter(
+            and_(
+                SKD.stock_code == stock_code,
+                SKD.period == 'daily'
             )
-            return result
-        except Exception as e:
-            logger.error(f"会话预测失败 {stock_code} {prediction_days}天: {e}")
-            raise
-        finally:
-            # 确保数据库会话被正确关闭（返回连接池）
-            try:
-                db.close()
-            except Exception as close_error:
-                logger.warning(f"关闭数据库会话时出错: {close_error}")
-    
+        ).order_by(SKD.trade_date.desc()).limit(200).all()
+
+        if not kline_rows or len(kline_rows) < 100:
+            raise InsufficientSampleError(f"数据不足：{len(kline_rows) if kline_rows else 0}条")
+
+        # 转换为字典列表（升序排列）
+        kline_data = []
+        for row in reversed(kline_rows):
+            kline_data.append({
+                'trade_date': row.trade_date,
+                'open': row.open_price,
+                'high': row.high_price,
+                'low': row.low_price,
+                'close': row.close_price,
+                'volume': row.volume,
+            })
+
+        # 转换为 DataFrame 并提取特征
+        try:
+            df = pd.DataFrame(kline_data)
+            calculator = CoreFeatureCalculator()
+            feature_set = calculator.calculate_all(df, include_all=True)
+            features_df = feature_set.to_dataframe().dropna()
+
+            if len(features_df) < 50:
+                raise InsufficientSampleError(f"特征数据不足：{len(features_df)}条")
+
+            # 转换为 numpy 数组
+            features = features_df.values
+        except Exception as feature_error:
+            raise InsufficientSampleError(f"特征提取失败：{feature_error}")
+
+        # 准备训练数据
+        X_train = features[:-1]
+        y_train = []
+        for i in range(len(features) - 1):
+            close_price = kline_data[i].get("close", 0) if isinstance(kline_data[i], dict) else getattr(kline_data[i], "close", 0)
+            next_close = kline_data[i + 1].get("close", 0) if isinstance(kline_data[i + 1], dict) else getattr(kline_data[i + 1], "close", 0)
+            if close_price > 0:
+                change = (next_close - close_price) / close_price
+                y_train.append(change)
+            else:
+                y_train.append(0)
+        y_train = np.array(y_train, dtype=np.float32)
+        X_train = X_train[:-1]  # 对齐
+
+        if len(X_train) < 50:
+            raise InsufficientSampleError(f"训练数据不足：{len(X_train)}条")
+
+        # 获取 KNN 引擎并执行预测
+        knn_engine = get_knn_engine()
+        current_price = kline_data[-1].get("close", 0) if isinstance(kline_data[-1], dict) else getattr(kline_data[-1], "close", 0)
+
+        request = PredictionRequest(
+            stock_code=stock_code,
+            stock_name=stock_name,
+            prediction_days=prediction_days,
+            use_cache=True,
+            model_type=ModelType.LIGHTWEIGHT_KNN,
+        )
+
+        result_obj = knn_engine.predict(
+            request=request,
+            X_train=X_train,
+            y_train=y_train,
+            current_price=current_price,
+        )
+
+        # 转换为旧格式兼容
+        # knn_engine 返回的是百分比形式（如 5.0 表示 5%），需要转换为小数形式（0.05）
+        return {
+            'stock_code': stock_code,
+            'stock_name': stock_name,
+            'current_price': result_obj.current_price,
+            'predicted_price': result_obj.predicted_price,
+            'predicted_change_percent': result_obj.predicted_change_percent / 100.0,
+            'confidence_score': result_obj.confidence_score,
+            'status': 'success' if result_obj.status == PredictionStatus.SUCCESS else 'failed',
+            'error_message': result_obj.error_message,
+        }
+
     async def save_prediction_result(
-        self, 
-        db: Session, 
-        result: Dict[str, Any], 
+        self,
+        db: Session,
+        result: Dict[str, Any],
         batch_date: date
     ) -> None:
         """
-        保存单个预测结果到knn_batch_predict表
-        
+        保存单个预测结果到knn_batch_predict表（使用 upsert）
+
         Args:
             db: 数据库会话
             result: 预测结果字典
@@ -914,88 +977,25 @@ class KNNBatchPredictService:
         """
         try:
             if result['status'] == 'success':
-                # 入库硬门槛：3天方向一致性 ≥ 2 且 3天预测涨幅 > 5%
+                # 筛选条件：任意一天预测涨幅 >= 5% 即可（1 天、2 天或 3 天）
                 cp1 = float(result.get('change_percent_1day', 0))
                 cp2 = float(result.get('change_percent_2day', 0))
                 cp3 = float(result.get('change_percent_3day', 0))
-                pos = int(cp1 >= 0) + int(cp2 >= 0) + int(cp3 >= 0)
-                neg = 3 - pos
-                majority = max(pos, neg)
-                if majority < 2:
+
+                # 检查是否有任何一天涨幅 >= 5%
+                has_high_potential = cp1 >= 0.05 or cp2 >= 0.05 or cp3 >= 0.05
+
+                if not has_high_potential:
                     logger.info(
-                        f"跳过股票{result['stock_code']}: 未通过方向一致性门槛(consistency={majority}/3)"
+                        f"跳过股票{result['stock_code']}: 1/2/3 天预测涨幅均 < 5% (0.05) (cp1={cp1:.2f}%, cp2={cp2:.2f}%, cp3={cp3:.2f}%)"
                     )
                     return
 
-                # 新增硬条件：3天后预测涨幅必须 > 5%（此处 cp3 为“百分数”，阈值用 5.0 比较）
-                if cp3 <= 5.0:
-                    logger.info(
-                        f"跳过股票{result['stock_code']}: 3天预测涨幅过低({cp3:.2f}%), 阈值>5%"
-                    )
-                    return
+                logger.info(f"股票{result['stock_code']}: 满足涨幅条件 - 1 天={cp1:.2f}%, 2 天={cp2:.2f}%, 3 天={cp3:.2f}%")
 
-                # 成功的预测 - 按建议筛选，仅保存"强烈买入/谨慎强烈买入"
-                recommendation = result.get('recommendation', '')
-                if '强烈买入' not in recommendation and '谨慎强烈买入' not in recommendation:
-                    logger.info(
-                        f"跳过股票{result['stock_code']}: 操作建议为'{recommendation}'，不符合筛选条件（只保存强烈买入或谨慎强烈买入）"
-                    )
-                    return  # 直接返回，不保存
-                logger.info(f"保存股票{result['stock_code']}: 操作建议='{recommendation}'（符合筛选条件）")
-
-                # 补充规则2：3个回归模型的计算结果对于涨跌方向的判断要一致
-                individual_preds = result.get('individual_predictions_3day')
-                if not individual_preds:
-                    logger.warning(
-                        f"跳过股票{result['stock_code']}: 缺少3天预测的individual_predictions数据，无法进行方向一致性检查"
-                    )
-                    return  # 直接返回，不保存
-                
-                # 提取三个回归模型的预测值
-                model_names = ['knn_regressor', 'random_forest', 'xgboost']
-                model_predictions = {}
-                for model_name in model_names:
-                    if model_name not in individual_preds:
-                        logger.warning(
-                            f"跳过股票{result['stock_code']}: 缺少{model_name}模型的预测值"
-                        )
-                        return  # 直接返回，不保存
-                    model_predictions[model_name] = float(individual_preds[model_name])
-                
-                # 判断每个模型的方向（>=0为涨，<0为跌）
-                directions = []
-                direction_details = []
-                for model_name, pred_value in model_predictions.items():
-                    is_up = pred_value >= 0
-                    directions.append(is_up)
-                    direction_text = "涨" if is_up else "跌"
-                    direction_details.append(f"{model_name}={pred_value:.4f}({direction_text})")
-                
-                # 检查方向一致性：3个模型方向必须完全一致（全涨或全跌）
-                unique_directions = set(directions)
-                if len(unique_directions) > 1:
-                    # 方向不一致
-                    direction_summary = ", ".join(direction_details)
-                    logger.info(
-                        f"跳过股票{result['stock_code']}: 3个回归模型方向不一致 - {direction_summary}"
-                    )
-                    return  # 直接返回，不保存
-                
-                # 方向一致，通过检查
-                direction_text = "涨" if directions[0] else "跌"
-                logger.debug(
-                    f"股票{result['stock_code']}: 3个回归模型方向一致({direction_text}) - {', '.join(direction_details)}"
-                )
-
-                # 入库时将百分数转为小数存储（例如 5% -> 0.05）
+                # 入库数据准备（预测结果已为小数形式，无需转换）
                 result_for_db = dict(result)
-                try:
-                    result_for_db['change_percent_1day'] = float(result_for_db.get('change_percent_1day', 0.0)) / 100.0
-                    result_for_db['change_percent_2day'] = float(result_for_db.get('change_percent_2day', 0.0)) / 100.0
-                    result_for_db['change_percent_3day'] = float(result_for_db.get('change_percent_3day', 0.0)) / 100.0
-                except Exception:
-                    pass
-                
+
                 # 处理current_trade_date：如果是字符串，转换为date对象
                 current_trade_date = None
                 if 'current_trade_date' in result_for_db and result_for_db['current_trade_date']:
@@ -1008,7 +1008,7 @@ class KNNBatchPredictService:
                             current_trade_date = None
                     elif hasattr(trade_date_val, 'date'):
                         current_trade_date = trade_date_val.date() if hasattr(trade_date_val, 'date') else trade_date_val
-                
+
                 # 如果结果中没有current_trade_date，尝试从数据库获取
                 if current_trade_date is None:
                     current_trade_date = self._get_current_trade_date(
@@ -1016,102 +1016,133 @@ class KNNBatchPredictService:
                         pred_result=result,
                         db=db
                     )
-                
+
                 result_for_db['current_trade_date'] = current_trade_date
 
-                prediction = KNNBatchPrediction.from_prediction_result(
-                    batch_date=batch_date,
-                    stock_code=result['stock_code'],
-                    stock_name=result['stock_name'],
-                    prediction_result=result_for_db
-                )
+                # 构建 JSON 字段（需要序列化）
+                import json
+                prediction_ids = result.get('prediction_ids')
+                attention_weights = result.get('attention_weights')
+
+                # 构建插入字典
+                insert_dict = {
+                    'batch_date': batch_date,
+                    'stock_code': result['stock_code'],
+                    'stock_name': result['stock_name'],
+                    'current_price': result.get('current_price', 0),
+                    'current_trade_date': current_trade_date,
+                    'prediction_1day': result.get('prediction_1day'),
+                    'prediction_2day': result.get('prediction_2day'),
+                    'prediction_3day': result.get('prediction_3day'),
+                    'change_percent_1day': result.get('change_percent_1day'),
+                    'change_percent_2day': result.get('change_percent_2day'),
+                    'change_percent_3day': result.get('change_percent_3day'),
+                    'confidence_3day': result.get('confidence_3day'),
+                    'recommendation': result.get('recommendation'),
+                    'recommendation_color': result.get('recommendation_color'),
+                    'status': result.get('status', 'success'),
+                    'error_message': result.get('error_message'),
+                    'prediction_ids': json.dumps(prediction_ids, ensure_ascii=False) if prediction_ids else None,
+                    'optimization_enabled': result.get('optimization_enabled', False),
+                    'feature_dim': result.get('feature_dim'),
+                    'attention_weights': json.dumps(attention_weights, ensure_ascii=False) if attention_weights else None,
+                    'selected_k': result.get('selected_k'),
+                    'sample_quality': result.get('sample_quality'),
+                    'time_decay_applied': result.get('time_decay_applied', False),
+                    'created_at': datetime.now(),
+                    'updated_at': datetime.now()
+                }
+
+                # 使用原生 SQL upsert 语法
+                sql = text("""
+                    INSERT INTO knn_batch_predict (
+                        batch_date, stock_code, stock_name, current_price, current_trade_date,
+                        prediction_1day, prediction_2day, prediction_3day,
+                        change_percent_1day, change_percent_2day, change_percent_3day,
+                        confidence_3day, recommendation, recommendation_color, status, error_message,
+                        prediction_ids, optimization_enabled, feature_dim, attention_weights,
+                        selected_k, sample_quality, time_decay_applied, created_at, updated_at
+                    ) VALUES (
+                        :batch_date, :stock_code, :stock_name, :current_price, :current_trade_date,
+                        :prediction_1day, :prediction_2day, :prediction_3day,
+                        :change_percent_1day, :change_percent_2day, :change_percent_3day,
+                        :confidence_3day, :recommendation, :recommendation_color, :status, :error_message,
+                        :prediction_ids, :optimization_enabled, :feature_dim, :attention_weights,
+                        :selected_k, :sample_quality, :time_decay_applied, :created_at, :updated_at
+                    )
+                    ON CONFLICT (batch_date, stock_code)
+                    DO UPDATE SET
+                        stock_name = EXCLUDED.stock_name,
+                        current_price = EXCLUDED.current_price,
+                        current_trade_date = EXCLUDED.current_trade_date,
+                        prediction_1day = EXCLUDED.prediction_1day,
+                        prediction_2day = EXCLUDED.prediction_2day,
+                        prediction_3day = EXCLUDED.prediction_3day,
+                        change_percent_1day = EXCLUDED.change_percent_1day,
+                        change_percent_2day = EXCLUDED.change_percent_2day,
+                        change_percent_3day = EXCLUDED.change_percent_3day,
+                        confidence_3day = EXCLUDED.confidence_3day,
+                        recommendation = EXCLUDED.recommendation,
+                        recommendation_color = EXCLUDED.recommendation_color,
+                        status = EXCLUDED.status,
+                        error_message = EXCLUDED.error_message,
+                        prediction_ids = EXCLUDED.prediction_ids,
+                        optimization_enabled = EXCLUDED.optimization_enabled,
+                        feature_dim = EXCLUDED.feature_dim,
+                        attention_weights = EXCLUDED.attention_weights,
+                        selected_k = EXCLUDED.selected_k,
+                        sample_quality = EXCLUDED.sample_quality,
+                        time_decay_applied = EXCLUDED.time_decay_applied,
+                        updated_at = EXCLUDED.updated_at
+                """)
+                db.execute(sql, insert_dict)
+                db.commit()
+                self.prediction_progress["saved_count"] += 1
+                logger.info(f"成功保存预测结果：{result['stock_code']} (saved_count={self.prediction_progress['saved_count']})")
+
             else:
-                # 失败的预测
-                # 尝试获取当前交易日期
+                # 失败的预测也使用 upsert
                 current_trade_date = self._get_current_trade_date(
                     result['stock_code'],
                     pred_result=None,
                     db=db
                 )
-                
-                prediction = KNNBatchPrediction(
-                    batch_date=batch_date,
-                    stock_code=result['stock_code'],
-                    stock_name=result['stock_name'],
-                    current_price=0,
-                    current_trade_date=current_trade_date,
-                    status='failed',
-                    error_message=result.get('error_message', '预测失败')
-                )
-            
-            db.add(prediction)
-            db.commit()
-            logger.debug(f"成功保存预测结果: {result['stock_code']}")
-            
+
+                insert_dict = {
+                    'batch_date': batch_date,
+                    'stock_code': result['stock_code'],
+                    'stock_name': result['stock_name'],
+                    'current_price': 0,
+                    'current_trade_date': current_trade_date,
+                    'status': 'failed',
+                    'error_message': result.get('error_message', '预测失败'),
+                    'created_at': datetime.now(),
+                    'updated_at': datetime.now()
+                }
+
+                sql = text("""
+                    INSERT INTO knn_batch_predict (
+                        batch_date, stock_code, stock_name, current_price, current_trade_date,
+                        status, error_message, created_at, updated_at
+                    ) VALUES (
+                        :batch_date, :stock_code, :stock_name, :current_price, :current_trade_date,
+                        :status, :error_message, :created_at, :updated_at
+                    )
+                    ON CONFLICT (batch_date, stock_code)
+                    DO UPDATE SET
+                        status = EXCLUDED.status,
+                        error_message = EXCLUDED.error_message,
+                        updated_at = EXCLUDED.updated_at
+                """)
+                db.execute(sql, insert_dict)
+                db.commit()
+                self.prediction_progress["saved_count"] += 1
+                logger.info(f"成功保存失败预测：{result['stock_code']} (saved_count={self.prediction_progress['saved_count']})")
+
         except Exception as e:
-            # 检查是否是事务错误
-            if "InFailedSqlTransaction" in str(e) or "current transaction is aborted" in str(e):
-                logger.warning(f"数据库事务错误，尝试重新创建会话: {e}")
-                # 重新创建数据库会话
-                new_db = SessionLocal()
-                try:
-                    if result['status'] == 'success':
-                        # 处理current_trade_date
-                        current_trade_date = None
-                        if 'current_trade_date' in result and result['current_trade_date']:
-                            trade_date_val = result['current_trade_date']
-                            if isinstance(trade_date_val, str):
-                                from datetime import datetime
-                                try:
-                                    current_trade_date = datetime.strptime(trade_date_val, '%Y-%m-%d').date()
-                                except Exception:
-                                    current_trade_date = None
-                            elif hasattr(trade_date_val, 'date'):
-                                current_trade_date = trade_date_val.date() if hasattr(trade_date_val, 'date') else trade_date_val
-                        
-                        if current_trade_date is None:
-                            current_trade_date = self._get_current_trade_date(
-                                result['stock_code'],
-                                pred_result=result,
-                                db=new_db
-                            )
-                        
-                        result_copy = dict(result)
-                        result_copy['current_trade_date'] = current_trade_date
-                        
-                        prediction = KNNBatchPrediction.from_prediction_result(
-                            batch_date=batch_date,
-                            stock_code=result['stock_code'],
-                            stock_name=result['stock_name'],
-                            prediction_result=result_copy
-                        )
-                    else:
-                        # 失败的预测
-                        current_trade_date = self._get_current_trade_date(
-                            result['stock_code'],
-                            pred_result=None,
-                            db=new_db
-                        )
-                        
-                        prediction = KNNBatchPrediction(
-                            batch_date=batch_date,
-                            stock_code=result['stock_code'],
-                            stock_name=result['stock_name'],
-                            current_price=0,
-                            current_trade_date=current_trade_date,
-                            status='failed',
-                            error_message=result.get('error_message', '预测失败')
-                        )
-                    
-                    new_db.add(prediction)
-                    new_db.commit()
-                    logger.info(f"使用新会话成功保存预测结果: {result['stock_code']}")
-                finally:
-                    new_db.close()
-            else:
-                db.rollback()
-                logger.error(f"保存预测结果失败: {e}")
-                raise
+            db.rollback()
+            logger.error(f"保存预测结果失败: {e}")
+            raise
     
     def get_progress(self) -> Dict[str, Any]:
         """
@@ -1473,6 +1504,7 @@ class KNNBatchPredictService:
     async def _flush_batch_save(self, db: Session) -> None:
         """
         执行批量保存（性能优化）
+        使用 PostgreSQL ON CONFLICT DO UPDATE (upsert) 语法
 
         Args:
             db: 数据库会话
@@ -1483,49 +1515,21 @@ class KNNBatchPredictService:
         try:
             logger.info(f"批量保存 {len(self.pending_saves)} 条预测结果")
 
-            # 批量插入
-            predictions_to_save = []
+            # 准备批量保存的数据（字典格式）
+            data_to_save = []
             for result, batch_date in self.pending_saves:
                 if result['status'] == 'success':
-                    # 入库硬门槛检查
+                    # 筛选条件：任意一天预测涨幅 >= 5% 即可
                     cp1 = float(result.get('change_percent_1day', 0))
                     cp2 = float(result.get('change_percent_2day', 0))
                     cp3 = float(result.get('change_percent_3day', 0))
-                    pos = int(cp1 >= 0) + int(cp2 >= 0) + int(cp3 >= 0)
-                    neg = 3 - pos
-                    majority = max(pos, neg)
 
-                    if majority < 2 or cp3 <= 5.0:
+                    # 检查是否有任何一天涨幅 >= 5%
+                    if not (cp1 >= 0.05 or cp2 >= 0.05 or cp3 >= 0.05):
                         continue  # 不符合条件，跳过
 
-                    recommendation = result.get('recommendation', '')
-                    if '强烈买入' not in recommendation and '谨慎强烈买入' not in recommendation:
-                        continue
-
-                    individual_preds = result.get('individual_predictions_3day')
-                    if not individual_preds:
-                        continue
-
-                    # 检查方向一致性
-                    model_names = ['knn_regressor', 'random_forest', 'xgboost']
-                    model_predictions = {}
-                    for model_name in model_names:
-                        if model_name not in individual_preds:
-                            break
-                        model_predictions[model_name] = float(individual_preds[model_name])
-                    else:
-                        directions = [v >= 0 for v in model_predictions.values()]
-                        if len(set(directions)) > 1:
-                            continue
-
-                    # 准备数据
+                    # 准备数据（预测结果已为小数形式，无需转换）
                     result_for_db = dict(result)
-                    try:
-                        result_for_db['change_percent_1day'] = float(result_for_db.get('change_percent_1day', 0.0)) / 100.0
-                        result_for_db['change_percent_2day'] = float(result_for_db.get('change_percent_2day', 0.0)) / 100.0
-                        result_for_db['change_percent_3day'] = float(result_for_db.get('change_percent_3day', 0.0)) / 100.0
-                    except Exception:
-                        pass
 
                     # 处理current_trade_date
                     current_trade_date = None
@@ -1547,21 +1551,89 @@ class KNNBatchPredictService:
                             db=db
                         )
 
-                    result_for_db['current_trade_date'] = current_trade_date
+                    # 构建 JSON 字段（需要序列化）
+                    import json
+                    prediction_ids = result.get('prediction_ids')
+                    attention_weights = result.get('attention_weights')
 
-                    prediction = KNNBatchPrediction.from_prediction_result(
-                        batch_date=batch_date,
-                        stock_code=result['stock_code'],
-                        stock_name=result['stock_name'],
-                        prediction_result=result_for_db
-                    )
-                    predictions_to_save.append(prediction)
+                    # 构建插入字典
+                    insert_dict = {
+                        'batch_date': batch_date,
+                        'stock_code': result['stock_code'],
+                        'stock_name': result['stock_name'],
+                        'current_price': result.get('current_price', 0),
+                        'current_trade_date': current_trade_date,
+                        'prediction_1day': result.get('prediction_1day'),
+                        'prediction_2day': result.get('prediction_2day'),
+                        'prediction_3day': result.get('prediction_3day'),
+                        'change_percent_1day': result.get('change_percent_1day'),
+                        'change_percent_2day': result.get('change_percent_2day'),
+                        'change_percent_3day': result.get('change_percent_3day'),
+                        'confidence_3day': result.get('confidence_3day'),
+                        'recommendation': result.get('recommendation'),
+                        'recommendation_color': result.get('recommendation_color'),
+                        'status': result.get('status', 'success'),
+                        'error_message': result.get('error_message'),
+                        'prediction_ids': json.dumps(prediction_ids, ensure_ascii=False) if prediction_ids else None,
+                        'optimization_enabled': result.get('optimization_enabled', False),
+                        'feature_dim': result.get('feature_dim'),
+                        'attention_weights': json.dumps(attention_weights, ensure_ascii=False) if attention_weights else None,
+                        'selected_k': result.get('selected_k'),
+                        'sample_quality': result.get('sample_quality'),
+                        'time_decay_applied': result.get('time_decay_applied', False),
+                        'created_at': datetime.now(),
+                        'updated_at': datetime.now()
+                    }
+                    data_to_save.append(insert_dict)
 
-            # 批量插入
-            if predictions_to_save:
-                db.add_all(predictions_to_save)
+            # 批量 upsert（插入或更新）- 使用原生 SQL
+            if data_to_save:
+                # 构建原生 SQL INSERT ... ON CONFLICT DO UPDATE 语句
+                for insert_dict in data_to_save:
+                    sql = text("""
+                        INSERT INTO knn_batch_predict (
+                            batch_date, stock_code, stock_name, current_price, current_trade_date,
+                            prediction_1day, prediction_2day, prediction_3day,
+                            change_percent_1day, change_percent_2day, change_percent_3day,
+                            confidence_3day, recommendation, recommendation_color, status, error_message,
+                            prediction_ids, optimization_enabled, feature_dim, attention_weights,
+                            selected_k, sample_quality, time_decay_applied, created_at, updated_at
+                        ) VALUES (
+                            :batch_date, :stock_code, :stock_name, :current_price, :current_trade_date,
+                            :prediction_1day, :prediction_2day, :prediction_3day,
+                            :change_percent_1day, :change_percent_2day, :change_percent_3day,
+                            :confidence_3day, :recommendation, :recommendation_color, :status, :error_message,
+                            :prediction_ids, :optimization_enabled, :feature_dim, :attention_weights,
+                            :selected_k, :sample_quality, :time_decay_applied, :created_at, :updated_at
+                        )
+                        ON CONFLICT (batch_date, stock_code)
+                        DO UPDATE SET
+                            stock_name = EXCLUDED.stock_name,
+                            current_price = EXCLUDED.current_price,
+                            current_trade_date = EXCLUDED.current_trade_date,
+                            prediction_1day = EXCLUDED.prediction_1day,
+                            prediction_2day = EXCLUDED.prediction_2day,
+                            prediction_3day = EXCLUDED.prediction_3day,
+                            change_percent_1day = EXCLUDED.change_percent_1day,
+                            change_percent_2day = EXCLUDED.change_percent_2day,
+                            change_percent_3day = EXCLUDED.change_percent_3day,
+                            confidence_3day = EXCLUDED.confidence_3day,
+                            recommendation = EXCLUDED.recommendation,
+                            recommendation_color = EXCLUDED.recommendation_color,
+                            status = EXCLUDED.status,
+                            error_message = EXCLUDED.error_message,
+                            prediction_ids = EXCLUDED.prediction_ids,
+                            optimization_enabled = EXCLUDED.optimization_enabled,
+                            feature_dim = EXCLUDED.feature_dim,
+                            attention_weights = EXCLUDED.attention_weights,
+                            selected_k = EXCLUDED.selected_k,
+                            sample_quality = EXCLUDED.sample_quality,
+                            time_decay_applied = EXCLUDED.time_decay_applied,
+                            updated_at = EXCLUDED.updated_at
+                    """)
+                    db.execute(sql, insert_dict)
                 db.commit()
-                logger.info(f"批量提交成功: {len(predictions_to_save)} 条预测")
+                logger.info(f"批量 upsert 成功: {len(data_to_save)} 条预测")
 
             # 清空待保存队列
             self.pending_saves.clear()

@@ -10,7 +10,7 @@
 .weekly-trading-day-probability-page {
   width: 100%;
   height: auto;
-  background: var(--glass-bg, rgba(24, 144, 255, 0.08));
+  background: transparent;
   color: #ffffff;
   padding: 20px;
   box-sizing: border-box;

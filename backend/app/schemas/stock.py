@@ -116,6 +116,10 @@ class MetaInfo(BaseModel):
     execution_time: Optional[str] = Field(None, description="执行时间")
     cache_hit: Optional[bool] = Field(None, description="缓存命中")
     data_source: Optional[str] = Field(None, description="数据来源")
+    # 分页相关字段（可选）
+    total: Optional[int] = Field(None, description="总记录数")
+    page: Optional[int] = Field(None, description="当前页码")
+    page_size: Optional[int] = Field(None, description="每页数量")
 
 class PaginationInfo(BaseModel):
     """分页信息模型"""
@@ -124,3 +128,93 @@ class PaginationInfo(BaseModel):
     total: int = Field(0, ge=0, description="总记录数")
     has_next: bool = Field(False, description="是否有下一页")
     has_prev: bool = Field(False, description="是否有上一页")
+
+
+# ==================== KNN Phase 2 优化相关 Schema ====================
+
+class OptimizationConfig(BaseModel):
+    """优化配置模型（Phase 1 + Phase 2）"""
+    # Phase 1 特征优化开关
+    use_attention: bool = Field(True, description="是否启用注意力特征加权")
+    use_regime: bool = Field(True, description="是否启用市场状态特征")
+    use_multi_period: bool = Field(True, description="是否启用多周期特征")
+
+    # Phase 2 样本优化开关
+    use_adaptive_k: bool = Field(True, description="是否启用自适应 K 值选择")
+    use_time_decay: bool = Field(True, description="是否启用时间衰减加权")
+    use_quality_filter: bool = Field(True, description="是否启用样本质量筛选")
+
+    # 超参数覆盖（可选）
+    k_min: Optional[int] = Field(None, ge=3, le=10, description="最小 K 值")
+    k_max: Optional[int] = Field(None, ge=15, le=50, description="最大 K 值")
+    decay_factor: Optional[float] = Field(None, ge=0.8, le=0.99, description="时间衰减因子")
+    quality_threshold: Optional[float] = Field(None, ge=0.5, le=0.9, description="质量筛选阈值")
+
+
+class Phase1Features(BaseModel):
+    """Phase 1 特征信息"""
+    feature_dim: Optional[int] = Field(None, description="特征维度")
+    attention_weights: Optional[Dict[str, float]] = Field(None, description="注意力权重")
+    regime_features: Optional[Dict[str, float]] = Field(None, description="市场状态特征")
+    multi_period_features: Optional[Dict[str, float]] = Field(None, description="多周期特征")
+
+
+class Phase2Optimization(BaseModel):
+    """Phase 2 优化信息"""
+    selected_k: Optional[int] = Field(None, description="自适应选择的 K 值")
+    elbow_k: Optional[int] = Field(None, description="肘部法则 K 值")
+    density_k: Optional[int] = Field(None, description="密度估计 K 值")
+    time_decay_applied: bool = Field(False, description="是否应用时间衰减")
+    sample_quality: Optional[float] = Field(None, description="样本质量评分")
+    retained_samples: Optional[int] = Field(None, description="保留样本数")
+
+
+class PredictionRequest(BaseModel):
+    """KNN 预测请求模型（支持 Phase 1 + Phase 2 优化）"""
+    stock_code: str = Field(..., min_length=6, max_length=6, description="股票代码")
+    stock_name: Optional[str] = Field(None, description="股票名称")
+    prediction_days: int = Field(1, ge=1, le=10, description="预测天数")
+    model_type: str = Field("lightweight_knn", description="模型类型")
+    use_cache: bool = Field(True, description="是否使用缓存")
+
+    # Phase 1 总开关
+    use_optimization: bool = Field(False, description="是否启用算法优化（总开关）")
+
+    # Phase 1 细粒度控制
+    optimization_config: Optional[OptimizationConfig] = Field(None, description="优化配置")
+
+    # Phase 2 细粒度控制（可单独覆盖）
+    use_adaptive_k: bool = Field(True, description="是否启用自适应 K 值")
+    use_time_decay: bool = Field(True, description="是否启用时间衰减")
+    use_quality_filter: bool = Field(True, description="是否启用质量筛选")
+
+    # 高级参数
+    custom_params: Optional[Dict[str, Any]] = Field(None, description="自定义参数")
+
+
+class PredictionResult(BaseModel):
+    """KNN 预测结果模型（支持 Phase 1 + Phase 2 优化信息）"""
+    # 基础信息
+    stock_code: str = Field(..., description="股票代码")
+    stock_name: Optional[str] = Field(None, description="股票名称")
+    predicted_price: float = Field(..., description="预测价格")
+    predicted_change_percent: float = Field(..., description="预测涨跌幅")
+    current_price: float = Field(..., description="当前价格")
+
+    # 预测结果
+    predicted_direction: str = Field(..., description="预测方向")
+    direction_probability: Optional[float] = Field(None, description="方向概率")
+    confidence_score: Optional[float] = Field(None, description="置信度评分")
+
+    # Phase 1 优化信息
+    optimization_enabled: bool = Field(False, description="是否启用优化")
+    phase1_features: Optional[Phase1Features] = Field(None, description="Phase 1 特征信息")
+
+    # Phase 2 优化信息
+    phase2_optimization: Optional[Phase2Optimization] = Field(None, description="Phase 2 优化信息")
+
+    # 执行信息
+    execution_time_ms: float = Field(..., description="执行时间 (毫秒)")
+    cache_hit: bool = Field(False, description="缓存命中")
+    status: str = Field("success", description="状态")
+    error_message: Optional[str] = Field(None, description="错误消息（如有）")

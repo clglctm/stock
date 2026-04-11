@@ -57,7 +57,6 @@ from app.api.v1 import weekly_trading_day_probability
 # 导入多维价格分析API
 from app.api.v1 import multi_dimensional_price_analysis
 # 导入DQN API
-from app.api.v1.dqn import training as dqn_training, prediction as dqn_prediction, evaluation as dqn_evaluation, cleanup as dqn_cleanup
 # 导入个股分析专家API
 # 已删除注释掉的API模块，简化路由配置
 
@@ -186,11 +185,6 @@ api_router.include_router(multi_dimensional_price_analysis.router, prefix="/mult
 from app.api.v1 import news_sentiment
 api_router.include_router(news_sentiment.router, tags=["新闻情感分析"])
 
-# DQN训练API（新增）
-api_router.include_router(dqn_training.router, prefix="/dqn", tags=["DQN训练"])
-api_router.include_router(dqn_prediction.router, prefix="/dqn", tags=["DQN预测"])
-api_router.include_router(dqn_evaluation.router, prefix="/dqn", tags=["DQN评估"])
-api_router.include_router(dqn_cleanup.router, prefix="/dqn", tags=["DQN清理"])
 
 # DQN 新系统 API（v2.0 重构版）
 from app.api.v1.dqn_new import training as dqn_new_training, prediction as dqn_new_prediction, evaluation as dqn_new_evaluation, models as dqn_new_models
@@ -199,12 +193,10 @@ api_router.include_router(dqn_new_prediction.router, prefix="/dqn-new", tags=["D
 api_router.include_router(dqn_new_evaluation.router, prefix="/dqn-new", tags=["DQN 新系统 - 评估"])
 api_router.include_router(dqn_new_models.router, prefix="/dqn-new", tags=["DQN 新系统 - 模型管理"])
 
+# LSTM 新系统 API（v5.0 重构版）
+from app.api.v1.lstm import router as lstm_router
+api_router.include_router(lstm_router, prefix="/lstm", tags=["LSTM 新系统"])
 
-# LSTM 专家系统 API（第 2 周新实现）
-from app.api.v1.lstm_new import training as lstm_new_training, prediction as lstm_new_prediction, models as lstm_new_models
-api_router.include_router(lstm_new_training.router, prefix="/lstm-new", tags=["LSTM 专家 - 训练"])
-api_router.include_router(lstm_new_prediction.router, prefix="/lstm-new", tags=["LSTM 专家 - 预测"])
-api_router.include_router(lstm_new_models.router, prefix="/lstm-new", tags=["LSTM 专家 - 模型管理"])
 
 # KNN 新系统 API（v3.0 重构版）
 from app.api.v1.knn_new import prediction as knn_new_prediction, training as knn_new_training, models as knn_new_models
@@ -212,8 +204,9 @@ api_router.include_router(knn_new_prediction.router, prefix="/knn-new", tags=["K
 api_router.include_router(knn_new_training.router, prefix="/knn-new", tags=["KNN 新系统 - 训练"])
 api_router.include_router(knn_new_models.router, prefix="/knn-new", tags=["KNN 新系统 - 模型管理"])
 
-# 个股分析专家API（新增）
-
+# 个股分析专家 API（新增）
+from app.api.v1 import stock_expert_analysis
+api_router.include_router(stock_expert_analysis.router, prefix="/stock-expert-analysis", tags=["个股分析专家"])
 # 短线技术选股API（新增）
 from app.api.v1 import short_term_investing
 api_router.include_router(short_term_investing.router, prefix="/short-term-investing", tags=["短线技术选股"])
@@ -222,4 +215,19 @@ api_router.include_router(short_term_investing.router, prefix="/short-term-inves
 from app.api.v1 import today_stock
 api_router.include_router(today_stock.router, prefix="/today-stock", tags=["当天预测结果"])
 
+# 模型集成预测 API（新增）
+from app.api.v1.ensemble import prediction as ensemble_prediction
+api_router.include_router(ensemble_prediction.router, tags=["模型集成预测"])
+
+# LSTM 统一预测 API（v2.0 重构版）
+from app.api.v1.lstm import router as lstm_router
+api_router.include_router(lstm_router, prefix="/lstm", tags=["LSTM 统一预测"])
+
 # 已删除注释掉的API路由，简化系统架构
+# KNN 批量预测 API（新增）
+from app.api.v1.knn_batch_predict import router as knn_batch_predict_router
+api_router.include_router(knn_batch_predict_router, tags=["KNN 批量预测"])
+
+# 准确率监控 API（新增）
+from app.api.v1.accuracy_monitoring import router as accuracy_monitoring_router
+api_router.include_router(accuracy_monitoring_router, tags=["准确率监控"])

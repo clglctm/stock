@@ -30,6 +30,9 @@ class ModelType(Enum):
     MAHALANOBIS_KNN = "mahalanobis_knn"
     LIGHTWEIGHT_KNN = "lightweight_knn"
     ENSEMBLE = "ensemble"
+    # Phase 3 新增距离度量
+    COSINE_KNN = "cosine_knn"
+    HYBRID_KNN = "hybrid_knn"
 
 
 class ProfileType(Enum):

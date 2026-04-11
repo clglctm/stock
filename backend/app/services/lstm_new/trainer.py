@@ -1,4 +1,4 @@
-"""LSTM 预测系统训练器
+"""LSTM 预测系统训练器 (v6.0 迁移学习版)
 
 功能:
 - 早停机制（Early Stopping）
@@ -6,6 +6,16 @@
 - 学习率调度
 - 训练进度追踪
 - 模型保存/加载
+- 迁移学习支持（Phase2 优化）
+  - 加载行业预训练权重
+  - 部分权重加载（冻结/微调策略）
+  - 学习率差异化设置
+
+v6.0 优化：
+- 支持行业预训练权重加载
+- 支持参数冻结策略
+- 微调时自动降低学习率
+- 目标：建模速度提升 3-5 倍
 """
 
 import logging
@@ -19,18 +29,18 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset, random_split
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 
-from .gru_model import GRUPredictor
+from .gru_model import GRUPredictor, AttentionGRUPredictor, create_gru_model
 from .config import GRUConfig
 
 logger = logging.getLogger(__name__)
 
 
 class EarlyStopping:
-    """早停机制"""
+    """早停机制（v5.0 速度优化版 - 1 小时内完成 5191 支股票）"""
 
     def __init__(
         self,
-        patience: int = 10,
+        patience: int = 8,  # v5.0 速度优化：15→8，加快训练速度
         min_delta: float = 1e-4,
         restore_best: bool = True,
     ):
@@ -72,7 +82,13 @@ class EarlyStopping:
 
 
 class LSTMTrainer:
-    """LSTM/GRU 模型训练器"""
+    """LSTM/GRU/Attention-GRU 模型训练器（v6.0 迁移学习版）
+
+    支持迁移学习功能：
+    - 加载行业预训练权重进行微调
+    - 参数冻结策略（冻结底层，微调顶层）
+    - 差异化学习率设置
+    """
 
     def __init__(
         self,
@@ -80,9 +96,13 @@ class LSTMTrainer:
         config: GRUConfig,
         device: Optional[torch.device] = None,
         model_save_dir: Optional[str] = None,
+        industry_weights: Optional[Dict[str, torch.Tensor]] = None,
+        freeze_layers: int = 0,
+        is_finetuning: bool = False,
     ):
         self.model = model
         self.config = config
+        self.is_finetuning = is_finetuning
 
         # 自动选择设备
         if device is None:
@@ -92,10 +112,23 @@ class LSTMTrainer:
 
         self.model.to(self.device)
 
+        # 迁移学习：加载行业预训练权重
+        if industry_weights is not None:
+            logger.info("加载行业预训练权重进行微调")
+            self._load_pretrained_weights(industry_weights)
+
+        # 迁移学习：参数冻结策略
+        if freeze_layers > 0:
+            logger.info("冻结前 %d 层参数", freeze_layers)
+            self._freeze_layers(freeze_layers)
+
         # 优化器
+        finetune_lr = config.learning_rate * 0.1 if is_finetuning else config.learning_rate
+        logger.info("使用学习率：%s (微调：%s)", finetune_lr, is_finetuning)
+
         self.optimizer = torch.optim.Adam(
             model.parameters(),
-            lr=config.learning_rate,
+            lr=finetune_lr,
             weight_decay=config.weight_decay,
             betas=(config.beta1, config.beta2),
         )
@@ -119,7 +152,7 @@ class LSTMTrainer:
         )
 
         # 模型保存目录
-        self.model_save_dir = model_save_dir or "./models/lstm"
+        self.model_save_dir = model_save_dir or "/Users/chenli/Desktop/AI 编程/股票分析/backend/models/lstm"
         os.makedirs(self.model_save_dir, exist_ok=True)
 
         # 训练历史
@@ -129,7 +162,76 @@ class LSTMTrainer:
             "learning_rate": [],
         }
 
-        logger.info("LSTMTrainer 初始化完成，设备：%s", self.device)
+        # 模型类型检测
+        self.is_attention_model = isinstance(model, AttentionGRUPredictor)
+        model_type = "Attention-GRU" if self.is_attention_model else "GRU"
+        logger.info("LSTMTrainer 初始化完成，设备：%s, 模型类型：%s, 微调：%s",
+                   self.device, model_type, "是" if is_finetuning else "否")
+
+    def _load_pretrained_weights(self, pretrained_weights: Dict[str, torch.Tensor]) -> None:
+        """
+        加载预训练权重（部分加载，只加载匹配的层）
+
+        Args:
+            pretrained_weights: 预训练模型权重字典
+        """
+        model_dict = self.model.state_dict()
+
+        # 筛选匹配的权重
+        matched_weights = {}
+        skipped_weights = []
+
+        for name, param in pretrained_weights.items():
+            if name in model_dict:
+                if param.shape == model_dict[name].shape:
+                    matched_weights[name] = param
+                else:
+                    skipped_weights.append((name, param.shape, model_dict[name].shape))
+            else:
+                skipped_weights.append((name, None, None))
+
+        # 更新模型权重
+        model_dict.update(matched_weights)
+        self.model.load_state_dict(model_dict)
+
+        logger.info("加载预训练权重：%d/%d 个参数匹配 (%d 个跳过)",
+                   len(matched_weights), len(pretrained_weights), len(skipped_weights))
+
+        if skipped_weights:
+            logger.debug("跳过的权重：%s", skipped_weights[:5])  # 只显示前 5 个
+
+    def _freeze_layers(self, num_layers: int) -> None:
+        """
+        冻结指定数量的层（不更新参数）
+
+        冻结策略：
+        1. GRU 层的权重
+        2. 注意力层的部分权重
+        3. 保留全连接层可训练
+
+        Args:
+            num_layers: 冻结的层数
+        """
+        frozen_count = 0
+
+        for name, param in self.model.named_parameters():
+            # 根据层名判断是否冻结
+            if num_layers >= 1 and "gru." in name:
+                param.requires_grad = False
+                frozen_count += 1
+            elif num_layers >= 2 and "attention." in name:
+                param.requires_grad = False
+                frozen_count += 1
+
+        logger.info("冻结 %d 个参数层", frozen_count)
+
+    def get_trainable_parameters(self) -> int:
+        """获取可训练参数数量"""
+        return sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+
+    def get_total_parameters(self) -> int:
+        """获取总参数数量"""
+        return sum(p.numel() for p in self.model.parameters())
 
     def train(
         self,
@@ -231,7 +333,8 @@ class LSTMTrainer:
     ) -> str:
         """保存模型"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        model_filename = f"model_{stock_code}_{timestamp}.pt"
+        model_type = "attn_gru" if self.is_attention_model else "gru"
+        model_filename = f"model_{model_type}_{stock_code}_{timestamp}.pt"
         model_path = os.path.join(self.model_save_dir, model_filename)
 
         torch.save(
@@ -245,6 +348,9 @@ class LSTMTrainer:
                     "dropout": self.config.dropout,
                     "sequence_length": self.config.sequence_length,
                     "predict_days": self.config.predict_days,
+                    "use_attention": self.config.use_attention,
+                    "attention_dim": self.config.attention_dim,
+                    "model_type": model_type,
                 },
                 "metrics": metrics or {},
                 "history": self.history,
@@ -304,7 +410,132 @@ class LSTMTrainer:
 def create_trainer(
     model: nn.Module,
     config: GRUConfig,
+    device: Optional[torch.device] = None,
     model_save_dir: Optional[str] = None,
+    industry_weights: Optional[Dict[str, torch.Tensor]] = None,
+    freeze_layers: int = 0,
+    is_finetuning: bool = False,
 ) -> LSTMTrainer:
-    """创建训练器的工厂函数"""
-    return LSTMTrainer(model, config, model_save_dir=model_save_dir)
+    """
+    创建训练器的工厂函数（v6.0 支持迁移学习）
+
+    Args:
+        model: 模型实例
+        config: GRU 配置
+        device: 计算设备
+        model_save_dir: 模型保存目录
+        industry_weights: 行业预训练权重（迁移学习）
+        freeze_layers: 冻结层数（迁移学习）
+        is_finetuning: 是否为微调模式
+
+    Returns:
+        LSTMTrainer 实例
+    """
+    return LSTMTrainer(
+        model=model,
+        config=config,
+        device=device,
+        model_save_dir=model_save_dir,
+        industry_weights=industry_weights,
+        freeze_layers=freeze_layers,
+        is_finetuning=is_finetuning,
+    )
+
+
+# ============== 迁移学习快捷函数 ==============
+
+def load_industry_weights(industry_id: str, industry_model_root: str) -> Optional[Dict[str, torch.Tensor]]:
+    """
+    加载行业预训练权重的快捷函数
+
+    Args:
+        industry_id: 行业 ID
+        industry_model_root: 行业模型存储目录
+
+    Returns:
+        模型权重字典，如果不存在则返回 None
+    """
+    if not os.path.exists(industry_model_root):
+        return None
+
+    # 查找最新的行业模型
+    pattern = f"industry_{industry_id}_"
+    model_files = [f for f in os.listdir(industry_model_root)
+                   if f.startswith(pattern) and f.endswith(".pt")]
+
+    if not model_files:
+        logger.info("未找到行业 %s 的预训练模型", industry_id)
+        return None
+
+    # 选择最新的模型文件
+    latest_model = sorted(model_files)[-1]
+    model_path = os.path.join(industry_model_root, latest_model)
+
+    logger.info("加载行业预训练模型：%s", model_path)
+
+    checkpoint = torch.load(model_path, map_location="cpu")
+    return checkpoint.get("model_state_dict")
+
+
+def finetune_with_pretrained_weights(
+    model: nn.Module,
+    train_data: Tuple[np.ndarray, np.ndarray],
+    config: GRUConfig,
+    industry_weights: Optional[Dict[str, torch.Tensor]] = None,
+    device: Optional[torch.device] = None,
+    finetune_epochs: int = 10,
+    finetune_lr: float = 0.0001,
+) -> Dict[str, Any]:
+    """
+    使用预训练权重进行微调的快捷函数
+
+    Args:
+        model: 模型实例
+        train_data: 训练数据 (features, labels)
+        config: GRU 配置
+        industry_weights: 行业预训练权重
+        device: 计算设备
+        finetune_epochs: 微调轮次
+        finetune_lr: 微调学习率
+
+    Returns:
+        训练结果字典
+    """
+    features, labels = train_data
+
+    # 创建数据加载器
+    train_loader, val_loader = LSTMTrainer.create_dataloaders(
+        features,
+        labels,
+        sequence_length=config.sequence_length,
+        batch_size=64,
+        val_split=0.15,
+    )
+
+    # 创建训练器（微调模式）
+    trainer = LSTMTrainer(
+        model=model,
+        config=config,
+        device=device,
+        industry_weights=industry_weights,
+        freeze_layers=0,
+        is_finetuning=True,
+    )
+
+    # 设置微调学习率
+    for param_group in trainer.optimizer.param_groups:
+        param_group["lr"] = finetune_lr
+
+    # 训练
+    history = trainer.train(
+        train_loader=train_loader,
+        val_loader=val_loader,
+        epochs=finetune_epochs,
+        verbose=False,
+    )
+
+    return {
+        "success": True,
+        "history": history,
+        "used_pretrain": industry_weights is not None,
+    }

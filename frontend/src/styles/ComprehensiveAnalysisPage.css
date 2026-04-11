@@ -141,7 +141,7 @@
 }
 
 .ai-analysis-section .lstm-knn-ai-analysis-display {
-  background: rgba(0, 0, 0, 0.35);
+  background: transparent;
   border-radius: 12px;
 }
 

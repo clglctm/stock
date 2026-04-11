@@ -2,16 +2,18 @@
 DQN 新系统评估 API
 ==================
 
-提供模型评估和回测接口
+提供模型评估和回测接口，集成 DQNEvaluator 评估逻辑
 """
 
 import logging
 from typing import Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import desc
 
 from app.core.database import get_db
 from app.models.dqn_model import DQNModelVersion, DQNTrainingHistory
+from app.services.dqn_new.evaluator import DQNEvaluator
 
 logger = logging.getLogger(__name__)
 
@@ -187,30 +189,74 @@ async def backtest(
             "sharpe_ratio": 1.2,
             "max_drawdown": -0.08,
             "num_trades": 25,
-            "win_rate": 0.62
+            "win_rate": 0.62,
+            "direction_accuracy_overall": 0.65
         }
     }
     ```
     """
     try:
-        # TODO: 实现完整的回测逻辑
-        # 目前返回模拟结果
+        # 获取模型版本
+        if model_version is None or model_version == "latest":
+            # 获取最新完成的模型版本
+            latest_model = db.query(DQNModelVersion).filter(
+                DQNModelVersion.stock_code == stock_code,
+                DQNModelVersion.status == "completed"
+            ).order_by(desc(DQNModelVersion.created_at)).first()
+
+            if not latest_model:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"未找到股票 {stock_code} 的已完成模型"
+                )
+
+            model_version_record = latest_model
+            model_version = latest_model.version
+        else:
+            model_version_record = db.query(DQNModelVersion).filter(
+                DQNModelVersion.stock_code == stock_code,
+                DQNModelVersion.version == model_version
+            ).first()
+
+            if not model_version_record:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"未找到模型：{stock_code} {model_version}"
+                )
+
+        if not model_version_record.model_path:
+            raise HTTPException(
+                status_code=404,
+                detail=f"模型文件路径不存在：{stock_code} {model_version}"
+            )
+
+        # 创建评估器并执行回测
+        evaluator = DQNEvaluator(db=db)
+
+        result = await evaluator.evaluate(
+            model_path=model_version_record.model_path,
+            stock_code=stock_code,
+            start_date=start_date or "",
+            end_date=end_date or "",
+            initial_balance=initial_balance,
+        )
+
+        if not result.get("success"):
+            raise HTTPException(
+                status_code=500,
+                detail=f"回测执行失败：{result.get('error', '未知错误')}"
+            )
 
         return {
             "success": True,
             "stock_code": stock_code,
-            "model_version": model_version or "latest",
-            "backtest_result": {
-                "final_balance": initial_balance * 1.15,  # 模拟 15% 收益
-                "total_return": 0.15,
-                "sharpe_ratio": 1.2,
-                "max_drawdown": -0.08,
-                "num_trades": 25,
-                "win_rate": 0.62,
-                "message": "回测功能开发中...",
-            },
+            "model_version": model_version,
+            "backtest_result": result.get("metrics", {}),
+            "history": result.get("history", []),
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.exception(f"回测失败：{e}")
         raise HTTPException(status_code=500, detail=f"回测失败：{e}")

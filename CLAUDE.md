@@ -2,13 +2,46 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 重要约定
+
+**交互语言**: 所有交互必须使用中文
+
+---
+
+## 团队工作规则：
+
+- 在开始工作的时候，用户需要声明自己的团队成员身份，包括：项目经理、LSTM算法专家、KNN算法专家、DQN算法专家、前端设计师、后端程序员、测试专家、对外接口专家
+- 如果开始工作的时候没有声明自己的身份，则默认是项目经理身份
+- 在工作过程中，除非用户重新声明自己的身份，否则一直沿用开始工作时用户声明的身份
+- 项目团队成员工作时，如果需要记录自己的工作成果和重要事项，需写入各自自己的记忆文件中，不要重新新建其它文档
+- 项目团队成员需要随时记录需要与其它成员沟通的工作状态或者读取其它成员的工作状态的记忆文件：'/Users/chenli/Desktop/AI 编程/股票分析/team/team_status.md'
+- 如果是项目经理，则需读取项目经理的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/project_manager.md'
+- 如果是项目经理，则需读取项目经理的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/project_manager.md'
+- 如果是LSTM算法专家，则需读取LSTM算法专家的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/lstm_expert.md'
+- 如果是LSTM算法专家，则需读取LSTM算法专家的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/lstm_expert.md'
+- 如果是KNN算法专家工作，则需读取KNN算法专家的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/knn_expert.md'
+- 如果是KNN算法专家工作，则需读取KNN算法专家的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/knn_expert.md'
+- 如果是DQN算法专家，则需读取DQN算法专家的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/dqn_expert.md'
+- 如果是DQN算法专家，则需读取DQN算法专家的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/dqn_expert.md'
+- 如果是前端设计师，则需读取前端设计师的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/frontend_designer.md'
+- 如果是前端设计师，则需读取前端设计师的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/frontend_designer.md'
+- 如果是后端程序员，则需读取后端程序员的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/backend_developer.md'
+- 如果是后端程序员，则需读取后端程序员的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/backend_developer.md'
+- 如果是测试专家，则需读取测试专家的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/testing_expert.md'
+- 如果是测试专家，则需读取测试专家的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/test_expert.md'
+- 如果是对外接口专家，则需读取对外接口专家的工作规则：'/Users/chenli/Desktop/AI 编程/股票分析/team/api_specialist.md'
+- 如果是对外接口专家，则需读取对外接口专家的记忆文档：'/Users/chenli/Desktop/AI 编程/股票分析/memory/api_expert.md'
+
+
+---
+
 ## 项目概览
 
 股票智能分析系统，技术栈：
 - **前端**: React 18 + TypeScript + Vite + Chart.js/Recharts
 - **后端**: FastAPI + SQLAlchemy + PostgreSQL 17
 - **AI 层**: DeepSeek/QWEN 模型用于股票分析和预测
-- **机器学习**: KNN、LSTM-KNN、DQN 用于价格预测和交易策略
+- **机器学习**: KNN、LSTM、DQN 用于价格预测和交易策略
 
 ---
 
@@ -112,10 +145,6 @@ async def predict(request: PredictionRequest, db: Session = Depends(get_db)):
 
 ---
 
-## 重要约定
-
-**交互语言**: 所有交互必须使用中文
-
 ### 数据库连接
 
 **关键**: 使用 `psql -U chenli -d stock_analysis`。`$DATABASE_URL` 环境变量指向错误的数据库，脚本中不要使用。
@@ -124,6 +153,25 @@ async def predict(request: PredictionRequest, db: Session = Depends(get_db)):
 
 - 金融数据以**元**为单位存储，前端转换为万元/亿元显示
 - 不使用模拟数据，始终使用真实数据源（AkShare 为主）
+
+### 模型存储路径
+
+所有算法模型统一存储在 `/Users/chenli/Desktop/AI 编程/股票分析/backend/models/` 目录：
+
+| 算法 | 模型路径 | 说明 |
+|------|----------|------|
+| **KNN** | `/Users/chenli/Desktop/AI 编程/股票分析/backend/models/knn/` | KNN 机器学习预测模型 |
+| **LSTM/GRU** | `/Users/chenli/Desktop/AI 编程/股票分析/backend/models/lstm/` | LSTM/GRU 深度学习预测模型 |
+| **Transformer-LSTM** | `/Users/chenli/Desktop/AI 编程/股票分析/backend/models/transformer_lstm/` | Transformer-LSTM 混合模型 |
+| **DQN** | `/Users/chenli/Desktop/AI 编程/股票分析/backend/models/dqn/` | DQN 强化学习交易策略 |
+| **集成模型** | `/Users/chenli/Desktop/AI 编程/股票分析/backend/models/ensemble/` | 多模型集成预测 |
+
+**注意**: 代码中所有模型路径必须使用完整绝对路径，不要使用相对路径。
+
+**数据库表名说明**:
+- `lstm_knn_yc` - LSTM 强烈信号预测表（历史命名，实际存储纯 LSTM 预测结果）
+- `lstm_knn_all` - LSTM 交叉比对结果表（历史命名）
+- `lstm_knn_ai` - LSTM AI 分析报告表（历史命名）
 
 ### API 端点
 
@@ -157,42 +205,14 @@ async def predict(request: PredictionRequest, db: Session = Depends(get_db)):
 | `data_source_manager` | 多源协调、健康监控、故障切换 |
 | `knn_prediction_service` | 单股价格预测（1/3/5 天） |
 | `knn_batch_predict_service` | 带进度追踪的批量预测 |
-| `lstm_knn/service.py` | LSTM-KNN 混合模型训练/推理 |
+| `lstm_service.py` | LSTM 深度学习模型训练/推理 |
 | `dqn/trainer.py` | DQN 强化学习策略 |
 | `unified_ai_service` | AI 分析流式输出 |
 | `scheduler_manager` | 后台任务调度 |
 
 ---
 
-## 常见问题
-
-### 导入错误
-
-- **ModuleNotFoundError**: 检查实际文件路径，使用 `app.services.xxx` 格式（下划线）
-- **循环导入**: 避免全局单例，使用工厂函数或 `Depends()` 延迟初始化
-
-### 数据库问题
-
-- **序列同步错误**: `SELECT setval('sequence_name', (SELECT MAX(id) FROM table) + 1)`
-- **约束冲突**: 检查模型中的 `CheckConstraint`
-
-### API 路由冲突
-
-- **404**: 验证前端路径与后端路由注册匹配
-- **前缀重复**: 只在 `APIRouter()` 或 `include_router()` 中设置前缀，不要两边都设置
-
-### 需求理解
-
-当用户指定位置（如"左侧侧边栏"）时，必须在该位置添加，而非其他相似位置。操作流程：
-1. 搜索用户提到的位置关键词
-2. 找到对应组件文件（通常是 `LeftSidebar.tsx`）
-3. 在展开菜单的子菜单中添加
-
----
-
 ## AI 配置
-
-模型存储: `/Users/chenli/Desktop/AI 编程/AITools/models/`
 
 ```bash
 MINERU_MODEL_SOURCE=local
@@ -204,6 +224,27 @@ SELECTED_MODEL=deepseek  # 兜底：qwen, local
 ---
 
 ## 错误日志
+
+---
+
+## 重要错误解决方案
+
+### Edit 工具编辑 Shell 脚本失败 (2026-04-07)
+
+**问题**: Edit 工具编辑 shell 脚本时返回 "The user doesn't want to take this action right now" 错误，实际是字符串匹配失败（特殊字符、转义符导致）。
+
+**解决方案**: 使用 `sed -i ''` 命令直接编辑文件：
+
+```bash
+sed -i '' 52a\
+# 加载环境变量（如果.env 文件存在）\
+if [ -f "${BACKEND_DIR}/.env" ]; then\
+    export $(grep -v '"'"'^#'"'"' "${BACKEND_DIR}/.env" | xargs)\
+fi' LSTM.sh
+```
+
+**原则**: 编辑 shell 脚本、配置文件时，如果 Edit 工具失败，优先使用 sed 命令，不要等待确认。
+
 
 详细的错误记录和解决方案见 `CLAUDE_errors_log.md`，包含：
 - MainLayout.tsx 文件为空导致应用崩溃

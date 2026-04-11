@@ -104,7 +104,7 @@ const TodayPredictionResultsPage: React.FC<TodayPredictionResultsPageProps> = ()
       subtitle="展示当天最新的股票预测结果"
       showParticles={true}
       particleCount={30}
-      backgroundColor="main"
+      backgroundColor="transparent"
     >
       {/* 加载状态 */}
       {loading && (

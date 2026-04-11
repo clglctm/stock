@@ -10,7 +10,8 @@ import logging
 from typing import Dict, Any, Optional
 from datetime import datetime
 
-from app.ai.unified_ai_service import unified_ai_service, AnalysisType, AIModel
+from app.ai.unified_ai_service import unified_ai_service
+from app.ai.enums import AnalysisType, AIModel
 from app.ai.result_processor import result_processor
 
 logger = logging.getLogger(__name__)

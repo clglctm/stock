@@ -35,6 +35,11 @@
   /* 由内联样式控制 */
 }
 
+.v4-page-bg-transparent {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
 /* 粒子背景容器 */
 .v4-particles-container {
   position: fixed;

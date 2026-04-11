@@ -21,7 +21,7 @@ import {
   ApiResponse,
 } from '../types/dqn';
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1/dqn';
+const API_BASE_URL = 'http://127.0.0.1:8000/api/v1/dqn-new';
 
 /**
  * DQN服务类
@@ -41,9 +41,17 @@ class DQNService {
     clientId?: string
   ): Promise<ApiResponse<TrainingResponse>> {
     try {
-      const url = new URL(`${this.baseURL}/training/start-with-auto-config`);
+      const url = new URL(`${this.baseURL}/train`);
       if (clientId) {
         url.searchParams.append('client_id', clientId);
+      }
+      // 添加新系统需要的参数
+      url.searchParams.append('stock_code', request.stock_code);
+      if (request.stock_name) {
+        url.searchParams.append('stock_name', request.stock_name);
+      }
+      if (request.total_timesteps) {
+        url.searchParams.append('total_timesteps', request.total_timesteps.toString());
       }
 
       console.log('发送DQN训练请求:', { url: url.toString(), request, clientId });
@@ -205,12 +213,17 @@ class DQNService {
    */
   async startTraining(request: TrainingRequest): Promise<ApiResponse<TrainingResponse>> {
     try {
-      const response = await fetch(`${this.baseURL}/training/start`, {
+      const url = new URL(`${this.baseURL}/train`);
+      url.searchParams.append('stock_code', request.stock_code);
+      if (request.total_timesteps) {
+        url.searchParams.append('total_timesteps', request.total_timesteps.toString());
+      }
+
+      const response = await fetch(url.toString(), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(request),
       });
 
       if (!response.ok) {
@@ -245,128 +258,37 @@ class DQNService {
 
   /**
    * 查询训练状态
+   * 注意：新系统暂不支持此方法
    */
   async getTrainingStatus(trainingId: number): Promise<ApiResponse<TrainingStatus>> {
-    try {
-      const response = await fetch(`${this.baseURL}/training/status/${trainingId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        let errorMessage: string | undefined;
-        
-        const detail = (errorData as { detail?: unknown })?.detail;
-        if (typeof detail === 'string') {
-          errorMessage = detail;
-        } else if (Array.isArray(detail) && detail.length > 0) {
-          const firstDetail = detail[0] as { msg?: string; detail?: string };
-          errorMessage = firstDetail?.msg || firstDetail?.detail;
-        }
-        if (!errorMessage && typeof (errorData as { message?: unknown })?.message === 'string') {
-          errorMessage = (errorData as { message: string }).message;
-        }
-        
-        const finalErrorMessage = errorMessage || `HTTP error! status: ${response.status}`;
-        console.error('查询训练状态失败:', {
-          status: response.status,
-          statusText: response.statusText,
-          error: finalErrorMessage,
-          errorData
-        });
-        
-        return {
-          success: false,
-          error: finalErrorMessage,
-        };
-      }
-
-      const data: TrainingStatus = await response.json();
-      
-      // 验证返回数据的完整性
-      if (!data || typeof data.status !== 'string') {
-        console.error('训练状态响应数据格式错误:', data);
-        return {
-          success: false,
-          error: '训练状态响应数据格式错误',
-        };
-      }
-      
-      return {
-        success: true,
-        data,
-      };
-    } catch (error) {
-      console.error('查询训练状态异常:', error);
-      const errorMessage = error instanceof Error 
-        ? error.message 
-        : '查询训练状态失败';
-      
-      return {
-        success: false,
-        error: errorMessage,
-      };
-    }
+    // 新系统暂不支持查询训练状态，返回错误
+    return {
+      success: false,
+      error: '新系统暂不支持查询训练状态，请使用模型列表接口查看模型状态',
+    };
   }
 
   /**
    * 创建训练配置
+   * 注意：新系统暂不支持此方法
    */
   async createTrainingConfig(request: TrainingConfigRequest): Promise<ApiResponse<TrainingConfigResponse>> {
-    try {
-      const response = await fetch(`${this.baseURL}/training/config`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(request),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
-      }
-
-      const data: TrainingConfigResponse = await response.json();
-      return {
-        success: true,
-        data,
-      };
-    } catch (error) {
-      console.error('创建训练配置失败:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : '创建训练配置失败',
-      };
-    }
+    // 新系统暂不支持创建训练配置，返回错误
+    return {
+      success: false,
+      error: '新系统暂不支持创建训练配置，训练时会自动创建默认配置',
+    };
   }
 
   /**
    * 预测交易动作
+   * 注意：新系统使用 GET 方法，此方法已废弃
+   * @deprecated 请使用 getLatestPrediction
    */
   async predictAction(request: PredictionRequest): Promise<ApiResponse<PredictionResponse>> {
     try {
-      const response = await fetch(`${this.baseURL}/prediction/predict`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(request),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
-      }
-
-      const data: PredictionResponse = await response.json();
-      return {
-        success: true,
-        data,
-      };
+      // 新系统使用 GET 方法，直接调用 getLatestPrediction
+      return await this.getLatestPrediction(request.stock_code);
     } catch (error) {
       console.error('预测失败:', error);
       return {
@@ -381,7 +303,7 @@ class DQNService {
    */
   async getLatestPrediction(stockCode: string): Promise<ApiResponse<PredictionResponse>> {
     try {
-      const response = await fetch(`${this.baseURL}/prediction/latest/${stockCode}`, {
+      const response = await fetch(`${this.baseURL}/predict/${stockCode}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -430,7 +352,7 @@ class DQNService {
       params.append('limit', limit.toString());
 
       const response = await fetch(
-        `${this.baseURL}/prediction/history/${stockCode}?${params.toString()}`,
+        `${this.baseURL}/predictions/${stockCode}?${params.toString()}`,
         {
           method: 'GET',
           headers: {
@@ -460,33 +382,13 @@ class DQNService {
 
   /**
    * 清除所有数据
+   * 注意：新系统暂不支持此方法
    */
   async clearAllData(stockCode: string): Promise<ApiResponse<CleanupResponse>> {
-    try {
-      const response = await fetch(`${this.baseURL}/cleanup/clear-all/${stockCode}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
-      }
-
-      const data: CleanupResponse = await response.json();
-      return {
-        success: true,
-        data,
-      };
-    } catch (error) {
-      console.error('清除数据失败:', error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : '清除数据失败',
-      };
-    }
+    return {
+      success: false,
+      error: '新系统暂不支持清除数据功能',
+    };
   }
 
   /**
@@ -494,12 +396,18 @@ class DQNService {
    */
   async runBacktest(request: BacktestRequest): Promise<ApiResponse<BacktestResponse>> {
     try {
-      const response = await fetch(`${this.baseURL}/evaluation/backtest`, {
+      const response = await fetch(`${this.baseURL}/backtest`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          stock_code: request.stock_code,
+          model_version: request.model_version,
+          start_date: request.start_date,
+          end_date: request.end_date,
+          initial_balance: request.initial_balance || 100000.0,
+        }),
       });
 
       if (!response.ok) {
@@ -513,10 +421,10 @@ class DQNService {
         data,
       };
     } catch (error) {
-      console.error('回测失败:', error);
+      console.error('执行回测失败:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : '回测失败',
+        error: error instanceof Error ? error.message : '执行回测失败',
       };
     }
   }
@@ -526,7 +434,7 @@ class DQNService {
    */
   async listModels(stockCode: string): Promise<ApiResponse<ModelListResponse>> {
     try {
-      const response = await fetch(`${this.baseURL}/evaluation/models/${stockCode}`, {
+      const response = await fetch(`${this.baseURL}/models/${stockCode}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

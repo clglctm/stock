@@ -28,9 +28,8 @@ from app.models.dqn_model import (
     DQNTradingSignal,
 )
 from app.models.today_stock import TodayStock
-from app.services.dqn.trainer import DQNTrainer
-from app.services.dqn.dqn_service import DQNService
-from app.core.dqn_config import get_default_config
+from app.services.dqn_new.trainer import DQNTrainer
+from app.services.dqn_new.config import get_default_config
 
 # 配置日志
 logging.basicConfig(
@@ -502,7 +501,8 @@ async def train_dqn_model(
 async def predict_and_update_direction(
     db: Session,
     stock_code: str,
-    stock_name: str
+    stock_name: str,
+    model_version_id: int
 ) -> Dict[str, Any]:
     """
     使用训练好的模型进行预测并更新 today_stock 表
@@ -511,6 +511,7 @@ async def predict_and_update_direction(
         db: 数据库会话
         stock_code: 股票代码
         stock_name: 股票名称
+        model_version_id: 模型版本 ID
 
     Returns:
         预测结果字典
@@ -519,46 +520,148 @@ async def predict_and_update_direction(
     logger.info("=" * 60)
     logger.info("开始执行方向预测")
     logger.info("=" * 60)
-    logger.info(f"股票代码: {stock_code}")
-    logger.info(f"股票名称: {stock_name}")
+    logger.info(f"股票代码：{stock_code}")
+    logger.info(f"股票名称：{stock_name}")
     logger.info("")
 
     try:
-        # 创建 DQNService 实例
-        dqn_service = DQNService(db=db)
+        from sqlalchemy import desc
+        import torch
+        import numpy as np
+        from app.services.dqn_new.model_manager import DQNModelManager
+        from app.services.dqn_new.trading_env import StockTradingEnv
+        from app.services.dqn_new.state_builder import StateBuilder
+        from app.services.dqn_new.config import DEFAULT_ENV_CONFIG
+        from app.services.feature_engineering_service import FeatureEngineeringService
+        from app.services.technical_service import TechnicalIndicatorService
+        from app.services.dqn_new.sb3_per_buffer import DuelingDQNWithPER
+        from stable_baselines3 import DQN
 
-        # 调用 predict_action 获取预测结果
-        logger.info("正在使用训练好的模型进行预测...")
-        prediction_result = await dqn_service.predict_action(
-            stock_code=stock_code,
-            model_version=None  # 使用最新版本
+        # 获取模型版本
+        model_version_record = db.query(DQNModelVersion).filter(
+            DQNModelVersion.id == model_version_id
+        ).first()
+
+        if not model_version_record:
+            raise Exception(f"未找到模型版本 ID: {model_version_id}")
+
+        if not model_version_record.model_path:
+            raise Exception(f"模型文件路径不存在")
+
+        # 获取模型类型
+        is_dueling_model = False
+        hyperparameters = {}
+
+        if model_version_record.evaluation_metrics:
+            if isinstance(model_version_record.evaluation_metrics, dict):
+                model_type = model_version_record.evaluation_metrics.get("model_type", "standard")
+                is_dueling_model = (model_type == "dueling_per")
+                hyperparameters = model_version_record.evaluation_metrics.get("hyperparameters", {})
+
+        # 创建环境
+        env_config = {**DEFAULT_ENV_CONFIG}
+        feature_service = FeatureEngineeringService()
+        technical_service = TechnicalIndicatorService()
+        state_builder = StateBuilder(
+            db=db,
+            feature_service=feature_service,
+            technical_service=technical_service
         )
 
-        if not prediction_result.get('success'):
-            return {
-                'success': False,
-                'error': prediction_result.get('error', '预测失败')
-            }
+        env = StockTradingEnv(
+            stock_code=stock_code,
+            db=db,
+            config=env_config,
+            state_builder=state_builder,
+            reward_calculator=None
+        )
+
+        observation, info = env.reset()
+
+        if is_dueling_model:
+            # 加载 Dueling DQN + PER 模型
+            model_obs_dim = hyperparameters.get("state_dim", env.observation_space.shape[0])
+
+            # 调整观察值维度
+            if len(observation) != model_obs_dim:
+                if len(observation) > model_obs_dim:
+                    observation = observation[:model_obs_dim]
+                else:
+                    padding = np.zeros(model_obs_dim - len(observation), dtype=np.float32)
+                    observation = np.concatenate([observation, padding])
+
+            # 创建并加载模型
+            model_wrapper = DuelingDQNWithPER(
+                state_dim=model_obs_dim,
+                action_dim=3,
+                hidden_dim=hyperparameters.get("dueling_hidden_dim", 256),
+                use_noisy=hyperparameters.get("use_noisy", False),
+                per_alpha=hyperparameters.get("per_alpha", 0.6),
+                per_beta=hyperparameters.get("per_beta", 0.4),
+            )
+            model_wrapper.load(model_version_record.model_path)
+
+            # 预测动作和 Q 值
+            action, q_values = model_wrapper.predict(observation, deterministic=True)
+        else:
+            # 加载标准 DQN 模型
+            model = DQN.load(model_version_record.model_path)
+            model_obs_dim = model.observation_space.shape[0]
+
+            import gymnasium as gym
+            if env.observation_space.shape[0] != model_obs_dim:
+                env.observation_space = gym.spaces.Box(
+                    low=-np.inf,
+                    high=np.inf,
+                    shape=(model_obs_dim,),
+                    dtype=np.float32
+                )
+
+            # 调整观察值维度
+            if len(observation) != model_obs_dim:
+                if len(observation) > model_obs_dim:
+                    observation = observation[:model_obs_dim]
+                else:
+                    padding = np.zeros(model_obs_dim - len(observation), dtype=np.float32)
+                    observation = np.concatenate([observation, padding])
+
+            # 预测动作
+            action, _states = model.predict(observation, deterministic=True)
+
+            # 获取 Q 值
+            with torch.no_grad():
+                obs_tensor = torch.FloatTensor(observation.reshape(1, -1))
+                q_values_tensor = model.policy.q_net(obs_tensor)
+                q_values = q_values_tensor.cpu().numpy()[0]
+
+        # 计算置信度（softmax）
+        temperature = 1.0
+        q_values_exp = np.exp((q_values - np.max(q_values)) / temperature)
+        probabilities = q_values_exp / np.sum(q_values_exp)
+        confidence = float(np.max(probabilities))
+        confidence = max(0.0, min(1.0, confidence))
 
         # 获取预测动作和置信度
-        action = prediction_result['action']
-        action_name = prediction_result['action_name']
-        confidence = prediction_result['confidence']
-        q_values = prediction_result['q_values']
+        action_name = ["卖出", "持有", "买入"][int(action)]
+        q_values_dict = {
+            "sell": float(q_values[0]),
+            "hold": float(q_values[1]),
+            "buy": float(q_values[2]),
+        }
 
         # 动作映射到 direction（0=下跌，1=持有，2=上涨）
         action_to_direction = {
-            0: '下跌',  # 卖出
-            1: '持有',  # 持有
-            2: '上涨'   # 买入
+            0: '下跌',
+            1: '持有',
+            2: '上涨',
         }
-        direction = action_to_direction.get(action, '持有')
+        direction = action_to_direction.get(int(action), '持有')
 
         logger.info("✅ 预测完成！")
-        logger.info(f"   预测动作: {action_name} ({action})")
-        logger.info(f"   预测方向: {direction}")
-        logger.info(f"   置信度: {confidence:.2f}")
-        logger.info(f"   Q值: {q_values}")
+        logger.info(f"   预测动作：{action_name} ({action})")
+        logger.info(f"   预测方向：{direction}")
+        logger.info(f"   置信度：{confidence:.2f}")
+        logger.info(f"   Q 值：{q_values_dict}")
         logger.info("")
 
         # 查询或创建 today_stocks 记录
@@ -568,14 +671,12 @@ async def predict_and_update_direction(
         ).first()
 
         if today_stock:
-            # 更新现有记录
             old_direction = today_stock.direction
             today_stock.direction = direction
             today_stock.stock_name = stock_name
             db.commit()
-            logger.info(f"✅ 已更新 today_stocks 记录: {old_direction} -> {direction}")
+            logger.info(f"✅ 已更新 today_stocks 记录：{old_direction} -> {direction}")
         else:
-            # 创建新记录
             today_stock = TodayStock(
                 stock_code=stock_code,
                 stock_name=stock_name,
@@ -584,24 +685,24 @@ async def predict_and_update_direction(
             )
             db.add(today_stock)
             db.commit()
-            logger.info(f"✅ 已创建新的 today_stocks 记录: {direction}")
+            logger.info(f"✅ 已创建新的 today_stocks 记录：{direction}")
 
         logger.info("")
         logger.info("========================================")
         logger.info("预测结果摘要")
         logger.info("========================================")
-        logger.info(f"股票代码: {stock_code}")
-        logger.info(f"股票名称: {stock_name}")
-        logger.info(f"预测动作: {action_name} ({action})")
-        logger.info(f"预测方向: {direction}")
-        logger.info(f"置信度: {confidence:.2f}")
-        logger.info(f"Q值: {q_values}")
+        logger.info(f"股票代码：{stock_code}")
+        logger.info(f"股票名称：{stock_name}")
+        logger.info(f"预测动作：{action_name} ({action})")
+        logger.info(f"预测方向：{direction}")
+        logger.info(f"置信度：{confidence:.2f}")
+        logger.info(f"Q 值：{q_values_dict}")
         logger.info("")
         logger.info("today_stocks 表更新:")
-        logger.info(f"  - 股票代码: {stock_code}")
-        logger.info(f"  - 股票名称: {stock_name}")
-        logger.info(f"  - 方向预测: {direction}")
-        logger.info(f"  - 更新状态: ✅ 成功")
+        logger.info(f"  - 股票代码：{stock_code}")
+        logger.info(f"  - 股票名称：{stock_name}")
+        logger.info(f"  - 方向预测：{direction}")
+        logger.info(f"  - 更新状态：✅ 成功")
         logger.info("========================================")
         logger.info("")
 
@@ -609,19 +710,20 @@ async def predict_and_update_direction(
             'success': True,
             'stock_code': stock_code,
             'stock_name': stock_name,
-            'action': action,
+            'action': int(action),
             'action_name': action_name,
             'direction': direction,
             'confidence': confidence,
-            'q_values': q_values
+            'q_values': q_values_dict
         }
 
     except Exception as e:
-        logger.error(f"❌ 预测或更新失败: {e}", exc_info=True)
+        logger.error(f"❌ 预测或更新失败：{e}", exc_info=True)
         return {
             'success': False,
             'error': str(e)
         }
+
 
 
 def main():
@@ -707,7 +809,8 @@ def main():
                 prediction_result = asyncio.run(predict_and_update_direction(
                     db=db,
                     stock_code=stock_code,
-                    stock_name=stock_name
+                    stock_name=stock_name,
+                    model_version_id=result['model_version_id']
                 ))
 
                 if prediction_result['success']:

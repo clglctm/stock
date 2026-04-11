@@ -36,6 +36,11 @@ const AIAnalysisComparisonPage: React.FC<AIAnalysisComparisonPageProps> = () => 
   const [crossComparisonResults, setCrossComparisonResults] = useState<CrossComparisonItem[]>([]);
   const aiAnalysisDisplayRef = useRef<LstmKnnAIAnalysisDisplayRef>(null);
 
+  // 安全检查：获取结果数量
+  const getResultCount = useCallback(() => {
+    return crossComparisonResults ? crossComparisonResults.length : 0;
+  }, [crossComparisonResults]);
+
   const loadCrossComparisonResults = useCallback(async () => {
     try {
       const response = await lstmKnnService.getCrossComparisonResults();
@@ -54,7 +59,7 @@ const AIAnalysisComparisonPage: React.FC<AIAnalysisComparisonPageProps> = () => 
   }, [loadCrossComparisonResults]);
 
   const handleReanalyze = useCallback(async () => {
-    if (crossComparisonResults.length === 0) {
+    if (!crossComparisonResults || crossComparisonResults.length === 0) {
       setError('请先执行交叉比对');
       return;
     }
@@ -117,7 +122,8 @@ const AIAnalysisComparisonPage: React.FC<AIAnalysisComparisonPageProps> = () => 
       subtitle="基于DeepSeek/Qwen大模型的深度交叉验证分析"
       showParticles={true}
       particleCount={40}
-      backgroundColor="subtle"
+      backgroundColor="custom"
+      customBackground="transparent"
       contentClassName="v4-ai-comparison-content"
     >
       {/* AI分析进度 */}
@@ -164,15 +170,12 @@ const AIAnalysisComparisonPage: React.FC<AIAnalysisComparisonPageProps> = () => 
 
       {/* 主要分析区域 */}
       <div className="v4-analysis-section">
-        <div className="v4-section-header">
-          <h2 className="v4-section-title v4-gradient-text-purple">📝 AI 智能分析报告</h2>
-        </div>
         <LstmKnnAIAnalysisDisplay
           ref={aiAnalysisDisplayRef}
           autoLoad={true}
           onReanalyze={handleReanalyze}
           reanalyzeLoading={loadingAIAnalysis}
-          reanalyzeDisabled={crossComparisonResults.length === 0}
+          reanalyzeDisabled={!crossComparisonResults || crossComparisonResults.length === 0}
         />
       </div>
 
@@ -252,8 +255,8 @@ const AIAnalysisComparisonPage: React.FC<AIAnalysisComparisonPageProps> = () => 
         }
 
         .v4-analysis-section {
-          background: rgba(114, 46, 209, 0.05);
-          border: 1px solid rgba(114, 46, 209, 0.2);
+          background: transparent;
+          border: none;
           border-radius: 16px;
           padding: 1.5rem;
         }

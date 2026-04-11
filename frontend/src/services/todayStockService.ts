@@ -31,12 +31,21 @@ class TodayStockService {
       );
 
       if (!response.ok) {
+        if (response.status === 404) {
+          console.warn('当天预测结果 API 未找到，返回空数组');
+          return [];
+        }
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const data: TodayStockResponse = await response.json();
       return data.data || [];
     } catch (error) {
+      // 网络错误静默处理，返回空数组
+      if (error instanceof TypeError && error.message.includes('Load failed')) {
+        console.warn('网络连接失败，请稍后重试');
+        return [];
+      }
       console.error('获取当天预测结果失败:', error);
       throw error;
     }

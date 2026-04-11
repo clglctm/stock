@@ -132,12 +132,12 @@ const MarketSentimentScore: React.FC<MarketSentimentScoreProps> = ({ className =
         </button>
       </div>
 
-      {/* 综合市场情绪评分 - 突出显示 */}
+      {/* 综合市场情绪评分 - 紧凑横向布局 */}
       <motion.div
         className="overall-sentiment-card"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.3 }}
       >
         <div className="overall-header">
           <h3 className="overall-title">当日市场情绪评分</h3>
@@ -148,18 +148,20 @@ const MarketSentimentScore: React.FC<MarketSentimentScoreProps> = ({ className =
             {safeOverallSentiment.cycle}
           </span>
         </div>
-        <div className="overall-score-container">
-          <div className="overall-score-value">{formatNumber(safeOverallSentiment.score)}</div>
-          <div className="overall-score-label">分</div>
-        </div>
-        <div className="overall-details">
-          <div className="overall-detail-item">
-            <span className="detail-label">历史分位数</span>
-            <span className="detail-value">{formatNumber(safeOverallSentiment.percentile)}%</span>
+        <div className="overall-content">
+          <div className="overall-score-container">
+            <span className="overall-score-value">{formatNumber(safeOverallSentiment.score)}</span>
+            <span className="overall-score-label">分</span>
           </div>
-        </div>
-        <div className="overall-description">
-          {safeOverallSentiment.description}
+          <div className="overall-details">
+            <div className="overall-detail-item">
+              <span className="detail-label">历史分位数</span>
+              <span className="detail-value">{formatNumber(safeOverallSentiment.percentile)}%</span>
+            </div>
+          </div>
+          <div className="overall-description">
+            {safeOverallSentiment.description}
+          </div>
         </div>
       </motion.div>
 

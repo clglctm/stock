@@ -20,7 +20,7 @@
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LeftSidebar from './LeftSidebar';
-import WelcomePage from './WelcomePage';
+import WelcomePageV5 from '../pages/WelcomePageV5';
 import MagicSortResults from './MagicSortResults';
 import StockDataDialog from './StockDataDialog';
 import IndustrySectorPage from '../pages/IndustrySectorPage';
@@ -32,11 +32,8 @@ interface IndexStock {
   name: string;
   type: string;
 }
-import KNNPredictionAccuracyPage from '../pages/KNNPredictionAccuracyPage';
 import DQNStrategyPage from '../pages/DQNStrategyPage';
-import LstmKnnHybridPage from '../pages/LstmKnnHybridPage';
-import KNNNewPredictionPage from '../pages/KNNNewPredictionPage';
-import LSTMNewPredictionPage from '../pages/LSTMNewPredictionPage';
+import LstmHybridPage from '../pages/LstmHybridPage';
 import MagicNineTurnFilterPage from '../pages/MagicNineTurnFilterPage';
 import AIAnalysisComparisonPage from '../pages/AIAnalysisComparisonPage';
 import ComprehensiveAnalysisPage from '../pages/ComprehensiveAnalysisPage';
@@ -50,9 +47,9 @@ import MarketSentimentScore from './MarketSentimentScore';
 import WeeklyTradingDayProbabilityPage from '../pages/WeeklyTradingDayProbabilityPage';
 import MonthlyTradingDayProbabilityPage from '../pages/MonthlyTradingDayProbabilityPage';
 import MultiDimensionalPriceAnalysisPage from '../pages/MultiDimensionalPriceAnalysisPage';
-import KNNBacktestPage from '../pages/KNNBacktestPage';
 import NewsSentimentPage from '../pages/NewsSentimentPage';
 import SettingsPage from '../pages/SettingsPage';
+import AttentionWeightsPage from '../pages/AttentionWeightsPage';
 import './MainLayout.css';
 
 interface MainLayoutProps {
@@ -68,10 +65,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
   const [showDataPreparation, setShowDataPreparation] = useState(false);
   const [showMarketTrend, setShowMarketTrend] = useState(false);
   const [showKNNPrediction, setShowKNNPrediction] = useState(false);
-  const [showKNNPredictionAccuracy, setShowKNNPredictionAccuracy] =
-    useState(false);
   const [showDQNStrategy, setShowDQNStrategy] = useState(false);
-  const [showLstmKnnHybrid, setShowLstmKnnHybrid] = useState(false);
+  const [showLstmHybrid, setShowLstmKnnHybrid] = useState(false);
   const [showComprehensiveAnalysis, setShowComprehensiveAnalysis] =
     useState(false);
   const [showMagicNineTurnFilter, setShowMagicNineTurnFilter] = useState(false);
@@ -101,11 +96,9 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
   const [showQiangbao, setShowQiangbao] = useState(false);
   const [showYisizhangting, setShowYisizhangting] = useState(false);
   const [showSanyangkaitai, setShowSanyangkaitai] = useState(false);
-  const [showKNNBacktest, setShowKNNBacktest] = useState(false);
   const [showNewsSentiment, setShowNewsSentiment] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [showKNNNewPrediction, setShowKNNNewPrediction] = useState(false);
-  const [showLSTMNewPrediction, setShowLSTMNewPrediction] = useState(false);
+  const [showAttentionWeights, setShowAttentionWeights] = useState(false);
   const [selectedIndustrySector, setSelectedIndustrySector] =
     useState<string>('');
   const [selectedIndustryName, setSelectedIndustryName] = useState<string>('');
@@ -136,7 +129,6 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowDataPreparation(false);
     setShowMarketTrend(false);
     setShowKNNPrediction(false);
-    setShowKNNPredictionAccuracy(false);
     setShowDQNStrategy(false);
     setShowLstmKnnHybrid(false);
     setShowComprehensiveAnalysis(false);
@@ -155,11 +147,9 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowQiangbao(false);
     setShowYisizhangting(false);
     setShowSanyangkaitai(false);
-    setShowKNNBacktest(false);
     setShowNewsSentiment(false);
     setShowSettings(false);
-    setShowKNNNewPrediction(false);
-    setShowLSTMNewPrediction(false);
+    setShowAttentionWeights(false);
     setSelectedIndustrySector('');
     setSelectedIndustryName('');
     setSelectedTechnicalFunction('');
@@ -175,7 +165,6 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowDataPreparation(false);
     setShowMarketTrend(false);
     setShowKNNPrediction(false);
-    setShowKNNPredictionAccuracy(false);
     setShowDQNStrategy(false);
     setShowLstmKnnHybrid(false);
     setShowComprehensiveAnalysis(false);
@@ -194,11 +183,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     setShowQiangbao(false);
     setShowYisizhangting(false);
     setShowSanyangkaitai(false);
-    setShowKNNBacktest(false);
     setShowNewsSentiment(false);
     setShowSettings(false);
-    setShowKNNNewPrediction(false);
-    setShowLSTMNewPrediction(false);
     setSelectedIndustrySector('');
     setSelectedIndustryName('');
     setter(true); // 最后设置目标页面为 true
@@ -329,10 +315,6 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     switchToPage(setShowKNNPrediction);
   }, [switchToPage]);
 
-  // KNN预测准确率
-  const handleKNNPredictionAccuracy = useCallback(() => {
-    switchToPage(setShowKNNPredictionAccuracy);
-  }, [switchToPage]);
 
   // DQN交易策略
   const handleDQNStrategy = useCallback(() => {
@@ -340,7 +322,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
   }, [switchToPage]);
 
   // LSTM-KNN混合模型
-  const handleLstmKnnHybrid = useCallback(() => {
+  const handleLstmHybrid = useCallback(() => {
     switchToPage(setShowLstmKnnHybrid);
   }, [switchToPage]);
 
@@ -409,24 +391,15 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     switchToPage(setShowSanyangkaitai);
   }, [switchToPage]);
 
-  // KNN回测
-  const handleKNNBacktest = useCallback(() => {
-    switchToPage(setShowKNNBacktest);
-  }, [switchToPage]);
 
   // 新闻情感分析
   const handleNewsSentiment = useCallback(() => {
     switchToPage(setShowNewsSentiment);
   }, [switchToPage]);
 
-  // KNN 新系统预测
-  const handleKNNNewPrediction = useCallback(() => {
-    switchToPage(setShowKNNNewPrediction);
-  }, [switchToPage]);
-
-  // LSTM 新系统预测
-  const handleLSTMNewPrediction = useCallback(() => {
-    switchToPage(setShowLSTMNewPrediction);
+  // 注意力权重可视化
+  const handleAttentionWeights = useCallback(() => {
+    switchToPage(setShowAttentionWeights);
   }, [switchToPage]);
 
   // 跳转到行业板块卡片网格页面
@@ -457,7 +430,6 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     if (showMagicSortResults) return 'magic-sort-layout';
     if (showIndustrySector) return 'industry-sector-layout';
     if (showMarketTrend) return 'trend-analysis-layout';
-    if (showKNNPredictionAccuracy) return 'knn-optimization-layout';
     if (showDQNStrategy) return 'dqn-strategy-layout';
     if (showStockExpertAnalysis) return 'stock-expert-analysis-layout';
     if (showMultiDimensionalPriceAnalysis)
@@ -468,7 +440,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
       return 'monthly-trading-day-probability-layout';
     if (showWelcome) return 'welcome-page-layout';
     if (showTechnicalAnalysis) return 'technical-analysis-layout';
-    if (showLstmKnnHybrid) return 'lstm-knn-hybrid-layout';
+    if (showLstmHybrid) return 'lstm-hybrid-layout';
     if (showComprehensiveAnalysis) return 'comprehensive-analysis-layout';
     if (showMagicNineTurnFilter) return 'magic-nine-turn-filter-layout';
     if (showAIAnalysisComparison) return 'ai-analysis-comparison-layout';
@@ -477,10 +449,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
     if (showIndustryRecommendation) return 'industry-recommendation-layout';
     if (showIndustryAnalysisReport) return 'industry-analysis-report-layout';
     if (showMarketSentimentScore) return 'market-sentiment-score-layout';
-    if (showKNNBacktest) return 'knn-backtest-layout';
     if (showNewsSentiment) return 'news-sentiment-layout';
-    if (showKNNNewPrediction) return 'knn-new-prediction-layout';
-    if (showLSTMNewPrediction) return 'lstm-new-prediction-layout';
+    if (showAttentionWeights) return 'attention-weights-layout';
     if (
       showGuliFeitian ||
       showQiangbao ||
@@ -503,9 +473,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
         onMarketTrend={handleMarketTrend}
         onHotStocks={handleHotStocks}
         onKNNPrediction={handleKNNPrediction}
-        onKNNPredictionAccuracy={handleKNNPredictionAccuracy}
         onDQNStrategy={handleDQNStrategy}
-        onLstmKnnHybrid={handleLstmKnnHybrid}
+        onLstmKnnHybrid={handleLstmHybrid}
         onComprehensiveAnalysis={handleComprehensiveAnalysis}
         onMagicNineTurnFilter={handleMagicNineTurnFilter}
         onAIAnalysisComparison={handleAIAnalysisComparison}
@@ -524,8 +493,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
         onQiangbao={handleQiangbao}
         onYisizhangting={handleYisizhangting}
         onSanyangkaitai={handleSanyangkaitai}
-        onKNNBacktest={handleKNNBacktest}
         onNewsSentiment={handleNewsSentiment}
+        onAttentionWeights={handleAttentionWeights}
       />
 
       <div className={`main-content ${getLayoutClassName()}`}>
@@ -538,7 +507,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <WelcomePage onStartAnalysis={handleStartAnalysis} />
+              <WelcomePageV5 onStartAnalysis={handleStartAnalysis} />
             </motion.div>
           )}
 
@@ -581,31 +550,8 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
             </motion.div>
           )}
 
-          {showKNNPredictionAccuracy && (
-            <motion.div
-              key='knn-accuracy'
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <KNNPredictionAccuracyPage />
-            </motion.div>
-          )}
 
-          {showDQNStrategy && (
-            <motion.div
-              key='dqn-strategy'
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <DQNStrategyPage />
-            </motion.div>
-          )}
-
-          {showLstmKnnHybrid && (
+          {showLstmHybrid && (
             <motion.div
               key='lstm-knn'
               initial={{ opacity: 0, x: 20 }}
@@ -613,7 +559,7 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <LstmKnnHybridPage />
+              <LstmHybridPage />
             </motion.div>
           )}
 
@@ -815,18 +761,6 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
             </motion.div>
           )}
 
-          {showKNNBacktest && (
-            <motion.div
-              key='knn-backtest'
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <KNNBacktestPage onBackToMain={resetToHome} />
-            </motion.div>
-          )}
-
           {showNewsSentiment && (
             <motion.div
               key='news-sentiment'
@@ -839,30 +773,6 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
             </motion.div>
           )}
 
-          {showKNNNewPrediction && (
-            <motion.div
-              key='knn-new-prediction'
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <KNNNewPredictionPage onBackToMain={resetToHome} />
-            </motion.div>
-          )}
-
-          {showLSTMNewPrediction && (
-            <motion.div
-              key='lstm-new-prediction'
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <LSTMNewPredictionPage onBackToMain={resetToHome} />
-            </motion.div>
-          )}
-
           {showSettings && (
             <motion.div
               key='settings'
@@ -872,6 +782,18 @@ const MainLayout: React.FC<MainLayoutProps> = () => {
               transition={{ duration: 0.3 }}
             >
               <SettingsPage />
+            </motion.div>
+          )}
+
+          {showAttentionWeights && (
+            <motion.div
+              key='attention-weights'
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              <AttentionWeightsPage onBackToMain={resetToHome} />
             </motion.div>
           )}
         </AnimatePresence>

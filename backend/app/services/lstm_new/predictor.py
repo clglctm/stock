@@ -1,22 +1,31 @@
-"""LSTM 预测系统预测器
+"""LSTM 预测系统预测器 (支持 INT8 量化推理)
 
 功能:
 - 单股预测
 - 批量预测
 - 预测结果后处理
 - 不确定性估计
+- INT8 量化推理加速
+
+量化支持:
+- 自动检测并加载量化模型
+- 支持动态量化 (qint8) 模型推理
+- 支持静态量化 (PTQ) 模型推理
+- 支持量化感知训练 (QAT) 模型推理
 """
 
 import logging
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 from dataclasses import dataclass
 from datetime import datetime
 
 import numpy as np
 import torch
+import torch.nn as nn
 
-from .gru_model import GRUPredictor
+from .gru_model import GRUPredictor, AttentionGRUPredictor, create_gru_model
 from .config import GRUConfig
+from .quantization import is_quantized_model
 
 logger = logging.getLogger(__name__)
 
@@ -75,33 +84,77 @@ class LSTMPredictor:
         self.model.to(self.device)
         self.model.eval()
 
-        logger.info("LSTMPredictor 初始化完成，设备：%s", self.device)
+        # 模型类型检测
+        self.is_attention_model = isinstance(self.model, AttentionGRUPredictor)
+        model_type = "Attention-GRU" if self.is_attention_model else "GRU"
+        logger.info("LSTMPredictor 初始化完成，设备：%s, 模型类型：%s", self.device, model_type)
 
-    def _create_default_model(self) -> GRUPredictor:
+    def _create_default_model(self):
         """创建默认模型"""
-        return GRUPredictor(
+        return create_gru_model(
             input_size=self.config.input_size,
             hidden_size=self.config.hidden_size,
             num_layers=self.config.num_layers,
             dropout=self.config.dropout,
             num_outputs=len(self.config.predict_days),
+            use_attention=self.config.use_attention,
         )
 
-    def _load_model_from_path(self, model_path: str) -> GRUPredictor:
-        """从文件加载模型"""
-        checkpoint = torch.load(model_path, map_location=self.device)
+    def _load_model_from_path(self, model_path: str):
+        """从文件加载模型 (支持量化模型)
+
+        支持加载:
+        - FP32 原始模型
+        - INT8 动态量化模型
+        - INT8 静态量化模型 (PTQ)
+        - QAT 量化感知训练模型
+        """
+        checkpoint = torch.load(model_path, map_location=self.device, weights_only=True)
         config_data = checkpoint.get("config", {})
+        quantization_type = checkpoint.get("quantization_type", None)
 
-        model = GRUPredictor(
-            input_size=config_data.get("input_size", self.config.input_size),
-            hidden_size=config_data.get("hidden_size", self.config.hidden_size),
-            num_layers=config_data.get("num_layers", self.config.num_layers),
-            dropout=config_data.get("dropout", self.config.dropout),
-            num_outputs=len(config_data.get("predict_days", self.config.predict_days)),
-        )
+        # 检测模型类型
+        model_type = config_data.get("model_type", "gru")
+        use_attention = config_data.get("use_attention", False)
+
+        if use_attention or model_type == "attn_gru":
+            model = AttentionGRUPredictor(
+                input_size=config_data.get("input_size", self.config.input_size),
+                hidden_size=config_data.get("hidden_size", self.config.hidden_size),
+                num_layers=config_data.get("num_layers", self.config.num_layers),
+                dropout=config_data.get("dropout", self.config.dropout),
+                num_outputs=len(config_data.get("predict_days", self.config.predict_days)),
+                attention_dim=config_data.get("attention_dim", 32),
+                use_attention=True,
+            )
+        else:
+            model = GRUPredictor(
+                input_size=config_data.get("input_size", self.config.input_size),
+                hidden_size=config_data.get("hidden_size", self.config.hidden_size),
+                num_layers=config_data.get("num_layers", self.config.num_layers),
+                dropout=config_data.get("dropout", self.config.dropout),
+                num_outputs=len(config_data.get("predict_days", self.config.predict_days)),
+            )
 
         model.load_state_dict(checkpoint["model_state_dict"])
-        logger.info("模型已从 %s 加载", model_path)
+
+        # 量化模型信息
+        if quantization_type:
+            self.is_quantized = True
+            self.quantization_type = quantization_type
+            logger.info(
+                "量化模型已从 %s 加载，类型：%s, 量化：%s",
+                model_path,
+                model_type,
+                quantization_type,
+            )
+        else:
+            self.is_quantized = is_quantized_model(model)
+            self.quantization_type = "qint8" if self.is_quantized else None
+            if self.is_quantized:
+                logger.info("INT8 量化模型已从 %s 加载", model_path)
+            else:
+                logger.info("模型已从 %s 加载，类型：%s", model_path, model_type)
 
         return model
 
@@ -121,8 +174,10 @@ class LSTMPredictor:
         features_tensor = torch.FloatTensor(features).to(self.device)
 
         # 预测
+        self.model.eval()
         with torch.no_grad():
-            output = self.model.predict(features_tensor)
+            # 使用 forward 直接获取输出
+            output = self.model.forward(features_tensor)
 
         # 解析预测结果
         predictions = {}
@@ -130,11 +185,10 @@ class LSTMPredictor:
         directions = {}
 
         predict_days = self.config.predict_days
-        day_keys = ["day_1", "day_2", "day_3", "day_4", "day_5"]
 
         for i, days in enumerate(predict_days):
-            if i < len(day_keys) and day_keys[i] in output:
-                pred_change = output[day_keys[i]][0].item()
+            if i < output.shape[1]:
+                pred_change = output[0, i].item()
                 pred_price = current_price * (1 + pred_change)
 
                 if pred_change > 0.005:

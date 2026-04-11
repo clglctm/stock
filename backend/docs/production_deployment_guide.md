@@ -412,7 +412,7 @@ find $BACKUP_DIR -name "*.sql.gz" -mtime +7 -delete
 **模型文件备份** (每周):
 
 ```bash
-rsync -av backend/backend/models/ /backup/models/
+rsync -av backend/models/ /backup/models/
 ```
 
 ---

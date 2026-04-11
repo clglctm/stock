@@ -203,9 +203,8 @@ async def ai_analysis(
         from app.ai.ai_manager import ai_manager
         from app.ai.result_processor import result_processor
         from app.utils.helpers import validate_stock_code, normalize_stock_code
-        import logging
-        
-        logger = logging.getLogger(__name__)
+
+        logger.info(f"开始 AI 分析 - ID: {analysis_id}, 股票：{request.stock_code}")
         logger.info(f"开始AI分析 - ID: {analysis_id}, 股票: {request.stock_code}")
         
         # 验证股票代码（行业分析类型跳过验证）

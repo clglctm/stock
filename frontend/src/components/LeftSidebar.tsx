@@ -15,9 +15,8 @@ interface LeftSidebarProps {
   onMarketTrend?: (indexType: string) => void; // 新增：大盘趋势
   onHotStocks?: () => void; // 新增：热门股票
   onKNNPrediction?: () => void; // 新增：KNN预测
-  onKNNPredictionAccuracy?: () => void; // 新增：KNN预测准确率
   onDQNStrategy?: () => void; // 新增：DQN交易策略
-  onLstmKnnHybrid?: () => void; // 新增：LSTM-KNN混合模型
+  onLstmKnnHybrid?: () => void; // 新增：LSTM 预测
   onComprehensiveAnalysis?: () => void; // 新增：交叉比对（原综合分析）
   onMagicNineTurnFilter?: () => void; // 新增：神奇九转筛选
   onAIAnalysisComparison?: () => void; // 新增：AI 分析比对结果
@@ -28,18 +27,16 @@ interface LeftSidebarProps {
   onResetToHome?: () => void;
   isUserOperating?: boolean; // 新增：用户操作状态
   onIndustrySectorPage?: () => void; // 新增：行业板块推荐页面
-  onStockAnalysis?: () => void; // 新增：个股分析
   onMarketSentimentScore?: () => void; // 新增：市场情绪评分
   onStockExpertAnalysis?: () => void; // 新增：个股分析专家
   onTodayPredictionResults?: () => void; // 新增：当天预测结果
-  onKNNBacktest?: () => void; // 新增：KNN回测
   onNewsSentiment?: () => void; // 新增：新闻情感分析
-  onKNNNewPrediction?: () => void; // KNN 新系统预测
-  onLSTMNewPrediction?: () => void; // LSTM 新系统预测
   onGuliFeitian?: () => void; // 新增：巨力飞天
   onQiangbao?: () => void; // 新增：强暴技术
   onYisizhangting?: () => void; // 新增：一四涨停
   onSanyangkaitai?: () => void; // 新增：三阳开泰
+  onStockAnalysis?: () => void; // 新增：股票分析
+  onAttentionWeights?: () => void; // 新增：注意力权重可视化
 }
 
 const LeftSidebar: React.FC<LeftSidebarProps> = ({
@@ -52,7 +49,6 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onMarketTrend,
   onHotStocks,
   onKNNPrediction,
-  onKNNPredictionAccuracy,
   onDQNStrategy,
   onLstmKnnHybrid,
   onComprehensiveAnalysis,
@@ -65,18 +61,15 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onResetToHome,
   isUserOperating = false,
   onIndustrySectorPage,
-  onStockAnalysis,
   onStockExpertAnalysis,
   onTodayPredictionResults,
-  onKNNBacktest,
   onNewsSentiment,
-  onKNNNewPrediction,
-  onLSTMNewPrediction,
   onMarketSentimentScore,
   onGuliFeitian,
   onQiangbao,
   onYisizhangting,
   onSanyangkaitai,
+  onAttentionWeights,
 }) => {
   const [expandedMenus, setExpandedMenus] = useState<Set<string>>(new Set());
 
@@ -101,10 +94,10 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
       description: '市场整体趋势和情绪分析',
     },
     {
-      id: 'stock_analysis',
-      name: '个股分析',
-      icon: '📊',
-      description: '个股深度分析',
+      id: 'news_sentiment',
+      name: '新闻情感分析',
+      icon: '📰',
+      description: '新闻情感分析',
     },
   ];
 
@@ -137,9 +130,9 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
     } else if (functionId === 'market_barometer') {
       // 市场情绪评分
       onMarketSentimentScore?.();
-    } else if (functionId === 'stock_analysis') {
-      // 个股分析功能
-      onStockExpertAnalysis?.();
+    } else if (functionId === 'news_sentiment') {
+      // 新闻情感分析
+      onNewsSentiment?.();
     } else {
       // 其他价值投资功能
       onTechnicalFunctionSelect?.(functionId);
@@ -383,10 +376,10 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   e.stopPropagation();
                   onLstmKnnHybrid?.();
                 }}
-                title='LSTM-KNN混合模型'
+                title='LSTM 预测'
               >
                 <div className='submenu-icon'>🧠</div>
-                <span className='submenu-name'>LSTM-KNN 混合模型</span>
+<span className='submenu-name'>LSTM 预测</span>
               </button>
 
               <button
@@ -441,53 +434,18 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 className='submenu-button'
                 onClick={e => {
                   e.stopPropagation();
-                  onKNNBacktest?.();
+                  onAttentionWeights?.();
                 }}
-                title='KNN回测分析'
+                title='注意力权重可视化'
               >
-                <div className='submenu-icon'>📊</div>
-                <span className='submenu-name'>KNN 回测</span>
+                <div className='submenu-icon'>🎯</div>
+                <span className='submenu-name'>注意力权重</span>
               </button>
 
-              <button
-                className='submenu-button'
-                onClick={e => {
-                  e.stopPropagation();
-                  onKNNNewPrediction?.();
-                }}
-                title='KNN 新系统预测 (v3.0)'
-              >
-                <div className='submenu-icon'>🚀</div>
-                <span className='submenu-name'>KNN 新系统预测</span>
-              </button>
-
-              <button
-                className='submenu-button'
-                onClick={e => {
-                  e.stopPropagation();
-                  onLSTMNewPrediction?.();
-                }}
-                title='LSTM 新系统预测 (v2.0)'
-              >
-                <div className='submenu-icon'>🧠</div>
-                <span className='submenu-name'>LSTM 新系统预测</span>
-              </button>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-
-      {/* 新闻情感分析 - 普通按钮 */}
-      <button
-        className='action-button'
-        onClick={e => {
-          e.stopPropagation();
-          onNewsSentiment?.();
-        }}
-      >
-        <div className='icon'>📰</div>
-        <span>新闻情感分析</span>
-      </button>
 
       {/* 数据分析 - 可展开菜单 */}
       <div className='expandable-menu'>
@@ -554,17 +512,6 @@ const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 <span className='submenu-name'>多维价格分析</span>
               </button>
 
-              <button
-                className='submenu-button'
-                onClick={e => {
-                  e.stopPropagation();
-                  onKNNPredictionAccuracy?.();
-                }}
-                title='KNN预测准确率'
-              >
-                <div className='submenu-icon'>📈</div>
-                <span className='submenu-name'>KNN预测准确率</span>
-              </button>
 
               <button
                 className='submenu-button'

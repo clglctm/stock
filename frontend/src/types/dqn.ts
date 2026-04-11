@@ -119,6 +119,7 @@ export interface BacktestRequest {
   model_version: string;
   start_date: string;
   end_date: string;
+  initial_balance?: number;
 }
 
 // 回测指标

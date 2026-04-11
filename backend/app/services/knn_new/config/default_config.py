@@ -61,6 +61,22 @@ class FeatureConfig:
     interaction_max_features: int = 20
     cache_enabled: bool = True
     cache_ttl_seconds: int = 1800
+    # NaN 填充方法：'ffill' (前向填充), 'interpolate' (线性插值), 'dropna' (丢弃 NaN 行)
+    feature_fill_method: str = 'dropna'
+
+    # 新增特征模块配置
+    use_attention: bool = True  # 是否启用注意力特征加权
+    attention_hidden_dim: int = 64
+    attention_dropout: float = 0.1
+    attention_use_batch_norm: bool = True
+
+    use_regime: bool = True  # 是否启用市场状态特征
+    regime_adx_period: int = 14
+    regime_volatility_period: int = 20
+
+    use_multi_period: bool = True  # 是否启用多周期特征
+    multi_period_cache_ttl: int = 1800  # 多周期特征缓存 TTL（秒）
+    use_resonance: bool = True  # 是否计算共振信号
 
 
 @dataclass
@@ -181,6 +197,17 @@ class DefaultConfig:
                 "interaction_max_features": self.feature.interaction_max_features,
                 "cache_enabled": self.feature.cache_enabled,
                 "cache_ttl_seconds": self.feature.cache_ttl_seconds,
+                # 新增特征模块配置
+                "use_attention": self.feature.use_attention,
+                "attention_hidden_dim": self.feature.attention_hidden_dim,
+                "attention_dropout": self.feature.attention_dropout,
+                "attention_use_batch_norm": self.feature.attention_use_batch_norm,
+                "use_regime": self.feature.use_regime,
+                "regime_adx_period": self.feature.regime_adx_period,
+                "regime_volatility_period": self.feature.regime_volatility_period,
+                "use_multi_period": self.feature.use_multi_period,
+                "multi_period_cache_ttl": self.feature.multi_period_cache_ttl,
+                "use_resonance": self.feature.use_resonance,
             },
             "training": {
                 "window_size": self.training.window_size,

@@ -1,7 +1,17 @@
+/**
+ * LSTM-KNN 服务
+ * =============
+ * 提供 LSTM-KNN 混合模型相关的 API 调用方法
+ */
+
 import {
   ApiResponse,
+  PredictionsResponse,
+  CrossComparisonResponse,
+  MagicNineTurnResponse,
+  LstmAIAnalysisResponse,
+  LstmAIDatesResponse,
   TrainingConfigRequest,
-  TrainingConfigResponse,
   TrainingRequest,
   TrainingResponse,
   TrainingStatus,
@@ -10,185 +20,347 @@ import {
   ModelListResponse,
   EvaluationRequest,
   EvaluationResponse,
-  BatchRunResponse,
-  StrongSignalListResponse,
-  CrossComparisonResponse,
-  CrossComparisonStatsResponse,
-  LstmKnnAIResponse,
-  LstmKnnAIReportResponse,
-  LstmKnnAIDatesResponse,
-  MagicNineTurnResponse,
 } from '../types/lstmKnn';
 
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1/lstm-knn';
+const API_BASE_URL = 'http://127.0.0.1:8000/api/v1/lstm';
 
 class LstmKnnService {
-  constructor(private baseURL: string = API_BASE_URL) {}
+  private baseURL: string;
 
-  async createTrainingConfig(
-    request: TrainingConfigRequest
-  ): Promise<ApiResponse<TrainingConfigResponse>> {
-    return this.post<TrainingConfigResponse>('/training/config', request);
+  constructor(baseURL: string = API_BASE_URL) {
+    this.baseURL = baseURL;
   }
 
+  /**
+   * 获取 LSTM 预测结果（lstm_knn_yc 表）
+   */
+  async getPredictions(): Promise<ApiResponse<PredictionsResponse>> {
+    try {
+      const response = await fetch(`${this.baseURL}/predictions`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
+      }
+
+      const data: PredictionsResponse = await response.json();
+      return {
+        success: true,
+        data,
+      };
+    } catch (error) {
+      console.error('获取 LSTM 预测结果失败:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '获取预测结果失败',
+      };
+    }
+  }
+
+  /**
+   * 获取交叉比对结果（lstm_knn_all 表）
+   */
+  async getAllPredictions(): Promise<ApiResponse<CrossComparisonResponse>> {
+    try {
+      const response = await fetch(`${this.baseURL}/all-predictions`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
+      }
+
+      const data: CrossComparisonResponse = await response.json();
+      return {
+        success: true,
+        data,
+      };
+    } catch (error) {
+      console.error('获取交叉比对结果失败:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '获取交叉比对结果失败',
+      };
+    }
+  }
+
+  /**
+   * 获取神奇九转结果
+   */
+  async getMagicNineTurnResults(): Promise<ApiResponse<MagicNineTurnResponse>> {
+    try {
+      const response = await fetch(`${this.baseURL}/magic-nine-turn`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        // 404 表示后端尚未实现该功能，静默返回空结果
+        if (response.status === 404) {
+          return {
+            success: false,
+            error: '神奇九转功能尚未启用',
+          };
+        }
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
+      }
+
+      const data: MagicNineTurnResponse = await response.json();
+      return {
+        success: true,
+        data,
+      };
+    } catch (error) {
+      // 非 404 错误才打印日志
+      if (error instanceof Error && !error.message.includes('404')) {
+        console.error('获取神奇九转结果失败:', error);
+      }
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '获取神奇九转结果失败',
+      };
+    }
+  }
+
+  /**
+   * 获取 AI 分析报告可用日期列表
+   */
+  async getAIDates(): Promise<ApiResponse<LstmAIDatesResponse>> {
+    try {
+      const response = await fetch(`${this.baseURL}/cross-compare/ai-analysis/dates`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
+      }
+
+      const data: LstmAIDatesResponse = await response.json();
+      return {
+        success: true,
+        data,
+      };
+    } catch (error) {
+      console.error('获取 AI 分析日期失败:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '获取 AI 分析日期失败',
+      };
+    }
+  }
+
+  /**
+   * 获取最新 AI 分析报告
+   */
+  async getLatestAIAnalysis(): Promise<ApiResponse<LstmAIAnalysisResponse>> {
+    try {
+      const response = await fetch(`${this.baseURL}/cross-compare/ai-analysis/latest`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
+      }
+
+      const data: LstmAIAnalysisResponse = await response.json();
+      return {
+        success: true,
+        data,
+      };
+    } catch (error) {
+      console.error('获取最新 AI 分析报告失败:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '获取最新 AI 分析报告失败',
+      };
+    }
+  }
+
+  /**
+   * 按日期获取 AI 分析报告
+   */
+  async getAIAnalysisByDate(date: string): Promise<ApiResponse<LstmAIAnalysisResponse>> {
+    try {
+      const url = new URL(`${this.baseURL}/cross-compare/ai-analysis/by-date`);
+      url.searchParams.append('date', date);
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
+      }
+
+      const data: LstmAIAnalysisResponse = await response.json();
+      return {
+        success: true,
+        data,
+      };
+    } catch (error) {
+      console.error('获取指定日期 AI 分析报告失败:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : '获取 AI 分析报告失败',
+      };
+    }
+  }
+
+  /**
+   * 分析交叉比对结果
+   */
+  async analyzeCrossComparisonResults(): Promise<ApiResponse<LstmAIAnalysisResponse>> {
+    return this.getLatestAIAnalysis();
+  }
+
+  /**
+   * 执行评估（回测）
+   */
+  async runEvaluation(
+    request: EvaluationRequest
+  ): Promise<ApiResponse<EvaluationResponse>> {
+    return this.post<EvaluationResponse>('/evaluation/backtest', request);
+  }
+
+  /**
+   * 创建训练配置
+   */
+  async createTrainingConfig(
+    request: TrainingConfigRequest
+  ): Promise<ApiResponse<any>> {
+    return this.post('/training/config', request);
+  }
+
+  /**
+   * 启动训练
+   */
   async startTraining(
     request: TrainingRequest
   ): Promise<ApiResponse<TrainingResponse>> {
     return this.post<TrainingResponse>('/training/start', request);
   }
 
+  /**
+   * 获取训练状态
+   */
   async getTrainingStatus(
     modelVersionId: number
   ): Promise<ApiResponse<TrainingStatus>> {
     return this.get<TrainingStatus>(`/training/status/${modelVersionId}`);
   }
 
+  /**
+   * 运行预测
+   */
   async runPrediction(
     request: PredictionRequest
   ): Promise<ApiResponse<PredictionResponse>> {
     return this.post<PredictionResponse>('/prediction/run', request);
   }
 
+  /**
+   * 获取模型列表
+   */
   async listModels(
     stockCode: string,
-    period: string
+    period: string = 'daily'
   ): Promise<ApiResponse<ModelListResponse>> {
-    return this.get<ModelListResponse>(`/models/${stockCode}/${period}`);
+    return this.get<ModelListResponse>(`/prediction/models/${stockCode}?period=${period}`);
   }
 
-  async runEvaluation(
+  /**
+   * 执行回测
+   */
+  async runBacktest(
     request: EvaluationRequest
   ): Promise<ApiResponse<EvaluationResponse>> {
-    return this.post<EvaluationResponse>('/evaluation/report', request);
+    return this.post<EvaluationResponse>('/evaluation/backtest', request);
   }
 
-  async runBatchPrediction(): Promise<ApiResponse<BatchRunResponse>> {
-    return this.post<BatchRunResponse>('/batch/run', {});
+  /**
+   * 获取交叉比对结果（别名）
+   */
+  async getCrossComparisonResults(): Promise<ApiResponse<CrossComparisonResponse>> {
+    return this.getAllPredictions();
   }
 
-  async getLatestSignals(): Promise<ApiResponse<StrongSignalListResponse>> {
-    return this.get<StrongSignalListResponse>('/signal/latest');
+  /**
+   * 获取可用 AI 分析日期
+   */
+  async getAvailableAIAnalysisDates(): Promise<ApiResponse<LstmAIDatesResponse>> {
+    return this.getAIDates();
   }
 
-  async crossCompareSignals(): Promise<
-    ApiResponse<CrossComparisonStatsResponse>
-  > {
-    return this.post<CrossComparisonStatsResponse>('/cross-compare', {});
-  }
-
-  async getCrossComparisonResults(): Promise<
-    ApiResponse<CrossComparisonResponse>
-  > {
-    return this.get<CrossComparisonResponse>('/cross-compare/results');
-  }
-
-  async analyzeCrossComparisonResults(): Promise<
-    ApiResponse<LstmKnnAIResponse>
-  > {
-    return this.post<LstmKnnAIResponse>('/cross-compare/ai-analysis', {});
-  }
-
-  async generatePrompt(): Promise<
-    ApiResponse<{ prompt: string; total_stocks: number; message: string }>
-  > {
-    return this.post<{ prompt: string; total_stocks: number; message: string }>(
-      '/cross-compare/ai-analysis/generate-prompt',
-      {}
-    );
-  }
-
-  async getLatestAIAnalysis(): Promise<ApiResponse<LstmKnnAIReportResponse>> {
-    return this.get<LstmKnnAIReportResponse>(
-      '/cross-compare/ai-analysis/latest'
-    );
-  }
-
-  async getAvailableAIAnalysisDates(): Promise<ApiResponse<string[]>> {
-    const response = await this.get<LstmKnnAIDatesResponse>(
-      '/cross-compare/ai-analysis/dates'
-    );
-    if (response.success && response.data) {
-      return {
-        success: true,
-        data: response.data.data || [],
-      };
-    }
-    return {
-      success: false,
-      error: {
-        code: 'FETCH_ERROR',
-        message:
-          (response.error as any)?.message ||
-          response.error ||
-          '获取日期列表失败',
+  /**
+   * 通用 GET 请求方法
+   */
+  private async get<T>(url: string): Promise<ApiResponse<T>> {
+    const response = await fetch(`${this.baseURL}${url}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
       },
-      data: [],
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
+    }
+
+    return {
+      success: true,
+      data: await response.json() as T,
     };
   }
 
-  async getAIAnalysisByDate(
-    date: string
-  ): Promise<ApiResponse<LstmKnnAIReportResponse>> {
-    return this.get<LstmKnnAIReportResponse>(
-      `/cross-compare/ai-analysis/by-date?date=${encodeURIComponent(date)}`
-    );
-  }
+  /**
+   * 通用 POST 请求方法
+   */
+  private async post<T>(url: string, data?: any): Promise<ApiResponse<T>> {
+    const response = await fetch(`${this.baseURL}${url}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: data ? JSON.stringify(data) : undefined,
+    });
 
-  async filterMagicNineTurn(): Promise<ApiResponse<MagicNineTurnResponse>> {
-    return this.post<MagicNineTurnResponse>('/magic-nine-turn/filter', {});
-  }
-
-  async getMagicNineTurnResults(): Promise<ApiResponse<MagicNineTurnResponse>> {
-    return this.get<MagicNineTurnResponse>('/magic-nine-turn/results');
-  }
-
-  private async get<T>(path: string): Promise<ApiResponse<T>> {
-    try {
-      const response = await fetch(`${this.baseURL}${path}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.detail || err.message || `HTTP ${response.status}`);
-      }
-      const data: T = await response.json();
-      return { success: true, data };
-    } catch (error) {
-      return {
-        success: false,
-        error: {
-          code: 'REQUEST_ERROR',
-          message: error instanceof Error ? error.message : '请求失败',
-        },
-      };
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || errorData.message || `HTTP error! status: ${response.status}`);
     }
-  }
 
-  private async post<T>(path: string, body: unknown): Promise<ApiResponse<T>> {
-    try {
-      const response = await fetch(`${this.baseURL}${path}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.detail || err.message || `HTTP ${response.status}`);
-      }
-      const data: T = await response.json();
-      return { success: true, data };
-    } catch (error) {
-      return {
-        success: false,
-        error: {
-          code: 'REQUEST_ERROR',
-          message: error instanceof Error ? error.message : '请求失败',
-        },
-      };
-    }
+    return {
+      success: true,
+      data: await response.json() as T,
+    };
   }
 }
 
+// 导出单例
 const lstmKnnService = new LstmKnnService();
 export default lstmKnnService;

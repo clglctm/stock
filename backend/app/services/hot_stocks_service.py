@@ -22,8 +22,6 @@ from sqlalchemy import text
 import pandas as pd
 import numpy as np
 
-# 注释掉从 app.ai.prompts.hot_stocks_template 的导入，使用本地占位函数
-# from app.ai.prompts.hot_stocks_template import get_hot_stocks_template, replace_template_section
 
 from app.models.stock import StockKlineData
 from app.models.financial import MagicSort

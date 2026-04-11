@@ -1,153 +1,56 @@
-// API响应接口已移至 api.types.ts，此处仅重新导出以便兼容
-export type { ApiResponse, SimpleApiResponse, PaginatedResponse, BatchOperationResult } from './api.types';
+/**
+ * LSTM-KNN 混合模型相关类型定义
+ */
 
-export interface TrainingConfigRequest {
-  stock_code: string;
-  period: string;
-  config_name: string;
-  window_size?: number;
-  lookahead_days?: number;
-  lstm_params?: Record<string, any>;
-  knn_params?: Record<string, any>;
-  batch_threshold_seconds?: number;
-}
+// 导入 lstm.ts 中的类型（仅用于 extends）
+import type {
+  CrossComparisonItem as LstmCrossComparisonItem,
+  LstmAIReport as LstmLstmAIReport,
+  MagicNineTurnItem as LstmMagicNineTurnItem,
+  LstmAIDatesResponse as LstmLstmAIDatesResponse,
+  StrongSignal as LstmStrongSignal,
+  StrongSignalListResponse as LstmStrongSignalListResponse,
+  TrainingConfigRequest as LstmTrainingConfigRequest,
+  TrainingRequest as LstmTrainingRequest,
+  TrainingResponse as LstmTrainingResponse,
+  TrainingStatus as LstmTrainingStatus,
+  PredictionRequest as LstmPredictionRequest,
+  PredictionResponse as LstmPredictionResponse,
+  ModelVersion as LstmModelVersion,
+  ModelListResponse as LstmModelListResponse,
+  EvaluationRequest as LstmEvaluationRequest,
+  EvaluationResponse as LstmEvaluationResponse,
+  BatchRunResponse as LstmBatchRunResponse,
+  LstmKnnAIReport as LstmLstmKnnAIReport,
+  ApiResponse as LstmApiResponse,
+} from './lstm';
 
-export interface TrainingConfigResponse {
-  config_id: number;
-  stock_code: string;
-  period: string;
-  config_name: string;
-  window_size: number;
-  lookahead_days: number;
-  lstm_params: Record<string, any>;
-  knn_params: Record<string, any>;
-  batch_threshold_seconds: number;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}
+// 重新导出所有类型
+export type {
+  LstmApiResponse as ApiResponse,
+  LstmTrainingConfigRequest as TrainingConfigRequest,
+  LstmTrainingRequest as TrainingRequest,
+  LstmTrainingResponse as TrainingResponse,
+  LstmTrainingStatus as TrainingStatus,
+  LstmPredictionRequest as PredictionRequest,
+  LstmPredictionResponse as PredictionResponse,
+  LstmModelVersion as ModelVersion,
+  LstmModelListResponse as ModelListResponse,
+  LstmEvaluationRequest as EvaluationRequest,
+  LstmEvaluationResponse as EvaluationResponse,
+  LstmBatchRunResponse as BatchRunResponse,
+  LstmStrongSignal as StrongSignal,
+  LstmStrongSignalListResponse as StrongSignalListResponse,
+  LstmLstmAIReport as LstmAIReport,
+  LstmLstmKnnAIReport as LstmKnnAIReport,
+  LstmLstmAIDatesResponse as LstmAIDatesResponse,
+};
 
-export interface TrainingRequest {
-  stock_code: string;
-  period: string;
-  config_id?: number;
-}
-
-export interface TrainingResponse {
-  success: boolean;
-  model_version_id: number;
-  version: string;
-  model_path: string;
-  training_duration: number;
-  rmse?: number;
-  mae?: number;
-  direction_accuracy?: number;
-}
-
-export interface TrainingStatus {
-  id: number;
-  stock_code: string;
-  period: string;
-  version: string;
-  status: string;
-  training_duration?: number;
-  rmse?: number;
-  mae?: number;
-  direction_accuracy?: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PredictionRequest {
-  stock_code: string;
-  period: string;
-  model_version?: string;
-  lookahead_days?: number;
-}
-
-export interface PredictionResponse {
-  stock_code: string;
-  period: string;
-  version: string;
-  predicted_price: number;
-  predicted_change_percent: number;
-  confidence: number;
-  current_price: number;
-  prediction_time: string;
-  extra_outputs: Record<string, any>;
-}
-
-export interface ModelVersion {
-  id: number;
-  version: string;
-  status: string;
-  training_duration?: number;
-  rmse?: number;
-  mae?: number;
-  direction_accuracy?: number;
-  created_at: string;
-}
-
-export interface ModelListResponse {
-  stock_code: string;
-  period: string;
-  models: ModelVersion[];
-}
-
-export interface EvaluationRequest {
-  stock_code: string;
-  period: string;
-  model_version: string;
-  start_date: string;
-  end_date: string;
-}
-
-export interface EvaluationMetrics {
-  rmse: number;
-  mae: number;
-  direction_accuracy: number;
-  sample_size: number;
-}
-
-export interface EvaluationResponse {
-  stock_code: string;
-  period: string;
-  model_version: string;
-  metrics: EvaluationMetrics;
-  evaluation_time: string;
-}
-
-export interface BatchRunResponse {
-  success: boolean;
-  batch_time: string;
-  total_stocks: number;
-  completed: number;
-  failures: number;
-  strong_signals: number;
-  duration_seconds: number;
-}
-
-export interface StrongSignal {
-  batch_time: string;
-  stock_code: string;
-  stock_name: string;
-  current_price: number;
-  prediction_1d_price: number;
-  prediction_2d_price: number;
-  prediction_3d_price: number;
-  change_percent_1d: number;
-  change_percent_2d: number;
-  change_percent_3d: number;
-  created_at: string;
-}
-
-export interface StrongSignalListResponse {
-  batch_time: string;
-  total: number;
-  signals: StrongSignal[];
-}
-
+/**
+ * 交叉比对结果（lstm_knn_all 表）
+ */
 export interface CrossComparisonItem {
+  id: number;
   stock_code: string;
   stock_name: string;
   prediction_time: string;
@@ -168,59 +71,51 @@ export interface CrossComparisonItem {
   created_at: string;
 }
 
-export interface CrossComparisonResponse {
-  success: boolean;
-  total: number;
-  comparison_time: string | null;
-  lstm_batch_time: string | null;
-  knn_batch_date: string | null;
-  results: CrossComparisonItem[];
-}
-
-export interface CrossComparisonStatsResponse {
-  success: boolean;
-  total: number;
-  comparison_time: string | null;
-  lstm_batch_time: string | null;
-  knn_batch_date: string | null;
-}
-
-export interface LstmKnnAIResponse {
-  success: boolean;
-  report_id: number | null;
-  message: string;
+/**
+ * 神奇九转结果
+ */
+export interface MagicNineTurnItem {
+  id: number;
+  stock_code: string;
+  stock_name: string;
+  prediction_time: string | null;
+  nine_turn_signal: number | null;
+  signal_type: 'buy' | 'sell' | 'hold';
+  signal_strength: number;
+  current_price: number | null;
   created_at: string | null;
 }
 
-export interface LstmKnnAIReport {
-  id: number;
-  created_at: string;
-  ai_report: string;
-}
-
-export interface LstmKnnAIReportResponse {
+/**
+ * API 响应类型
+ */
+export interface PredictionsResponse {
   success: boolean;
-  data: LstmKnnAIReport | null;
-  error: string | null;
+  data: LstmStrongSignal[];
+  total: number;
+  batch_time?: string;
 }
 
-export interface LstmKnnAIDatesResponse {
+export interface CrossComparisonResponse {
   success: boolean;
-  data: string[];  // 日期字符串数组，格式为 "YYYY-MM-DD"
-  error?: string;
-}
-
-export interface MagicNineTurnItem {
-  stock_code: string;
-  stock_name: string;
-  nine_turn_signal: number;
+  data: CrossComparisonItem[];
+  results?: CrossComparisonItem[];
+  total: number;
+  comparison_time?: string | null;
 }
 
 export interface MagicNineTurnResponse {
   success: boolean;
+  data?: MagicNineTurnItem[];
+  results?: MagicNineTurnItem[];
+  total?: number;
+  filter_time?: string | null;
   message?: string;
-  total: number;
-  results: MagicNineTurnItem[];
-  filter_time: string | null;
 }
 
+export interface LstmAIAnalysisResponse {
+  success: boolean;
+  data: LstmLstmAIReport;
+  message?: string;
+  error?: string | null;
+}

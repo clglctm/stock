@@ -33,8 +33,6 @@ async def get_comprehensive_stock_data(
         data_source_manager = FastDataSourceManager(config)
         
         # 注册数据源
-        # from app.services.stock_data_sources.akshare_service import AkShareService
-        # from app.services.stock_data_sources.alpha_vantage_service import AlphaVantageService
         
         if config.akshare.enabled:
             akshare_source = AkShareService(config.akshare)

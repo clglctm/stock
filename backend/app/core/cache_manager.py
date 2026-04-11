@@ -281,3 +281,17 @@ class CacheKeys:
     MAGIC_SORT = "magic_sort"
     TECHNICAL_INDICATORS = "technical_indicators"
     DATA_QUALITY = "data_quality"
+    # KNN 优化特征缓存（新增）
+    KNN_ATTENTION_WEIGHTS = "knn_attention_weights"  # 注意力权重
+    KNN_REGIME_FEATURES = "knn_regime_features"      # 市场状态特征
+    KNN_MULTI_PERIOD = "knn_multi_period"            # 多周期特征
+
+
+# KNN 缓存配置（新增）
+class KNNCacheConfig:
+    """KNN 缓存配置"""
+    ATTENTION_WEIGHTS_TTL = 1800  # 30 分钟
+    REGIME_FEATURES_TTL = 1800    # 30 分钟
+    MULTI_PERIOD_TTL = 1800       # 30 分钟
+    CORE_FEATURES_TTL = 1800      # 30 分钟
+    OPTIMIZATION_TTL = 1800       # 30 分钟

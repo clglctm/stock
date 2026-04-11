@@ -2,7 +2,7 @@
 
 .market-sentiment-score {
   padding: 24px;
-  background: rgba(10, 22, 40, 0.6);
+  background: transparent;
   border-radius: 16px;
   min-height: 100%;
 }
@@ -65,96 +65,101 @@
   margin: 0 0 20px 0;
 }
 
-/* 综合市场情绪评分卡片 - 突出显示 */
+/* 综合市场情绪评分卡片 - 紧凑横向布局 */
 .overall-sentiment-card {
   background: linear-gradient(135deg, rgba(24, 144, 255, 0.15) 0%, rgba(24, 144, 255, 0.05) 100%);
   border: 2px solid rgba(24, 144, 255, 0.3);
-  border-radius: 16px;
-  padding: 32px;
-  margin-bottom: 32px;
-  text-align: center;
-  box-shadow: 0 8px 32px rgba(24, 144, 255, 0.2);
+  border-radius: 12px;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.15);
 }
 
 .overall-header {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
 .overall-title {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   color: #F0F9FF;
   margin: 0;
 }
 
 .overall-cycle-badge {
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 16px;
-  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
   color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* 紧凑横向布局：分数 + 详情 + 描述 */
+.overall-content {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
 }
 
 .overall-score-container {
   display: flex;
   align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 4px;
 }
 
 .overall-score-value {
-  font-size: 64px;
+  font-size: 42px;
   font-weight: 700;
   color: #1890FF;
   line-height: 1;
-  text-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+  text-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
 }
 
 .overall-score-label {
-  font-size: 24px;
+  font-size: 16px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.6);
 }
 
 .overall-details {
   display: flex;
-  justify-content: center;
-  margin-bottom: 20px;
+  align-items: center;
+  gap: 16px;
 }
 
 .overall-detail-item {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  gap: 2px;
 }
 
 .overall-detail-item .detail-label {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .overall-detail-item .detail-value {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   color: #F0F9FF;
 }
 
 .overall-description {
-  font-size: 15px;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.8);
-  text-align: left;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 16px;
-  border-radius: 8px;
-  border-left: 4px solid rgba(24, 144, 255, 0.5);
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.15);
+  padding: 8px 12px;
+  border-radius: 6px;
+  border-left: 3px solid rgba(24, 144, 255, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 400px;
 }
 
 /* 情绪得分卡片区域 */

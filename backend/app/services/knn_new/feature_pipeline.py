@@ -25,6 +25,21 @@ import threading
 
 from .features.core_features import CoreFeatureCalculator, FeatureSet
 from .features.feature_cache import FeatureCache, FeatureKey
+from .features.attention_features import (
+    AttentionFeatureProcessor,
+    AttentionConfig,
+    apply_attention_weighting,
+)
+from .features.regime_features import (
+    RegimeFeatureProcessor,
+    RegimeFeatureCalculator,
+    calculate_regime_features,
+)
+from .features.multi_period_features import (
+    MultiPeriodFeatureProcessor,
+    MultiPeriodFeatureCalculator,
+    calculate_multi_period_features,
+)
 from .config.default_config import FeatureConfig as _FeatureConfig, DistanceMetric
 
 logger = logging.getLogger(__name__)
@@ -121,6 +136,12 @@ class FeaturePipeline:
         self._stages: List[PipelineStage] = []
         self._setup_pipeline()
 
+        # 新增特征模块处理器
+        self._attention_processor: Optional[AttentionFeatureProcessor] = None
+        self._regime_processor: Optional[RegimeFeatureProcessor] = None
+        self._multi_period_processor: Optional[MultiPeriodFeatureProcessor] = None
+        self._init_feature_modules()
+
         logger.debug("FeaturePipeline 初始化完成")
 
     def _setup_pipeline(self):
@@ -140,6 +161,31 @@ class FeaturePipeline:
                 func=self._apply_pca,
                 enabled=True,
             ))
+
+    def _init_feature_modules(self):
+        """初始化新增特征模块"""
+        # 注意力特征处理器
+        if self.config.use_attention:
+            attention_config = AttentionConfig(
+                input_dim=self.config.n_features,
+                hidden_dim=self.config.attention_hidden_dim,
+                dropout=self.config.attention_dropout,
+                use_batch_norm=self.config.attention_use_batch_norm,
+            )
+            self._attention_processor = AttentionFeatureProcessor(attention_config)
+            logger.debug("注意力特征处理器已初始化")
+
+        # 市场状态特征处理器
+        if self.config.use_regime:
+            self._regime_processor = RegimeFeatureProcessor()
+            logger.debug("市场状态特征处理器已初始化")
+
+        # 多周期特征处理器
+        if self.config.use_multi_period:
+            self._multi_period_processor = MultiPeriodFeatureProcessor(
+                cache_ttl=self.config.multi_period_cache_ttl
+            )
+            logger.debug("多周期特征处理器已初始化")
 
     def transform(
         self,
@@ -182,23 +228,59 @@ class FeaturePipeline:
             # 计算核心特征
             feature_set = self._calculator.calculate_all(
                 df,
-                include_all=self.config.use_feature_interaction
+                include_all=self.config.use_feature_interaction,
+                fill_nan=True,
+                fill_method=self.config.feature_fill_method
             )
 
             # 转换为 DataFrame
             feature_df = feature_set.to_dataframe()
 
-            # 特征选择
+            # 1. 市场状态特征（Regime Features）
+            if self.config.use_regime and self._regime_processor:
+                regime_array, regime_names = self._regime_processor.transform(df, stock_code, skip_cache)
+                # 对齐行数
+                min_rows = min(len(feature_df), len(regime_array))
+                if min_rows > 0:
+                    feature_df = feature_df.iloc[-min_rows:].reset_index(drop=True)
+                    regime_df = pd.DataFrame(
+                        regime_array[-min_rows:],
+                        columns=regime_names
+                    )
+                    feature_df = pd.concat([feature_df, regime_df], axis=1)
+                    logger.debug(f"市场状态特征合并完成：{feature_df.shape}")
+
+            # 2. 多周期特征（Multi-Period Features）
+            if self.config.use_multi_period and self._multi_period_processor:
+                multi_period_array, multi_period_names = self._multi_period_processor.transform(
+                    df, stock_code, skip_cache
+                )
+                # 对齐行数
+                if len(feature_df) > 0 and len(multi_period_array) > 0:
+                    min_rows = min(len(feature_df), len(multi_period_array))
+                    feature_df = feature_df.iloc[-min_rows:].reset_index(drop=True)
+                    multi_period_df = pd.DataFrame(
+                        multi_period_array[-min_rows:],
+                        columns=multi_period_names
+                    )
+                    feature_df = pd.concat([feature_df, multi_period_df], axis=1)
+                    logger.debug(f"多周期特征合并完成：{feature_df.shape}")
+
+            # 3. 特征选择
             if self.config.use_feature_selection:
                 feature_df = self._select_features(feature_df)
 
-            # 特征交互（可选）
+            # 4. 特征交互（可选）
             if self.config.use_feature_interaction:
                 feature_df = self._add_feature_interactions(feature_df)
 
-            # PCA 降维（可选）
+            # 5. PCA 降维（可选）
             if self.config.use_pca:
                 feature_df = self._apply_pca(feature_df)
+
+            # 6. 注意力特征加权（如启用）
+            if self.config.use_attention and self._attention_processor:
+                feature_df = self._apply_attention_weighting(feature_df)
 
             # 移除 NaN
             feature_df = feature_df.dropna()
@@ -325,6 +407,40 @@ class FeaturePipeline:
 
         except Exception as e:
             logger.error(f"特征交互失败：{e}")
+            return df
+
+    def _apply_attention_weighting(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        应用注意力特征加权
+
+        Args:
+            df: 特征 DataFrame
+
+        Returns:
+            加权后的特征 DataFrame
+        """
+        try:
+            if not self.config.use_attention or not self._attention_processor:
+                return df
+
+            # 检查维度是否匹配
+            n_features = len(df.columns)
+            expected_dim = self._attention_processor.config.input_dim
+
+            if n_features != expected_dim:
+                logger.warning(
+                    f"特征维度不匹配：{n_features} != {expected_dim}，跳过注意力加权"
+                )
+                return df
+
+            # 使用注意力权重对特征进行加权
+            weighted_df, _ = self._attention_processor.weighting.apply_attention_df(
+                df, return_weights=True
+            )
+            return weighted_df
+
+        except Exception as e:
+            logger.warning(f"注意力加权失败，返回原始特征：{e}")
             return df
 
     def _apply_pca(self, df: pd.DataFrame, fit: bool = False) -> pd.DataFrame:
@@ -523,12 +639,19 @@ class FeaturePipeline:
     ) -> Tuple[np.ndarray, List[str]]:
         """执行管道"""
         # 1. 计算核心特征
-        feature_set = self._calculator.calculate_all(df, include_all=self.config.use_feature_interaction)
+        feature_set = self._calculator.calculate_all(
+            df,
+            include_all=self.config.use_feature_interaction,
+            fill_nan=True,
+            fill_method=self.config.feature_fill_method
+        )
         feature_df = feature_set.to_dataframe()
         feature_names = feature_set.get_feature_names()
 
-        # 处理 NaN 值
-        feature_df = feature_df.ffill().fillna(0)
+        # 如果 fill_method='dropna'，则不需要额外处理 NaN
+        # 否则保留原有的 ffill 处理
+        if self.config.feature_fill_method != 'dropna':
+            feature_df = feature_df.ffill().fillna(0)
 
         # 2. 执行后续阶段
         result = feature_df

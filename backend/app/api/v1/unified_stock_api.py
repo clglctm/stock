@@ -30,10 +30,9 @@ from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from app.core.deps import get_db, get_common_deps
+from app.core.deps import get_db, get_common_deps, CommonDeps
 from sqlalchemy.orm import Session
 from app.schemas.stock import ApiResponse, MetaInfo
-from app.core.deps import get_db, get_common_deps, CommonDeps
 from app.utils.helpers import build_api_response
 from app.core.exceptions import create_http_exception, DataSourceError
 from app.api.v1.fast_stocks import get_fast_manager
