@@ -26,6 +26,12 @@ if [ -f "$ROOT_DIR/backend/.env" ]; then
     echo "✅ 已加载环境变量：$ROOT_DIR/backend/.env"
 fi
 
+# 清理 Python 缓存（确保使用最新代码）
+echo "🧹 清理 Python 缓存..."
+find "$ROOT_DIR/backend/app/services/lstm_new" -name "*.pyc" -delete 2>/dev/null || true
+find "$ROOT_DIR/backend/app/services/lstm_new" -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
+echo "✅ Python 缓存已清理"
+
 exec "$PYTHON_BIN" - << 'PY'
 import asyncio
 import os
