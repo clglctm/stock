@@ -6,12 +6,25 @@
 # 创建时间：2025-01-19
 # 更新：2025-11-25 - 优化错误处理、超时设置和日志输出
 
+# 确保 PATH 包含基本命令（必须在最前面，否则后续命令可能找不到）
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+
 # 脚本配置
 # 不使用 set -e，改用更智能的错误处理
 set -o pipefail  # 管道命令失败时退出
 
-# 获取脚本目录
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# 获取脚本目录（兼容 dirname 不存在的情况）
+if command -v dirname >/dev/null 2>&1; then
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+else
+    # 手动获取脚本目录
+    SCRIPT_DIR="${BASH_SOURCE[0]%/*}"
+    if [ -z "$SCRIPT_DIR" ]; then
+        SCRIPT_DIR="."
+    fi
+    SCRIPT_DIR="$(cd "$SCRIPT_DIR" && pwd)"
+fi
+
 PROJECT_ROOT="$SCRIPT_DIR"
 export PROJECT_ROOT
 

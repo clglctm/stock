@@ -28,7 +28,7 @@ from datetime import datetime
 
 # Ensure project backend is importable
 try:
-    from app.services.lstm_knn import LstmKnnService
+    from app.services.lstm_new.magic_nine_turn_service import MagicNineTurnService
     from app.core.database import SessionLocal
     print("使用服务: LSTM-KNN 神奇九转计算")
 except Exception as e:
@@ -54,7 +54,7 @@ async def run_magic_nine_turn():
         print("")
 
         # 创建服务实例
-        service = LstmKnnService(db=db)
+        service = MagicNineTurnService(db=db)
 
         # 检查是否有今日股票数据
         print("正在检查今日股票数据...")

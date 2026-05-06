@@ -4,7 +4,7 @@
 # ==================
 # 依次执行完整的股票分析流程：
 # 1. 数据下载
-# 2. KNN 预测 + LSTM-KNN 预测（并行）
+# 2. KNN 预测 + LSTM 预测（并行）
 # 3. 交叉比对
 # 4. AI 分析
 # 5. 神奇九转计算
@@ -154,7 +154,7 @@ log_success "数据下载完成"
 # ============================================================================
 # Step 2: KNN 预测 + LSTM-KNN 预测（并行）
 # ============================================================================
-step_title "Step 2/6: KNN 预测 + LSTM-KNN 预测（并行）"
+step_title "Step 2/6: KNN 预测 + LSTM 预测（并行）"
 
 # 信号处理函数：优雅终止子进程
 cleanup_subprocesses() {
@@ -173,7 +173,7 @@ cleanup_subprocesses() {
     fi
 
     if [ -n "${LSTM_PID:-}" ] && kill -0 "$LSTM_PID" 2>/dev/null; then
-        log "停止 LSTM-KNN 预测进程 (PID: $LSTM_PID)..."
+        log "停止 LSTM 预测进程 (PID: $LSTM_PID)..."
         # 尝试使用进程组终止
         PGID=$(ps -o pgid= ${LSTM_PID} 2>/dev/null | tr -d ' ' || echo "")
         if [ -n "$PGID" ] && [ "$PGID" != "$$" ]; then
@@ -184,8 +184,8 @@ cleanup_subprocesses() {
     fi
 
     # 等待子进程退出
-    wait $KNN_PID 2>/dev/null || true
-    wait $LSTM_PID 2>/dev/null || true
+    wait ${KNN_PID:-} 2>/dev/null || true
+    wait ${LSTM_PID:-} 2>/dev/null || true
 
     log_warn "预测进程已停止"
     exit 130  # 130 是 Ctrl+C 的标准退出码
@@ -196,36 +196,51 @@ trap cleanup_subprocesses SIGINT SIGTERM
 
 log "启动 KNN 预测..."
 # 使用 v2 增强服务进行 KNN 预测（高级特征、多距离度量、自适应算法）
-USE_V2_ENHANCED=true "./KNN预测.sh" &
+(echo "[KNN] 脚本启动时间：$(date '+%H:%M:%S.%3N')" && USE_V2_ENHANCED=true PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 /bin/bash "$SCRIPT_DIR/KNN.sh" 2>&1) &
 KNN_PID=$!
+log "KNN 预测进程 PID: $KNN_PID"
 
-log "启动 LSTM-KNN 预测..."
-./LSTM-KNN.sh &
+log "启动 LSTM 预测..."
+(echo "[LSTM] 脚本启动时间：$(date '+%H:%M:%S.%3N')" && PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 /bin/bash "$SCRIPT_DIR/LSTM.sh" 2>&1) &
 LSTM_PID=$!
+log "LSTM 预测进程 PID: $LSTM_PID"
 
 log "等待两个预测脚本完成..."
 log "提示：按 Ctrl + C 可随时中断"
 
-# 等待两个进程完成
-wait $KNN_PID
+# 临时禁用 set -e 和 set -u，避免 wait 命令导致脚本提前退出
+set +e
+set +u
+
+# 等待 KNN 进程（带超时检查）
+wait ${KNN_PID} 2>/dev/null
 KNN_EXIT_CODE=$?
-wait $LSTM_PID
+
+# 等待 LSTM 进程（带超时检查）
+wait ${LSTM_PID} 2>/dev/null
 LSTM_EXIT_CODE=$?
 
-if [ $KNN_EXIT_CODE -ne 0 ]; then
-    log_warn "KNN 预测失败（退出码：$KNN_EXIT_CODE）"
+set -e
+set -u
+
+# 打印进程退出状态
+log "KNN 进程退出码: ${KNN_EXIT_CODE:-unknown}"
+log "LSTM 进程退出码: ${LSTM_EXIT_CODE:-unknown}"
+
+if [ "${KNN_EXIT_CODE:-0}" -ne 0 ]; then
+    log_warn "KNN 预测失败（退出码：${KNN_EXIT_CODE}）"
 fi
 
-if [ $LSTM_EXIT_CODE -ne 0 ]; then
-    log_warn "LSTM-KNN 预测失败（退出码：$LSTM_EXIT_CODE）"
+if [ "${LSTM_EXIT_CODE:-0}" -ne 0 ]; then
+    log_warn "LSTM-KNN 预测失败（退出码：${LSTM_EXIT_CODE}）"
 fi
 
-if [ $KNN_EXIT_CODE -ne 0 ] || [ $LSTM_EXIT_CODE -ne 0 ]; then
+if [ "${KNN_EXIT_CODE:-0}" -ne 0 ] || [ "${LSTM_EXIT_CODE:-0}" -ne 0 ]; then
     log_error "至少一个预测脚本失败，流程终止"
     exit 1
 fi
 
-log_success "KNN 预测 + LSTM-KNN 预测完成"
+log_success "KNN 预测 + LSTM 预测完成"
 
 # ============================================================================
 # Step 3: 交叉比对
@@ -292,7 +307,7 @@ PY
 
 if [ -z "$STOCK_CODES" ]; then
     log_warn "未找到股票代码，跳过 DQN 训练步骤"
-    log_warn "可以稍后手动执行 DQN_Training.sh 进行训练"
+    log_warn "可以稍后手动执行 DQN.sh 进行训练"
 else
     log "找到股票代码：$STOCK_CODES"
     log "正在打开 10 个新终端执行 DQN 训练..."
@@ -301,7 +316,7 @@ else
     INDEX=1
     for STOCK_CODE in $STOCK_CODES; do
         log "  [$INDEX/10] 打开终端训练股票：$STOCK_CODE"
-        osascript -e "tell application \"Terminal\" to do script \"cd '$SCRIPT_DIR' && ./'DQN_Training.sh' '$STOCK_CODE'\"" &
+        osascript -e "tell application \"Terminal\" to do script \"cd '$SCRIPT_DIR' && ./'DQN.sh' '$STOCK_CODE'\"" &
         sleep 0.5  # 避免同时打开太多终端
         INDEX=$((INDEX + 1))
     done

@@ -20,6 +20,12 @@ export PYTHONPATH="$ROOT_DIR/backend${PYTHONPATH:+:$PYTHONPATH}"
 # Force downstream code to use embedded DB URL where supported
 export DB_URL_OVERRIDE="$DB_URL"
 
+# 加载环境变量（如果.env 文件存在）
+if [ -f "$ROOT_DIR/backend/.env" ]; then
+    export $(grep -v '^#' "$ROOT_DIR/backend/.env" | xargs)
+    echo "✅ 已加载环境变量：$ROOT_DIR/backend/.env"
+fi
+
 exec "$PYTHON_BIN" - << 'PY'
 import asyncio
 import os
@@ -28,7 +34,7 @@ from datetime import datetime
 
 # Ensure project backend is importable
 try:
-    from app.services.lstm_knn import LstmKnnService
+    from app.services.lstm_new.cross_compare import LstmKnnService
     from app.core.database import SessionLocal
     print("使用服务: LSTM-KNN交叉比对")
 except Exception as e:
@@ -52,6 +58,13 @@ async def run_cross_compare():
         print("LSTM-KNN 交叉比对脚本")
         print("开始时间:", datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
         print("========================================")
+        print("")
+
+        # 清空 lstm_knn_all 表的历史数据
+        from sqlalchemy import text
+        db.execute(text("TRUNCATE TABLE lstm_knn_all RESTART IDENTITY"))
+        db.commit()
+        print("已清空 lstm_knn_all 表历史数据")
         print("")
 
         # 创建服务实例

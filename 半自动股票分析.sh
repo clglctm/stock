@@ -136,7 +136,7 @@ PY
 
 if [ -z "$STOCK_CODES" ]; then
     log_warn "未找到股票代码，跳过DQN训练步骤"
-    log_warn "可以稍后手动执行 DQN_Training.sh 进行训练"
+    log_warn "可以稍后手动执行 DQN.sh 进行训练"
 else
     log "找到股票代码: $STOCK_CODES"
     log "正在打开10个新终端执行DQN训练..."
@@ -145,7 +145,7 @@ else
     INDEX=1
     for STOCK_CODE in $STOCK_CODES; do
         log "  [$INDEX/10] 打开终端训练股票: $STOCK_CODE"
-        osascript -e "tell application \"Terminal\" to do script \"cd '$SCRIPT_DIR' && ./'DQN_Training.sh' '$STOCK_CODE'\"" &
+        osascript -e "tell application \"Terminal\" to do script \"cd '$SCRIPT_DIR' && ./'DQN.sh' '$STOCK_CODE'\"" &
         sleep 0.5  # 避免同时打开太多终端
         INDEX=$((INDEX + 1))
     done
